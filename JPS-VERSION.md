@@ -8,6 +8,16 @@ und ist kein Produkt von Arduino. Grundlage ist die Original-Version 0.13.0.
 
 - 2026-12-26: deutsche Übersetzung
 - 2026-12-26: eigener Name, eigenes Logo, kein Update auf das Original
+- 2026-12-26: drei Tabs, Ordner und .ard-Dateien ohne Board, Verbinden mit Namen, Netzwerksuche nur auf Wunsch
+- 2026-12-26: Weiterarbeiten bei Verbindungsabbruch, Updates für das Board nur auf Wunsch
+- 2026-12-26: heller Modus, Schriftgröße im Editor, Link zum digitalen Zwilling
+
+Die Änderungen je Version stehen in `app/core-ui/src/app-lab/features/settings/jpsNotes.ts`.
+
+## Nach einem Update vom Original
+
+Die Original-Version steht in `originalVersion` in `standalone-apps/app-lab-desktop/internal/app/app.go`, oben in
+dieser Datei und in der [README](README.md). Die README des Originals liegt in `docs/original-readme.md`.
 
 ## Namen ändern
 
