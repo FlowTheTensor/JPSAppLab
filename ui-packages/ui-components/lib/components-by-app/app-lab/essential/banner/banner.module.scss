@@ -119,7 +119,7 @@
 .progress-bar {
   width: 100%;
   height: 1px;
-  background-color: rgba(37, 194, 199, 0.2);
+  background-color: var(--accent-alpha, rgba(37, 194, 199, 0.2));
   overflow: hidden;
   position: relative;
 
@@ -149,7 +149,7 @@
 .waiting-indicator {
   width: 100%;
   height: 2px;
-  background-color: rgba(37, 194, 199, 0.2);
+  background-color: var(--accent-alpha, rgba(37, 194, 199, 0.2));
   overflow: hidden;
   position: relative;
 

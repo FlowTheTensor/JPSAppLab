@@ -14,7 +14,7 @@
     .app-icon,
     .app-release,
     .app-actions {
-      background-color: #aeb8b826;
+      background-color: var(--component-bg-flexible, #aeb8b826);
     }
     .app-icon {
       border-radius: 8px 0 0 8px;

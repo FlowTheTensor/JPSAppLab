@@ -132,7 +132,7 @@ $consolePanelWithActionsHeight: 100%;
         flex: 1;
 
         [class~="cm-selectionBackground"] {
-            background-color: #ffffff40 !important;
+            background-color: var(--console-selection-background, #ffffff40) !important;
         }
 
         [class~="cm-scroller"] {

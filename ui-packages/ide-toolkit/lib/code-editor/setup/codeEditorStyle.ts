@@ -22,7 +22,7 @@ export const editorViewStyle = {
     background: styles.editorBackground,
   },
   '.cm-scroller::-webkit-scrollbar-thumb': {
-    backgroundColor: '#7f8c8d',
+    backgroundColor: 'var(--border-strong, #7f8c8d)',
     border: `4px solid ${styles.editorBackground}`,
     backgroundClip: 'padding-box',
     borderRadius: '10px',

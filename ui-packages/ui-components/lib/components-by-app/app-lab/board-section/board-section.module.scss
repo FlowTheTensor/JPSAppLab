@@ -40,7 +40,7 @@
     padding: 4px 14px;
     background-color: var(--editor-background);
     opacity: 0.9;
-    background-color: #2e2220; // rgba(255, 136, 120, 0.15);
+    background-color: var(--error-hint-background, #2e2220); // rgba(255, 136, 120, 0.15);
     color: var(--feedback-error-default, #ff8878);
     z-index: 1;
     border-radius: 3px;

@@ -13,7 +13,7 @@
             var(--component-bg-flexible, rgba(174, 184, 184, 0.15)) 0%,
             var(--component-bg-flexible, rgba(174, 184, 184, 0.15)) 100%
         )
-        #ecf1f1a0;
+        var(--editor-hint-background, #ecf1f1a0);
     backdrop-filter: blur(4px);
     box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.25);
 
@@ -39,7 +39,7 @@
         height: 128px;
 
         path {
-            fill: #aeb8b826;
+            fill: var(--component-bg-flexible, #aeb8b826);
         }
     }
 }

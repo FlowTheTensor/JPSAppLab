@@ -16,7 +16,7 @@
 
   .image-container {
     flex: 1;
-    background-color: #25C2C714;
+    background-color: var(--accent-alpha-subtle, #25C2C714);
     border-radius: 16px;
 
     img {
