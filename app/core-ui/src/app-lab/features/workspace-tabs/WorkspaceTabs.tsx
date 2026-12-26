@@ -1,3 +1,4 @@
+import { openLinkExternal } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import { useI18n } from '@cloud-editor-mono/ui-components/lib/components-by-app/app-lab';
 import clsx from 'clsx';
 
@@ -8,6 +9,9 @@ import {
 } from '../../store/workspaceView';
 import { workspaceTabsMessages as messages } from './messages';
 import styles from './workspace-tabs.module.scss';
+
+const DIGITAL_TWIN_URL =
+  'https://flowthetensor.github.io/ArduinoDigZwilling/#unoq';
 
 /** Always on screen on a computer, so the user can go to another board or a local folder at any time. */
 const WorkspaceTabs: React.FC = () => {
@@ -39,6 +43,15 @@ const WorkspaceTabs: React.FC = () => {
       {renderTab('local', formatMessage(messages.local))}
       {renderTab('direct', formatMessage(messages.direct))}
       {renderTab('network', formatMessage(messages.network))}
+      <button
+        type="button"
+        role="link"
+        className={clsx(styles['tab'], styles['twin'])}
+        title={formatMessage(messages.twinHint)}
+        onClick={(): void => openLinkExternal(DIGITAL_TWIN_URL)}
+      >
+        {formatMessage(messages.twin)} ↗
+      </button>
       {board &&
         renderTab(
           'board',

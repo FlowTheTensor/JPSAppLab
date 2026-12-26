@@ -35,8 +35,12 @@
   }
 }
 
-.board {
+.twin {
+  flex-shrink: 0;
   margin-left: auto;
+}
+
+.board {
   overflow: hidden;
   text-overflow: ellipsis;
 }

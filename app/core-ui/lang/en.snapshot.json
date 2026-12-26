@@ -1531,6 +1531,8 @@
   "jps.workspaceTabs.label": "Workspace",
   "jps.workspaceTabs.local": "Local",
   "jps.workspaceTabs.network": "Network discovery",
+  "jps.workspaceTabs.twin": "Digital twin",
+  "jps.workspaceTabs.twinHint": "Opens the digital twin of the UNO Q in the browser",
   "jps.workspaceTabs.unsavedStay": "Stay",
   "jps.workspaceTabs.unsavedSwitch": "Switch anyway",
   "jps.workspaceTabs.unsavedText": "Your last changes could not be saved on the connected board yet. If you switch now, they are lost.",

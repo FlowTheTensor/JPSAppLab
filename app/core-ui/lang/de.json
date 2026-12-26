@@ -1332,6 +1332,8 @@
   "jps.workspaceTabs.label": "Arbeitsbereich",
   "jps.workspaceTabs.local": "Lokal",
   "jps.workspaceTabs.network": "Netzwerkerkundung",
+  "jps.workspaceTabs.twin": "Digitaler Zwilling",
+  "jps.workspaceTabs.twinHint": "Öffnet den digitalen Zwilling des UNO Q im Browser",
   "jps.workspaceTabs.unsavedStay": "Hier bleiben",
   "jps.workspaceTabs.unsavedSwitch": "Trotzdem wechseln",
   "jps.workspaceTabs.unsavedText": "Deine letzten Änderungen konnten noch nicht auf dem verbundenen Board gespeichert werden. Wenn du jetzt wechselst, gehen sie verloren.",
