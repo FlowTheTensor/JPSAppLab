@@ -1,6 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const openLinkExternal = vi.hoisted(() => vi.fn());
+vi.mock(
+  '@cloud-editor-mono/domain/src/services/services-by-app/app-lab',
+  () => ({ openLinkExternal }),
+);
 
 import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import { useWorkspaceViewStore } from '../../store/workspaceView';
@@ -30,6 +36,15 @@ describe('WorkspaceTabs', () => {
     expect(useWorkspaceViewStore.getState().view).toBe('local');
     fireEvent.click(screen.getAllByRole('button')[2]);
     expect(useWorkspaceViewStore.getState().view).toBe('network');
+  });
+
+  it('opens the digital twin in the browser and stays where it is', () => {
+    renderTabs();
+    fireEvent.click(screen.getByRole('link'));
+    expect(openLinkExternal).toHaveBeenCalledWith(
+      'https://flowthetensor.github.io/ArduinoDigZwilling/#unoq',
+    );
+    expect(useWorkspaceViewStore.getState().view).toBe('direct');
   });
 
   it('leads back to the connected board', () => {
