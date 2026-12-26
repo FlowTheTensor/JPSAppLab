@@ -6,8 +6,11 @@ import {
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 
 import {
+  CreateLocalApp,
   CreateLocalPath,
+  DownloadBoardApp,
   GetRecentLocalFolders,
+  ListBoardAppFolders,
   ListLocalFolder,
   OpenLocalFolder,
   OverwriteLocalFile,
@@ -15,6 +18,7 @@ import {
   ReadLocalFile,
   RemoveLocalPath,
   RenameLocalPath,
+  UploadLocalFolder,
   WriteLocalFile,
 } from '../../wailsjs/go/app/App';
 import { fs } from '../../wailsjs/go/models';
@@ -95,3 +99,21 @@ export const removeLocalPath: LocalFolderService['removeLocalPath'] = (
   root,
   path,
 ) => coded(RemoveLocalPath(root, path));
+
+export const createLocalApp: LocalFolderService['createLocalApp'] = async (
+  title,
+  name,
+) => (await coded(CreateLocalApp(title, name))) || undefined;
+
+export const uploadLocalFolder: LocalFolderService['uploadLocalFolder'] = (
+  root,
+  force,
+) => coded(UploadLocalFolder(root, force));
+
+export const listBoardAppFolders: LocalFolderService['listBoardAppFolders'] =
+  async () => (await coded(ListBoardAppFolders())) ?? [];
+
+export const downloadBoardApp: LocalFolderService['downloadBoardApp'] = async (
+  title,
+  folder,
+) => (await coded(DownloadBoardApp(title, folder))) || undefined;

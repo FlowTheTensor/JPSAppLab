@@ -1,3 +1,4 @@
+import { createLocalApp } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import {
   Button,
   ButtonAppearance,
@@ -8,10 +9,14 @@ import {
 import { DeleteTreeItemDialog } from '@cloud-editor-mono/ui-components/lib/components-by-app/app-lab';
 import { useEffect, useState } from 'react';
 
+import { useBoardLifecycleStore } from '../../store/boardLifecycle';
+import BoardAppsDialog from './BoardAppsDialog';
+import BoardUpload from './BoardUpload';
 import styles from './local-folder.module.scss';
 import LocalEditor from './LocalEditor';
 import LocalFileTree from './LocalFileTree';
 import {
+  closeLocalFolder,
   createLocalNode,
   deleteLocalNode,
   errorCode,
@@ -28,7 +33,13 @@ import LocalNameDialog from './LocalNameDialog';
 import { localFolderMessages as messages } from './messages';
 import { useLocalError } from './useLocalError';
 
-type DialogKind = 'file' | 'folder' | 'rename' | 'delete';
+type DialogKind =
+  | 'file'
+  | 'folder'
+  | 'rename'
+  | 'delete'
+  | 'new-app'
+  | 'from-board';
 
 const folderName = (root: string): string =>
   root.split(/[\\/]/).filter(Boolean).pop() ?? root;
@@ -39,6 +50,7 @@ const LocalFolder: React.FC = () => {
   const formatError = useLocalError();
   const { root, recent, files, selected, focused, error } =
     useLocalFolderStore();
+  const board = useBoardLifecycleStore((state) => state.selectedConnectedBoard);
   const [dialog, setDialog] = useState<DialogKind>();
   const closeDialog = (): void => setDialog(undefined);
 
@@ -70,9 +82,27 @@ const LocalFolder: React.FC = () => {
       <div className={styles['start']}>
         <h1>{formatMessage(messages.title)}</h1>
         <p>{formatMessage(messages.intro)}</p>
-        <Button size={ButtonSize.Large} onClick={pick}>
-          {formatMessage(messages.open)}
-        </Button>
+        <div className={styles['start-actions']}>
+          <Button size={ButtonSize.Large} onClick={pick}>
+            {formatMessage(messages.open)}
+          </Button>
+          <Button
+            size={ButtonSize.Large}
+            variant={ButtonVariant.Secondary}
+            onClick={(): void => setDialog('new-app')}
+          >
+            {formatMessage(messages.newApp)}
+          </Button>
+          {board && (
+            <Button
+              size={ButtonSize.Large}
+              variant={ButtonVariant.Secondary}
+              onClick={(): void => setDialog('from-board')}
+            >
+              {formatMessage(messages.fromBoard)}
+            </Button>
+          )}
+        </div>
         {notice}
         {recent.length > 0 && (
           <div className={styles['recent']}>
@@ -89,6 +119,23 @@ const LocalFolder: React.FC = () => {
               </button>
             ))}
           </div>
+        )}
+        {dialog === 'new-app' && (
+          <LocalNameDialog
+            title={formatMessage(messages.newApp)}
+            hint={formatMessage(messages.newAppHint)}
+            onSubmit={async (name): Promise<void> => {
+              const created = await createLocalApp(
+                formatMessage(messages.chooseParent),
+                name,
+              );
+              if (created) await showLocalFolder(created);
+            }}
+            onClose={closeDialog}
+          />
+        )}
+        {dialog === 'from-board' && board && (
+          <BoardAppsDialog boardName={board.name} onClose={closeDialog} />
         )}
       </div>
     );
@@ -113,11 +160,12 @@ const LocalFolder: React.FC = () => {
           <Button
             size={ButtonSize.XSmall}
             variant={ButtonVariant.Secondary}
-            onClick={pick}
+            onClick={(): void => void closeLocalFolder()}
           >
             {formatMessage(messages.openOther)}
           </Button>
         </div>
+        <BoardUpload key={root} />
         <div className={styles['actions']}>
           <Button
             size={ButtonSize.XSmall}

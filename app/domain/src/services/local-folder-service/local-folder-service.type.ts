@@ -8,7 +8,19 @@ export type LocalFolderErrorCode =
   | 'ERR_LOCAL_CHANGED'
   | 'ERR_LOCAL_EXISTS'
   | 'ERR_LOCAL_NAME'
+  | 'ERR_COPY_NOT_APP'
+  | 'ERR_COPY_TOO_LARGE'
+  | 'ERR_COPY_BOARD_FULL'
   | 'ERR_LOCAL_FAILED';
+
+/** What an upload did. With `conflicts` it did nothing: these files were changed on the board. */
+export type UploadResult = {
+  appId: string;
+  folder: string;
+  conflicts: string[];
+  written: number;
+  deleted: number;
+};
 
 export class LocalFolderError extends Error {
   constructor(public readonly code: LocalFolderErrorCode, message: string) {
@@ -40,4 +52,11 @@ export interface LocalFolderService {
   createLocalPath(root: string, path: string, isDir: boolean): Promise<void>;
   renameLocalPath(root: string, from: string, to: string): Promise<void>;
   removeLocalPath(root: string, path: string): Promise<void>;
+  /** Asks where to put the new app. Resolves to its folder, or to undefined when the user cancels. */
+  createLocalApp(title: string, name: string): Promise<string | undefined>;
+  /** Copies the app to the connected board. Changes made there are lost only with `force`. */
+  uploadLocalFolder(root: string, force: boolean): Promise<UploadResult>;
+  listBoardAppFolders(): Promise<string[]>;
+  /** Asks where to put the copy. Resolves to its folder, or to undefined when the user cancels. */
+  downloadBoardApp(title: string, folder: string): Promise<string | undefined>;
 }

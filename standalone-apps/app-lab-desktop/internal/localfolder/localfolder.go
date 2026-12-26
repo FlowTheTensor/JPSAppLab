@@ -82,6 +82,12 @@ func (f *Folders) Add(root string) error {
 	return os.WriteFile(f.store, data, 0o600)
 }
 
+// Check reports whether the user opened the folder root.
+func (f *Folders) Check(root string) error {
+	_, err := f.resolve(root, "")
+	return err
+}
+
 // Recent returns the folders that still exist.
 func (f *Folders) Recent() []string {
 	f.mu.Lock()

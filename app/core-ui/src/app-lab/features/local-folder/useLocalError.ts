@@ -11,6 +11,9 @@ const ERRORS = {
   ERR_LOCAL_CHANGED: messages.changed,
   ERR_LOCAL_EXISTS: messages.errorExists,
   ERR_LOCAL_NAME: messages.errorName,
+  ERR_COPY_NOT_APP: messages.errorNotApp,
+  ERR_COPY_TOO_LARGE: messages.errorCopyTooLarge,
+  ERR_COPY_BOARD_FULL: messages.errorBoardFull,
   ERR_LOCAL_FAILED: messages.errorFailed,
   unsaved: messages.unsavedStay,
 };

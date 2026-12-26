@@ -49,6 +49,7 @@ import {
 import { CloudConnectorContext } from '../../../../../providers/cloud-connector/cloudConnectorContext';
 import { RuntimeContext } from '../../../../../providers/runtime/runtimeContext';
 import { useBoardLifecycleStore } from '../../../../../store/boardLifecycle';
+import { useRunRequestStore } from '../../../../../store/runRequest';
 import { notifyDefaultAppSet } from '../../../default-app/notifyDefaultAppSet';
 import { useAppSSE } from '../../hooks/useAppSSE';
 import { useAppWebSocket } from '../../hooks/useAppWebSocket';
@@ -581,6 +582,25 @@ export const useAppDetailRuntimeLogic: UseAppDetailRuntimeLogic = function (
     currentAction,
     prevCurrentAction,
     resetConsoleSources,
+  ]);
+
+  // Started here and not by the upload, so that a missing model or value is asked for as after a click on Run.
+  // Below the effect that clears the console: on a screen that has just opened it would clear this start, too.
+  const { appId: requestedAppId, setAppId: setRequestedAppId } =
+    useRunRequestStore();
+  useEffect(() => {
+    if (!app || !appBricks || requestedAppId !== app.id) return;
+    setRequestedAppId(undefined);
+    if (liveStatus === 'running') reloadApp();
+    else runApp();
+  }, [
+    app,
+    appBricks,
+    liveStatus,
+    reloadApp,
+    requestedAppId,
+    runApp,
+    setRequestedAppId,
   ]);
 
   const useConfigureAppBricksDialogLogic =

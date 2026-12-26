@@ -1,11 +1,15 @@
 package app
 
 import (
+	"errors"
 	"path/filepath"
 
+	"github.com/arduino/arduino-app-cli/pkg/board/remote"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"app-lab-desktop/internal/airuntime"
+	"app-lab-desktop/internal/board"
+	"app-lab-desktop/internal/boardcopy"
 	"app-lab-desktop/internal/fs"
 	"app-lab-desktop/internal/localfolder"
 )
@@ -20,7 +24,7 @@ func loadLocalFolders() *localfolder.Folders {
 
 // PickLocalFolder asks the user for a folder on this computer. An empty result means the user cancelled.
 func (a *App) PickLocalFolder(title string) (string, error) {
-	root, err := runtime.OpenDirectoryDialog(a.ctx(), runtime.OpenDialogOptions{Title: title, CanCreateDirectories: true})
+	root, err := a.pickDirectory(title)
 	if err != nil || root == "" {
 		return "", err
 	}
@@ -76,4 +80,74 @@ func (a *App) RenameLocalPath(root string, from string, to string) error {
 
 func (a *App) RemoveLocalPath(root string, path string) error {
 	return a.localFolders.Remove(root, path)
+}
+
+func (a *App) pickDirectory(title string) (string, error) {
+	return runtime.OpenDirectoryDialog(a.ctx(), runtime.OpenDialogOptions{Title: title, CanCreateDirectories: true})
+}
+
+// CreateLocalApp asks the user where to put a new app, and returns its folder. An empty result means the user cancelled.
+func (a *App) CreateLocalApp(title string, name string) (string, error) {
+	if err := localfolder.CheckAppName(name); err != nil {
+		return "", err
+	}
+	parent, err := a.pickDirectory(title)
+	if err != nil || parent == "" {
+		return "", err
+	}
+	return a.localFolders.CreateApp(parent, name)
+}
+
+// boardApps returns the connected board and the folder of its apps.
+func (a *App) boardApps() (remote.RemoteConn, string, error) {
+	conn := a.boardConn()
+	if conn == nil {
+		return nil, "", errors.New("no board is connected")
+	}
+	origin, err := a.InferOrchestratorURL()
+	if err != nil {
+		return nil, "", err
+	}
+	appsDir, err := board.UserAppsDir(a.ctx(), origin)
+	return conn, appsDir, err
+}
+
+// UploadLocalFolder copies the app in the folder root to the connected board. Without force it changes nothing when the
+// result has conflicts.
+func (a *App) UploadLocalFolder(root string, force bool) (boardcopy.Result, error) {
+	if err := a.localFolders.Check(root); err != nil {
+		return boardcopy.Result{}, err
+	}
+	conn, appsDir, err := a.boardApps()
+	if err != nil {
+		return boardcopy.Result{}, err
+	}
+	return boardcopy.Upload(a.ctx(), conn, appsDir, root, force)
+}
+
+// ListBoardAppFolders returns the folder names of the apps on the connected board.
+func (a *App) ListBoardAppFolders() ([]string, error) {
+	conn, appsDir, err := a.boardApps()
+	if err != nil {
+		return nil, err
+	}
+	return boardcopy.List(a.ctx(), conn, appsDir)
+}
+
+// DownloadBoardApp asks the user where to put a copy of an app of the connected board, and returns its folder. An empty
+// result means the user cancelled.
+func (a *App) DownloadBoardApp(title string, folder string) (string, error) {
+	conn, appsDir, err := a.boardApps()
+	if err != nil {
+		return "", err
+	}
+	parent, err := a.pickDirectory(title)
+	if err != nil || parent == "" {
+		return "", err
+	}
+	root, err := boardcopy.Download(a.ctx(), conn, appsDir, folder, parent)
+	if err != nil {
+		return "", err
+	}
+	return root, a.localFolders.Add(root)
 }

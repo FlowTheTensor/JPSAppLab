@@ -50,6 +50,26 @@ export let removeLocalPath: LocalFolderService['removeLocalPath'] =
     throw new Error('removeLocalPath service not implemented');
   };
 
+export let createLocalApp: LocalFolderService['createLocalApp'] =
+  async function () {
+    throw new Error('createLocalApp service not implemented');
+  };
+
+export let uploadLocalFolder: LocalFolderService['uploadLocalFolder'] =
+  async function () {
+    throw new Error('uploadLocalFolder service not implemented');
+  };
+
+export let listBoardAppFolders: LocalFolderService['listBoardAppFolders'] =
+  async function () {
+    throw new Error('listBoardAppFolders service not implemented');
+  };
+
+export let downloadBoardApp: LocalFolderService['downloadBoardApp'] =
+  async function () {
+    throw new Error('downloadBoardApp service not implemented');
+  };
+
 export const setLocalFolderService = (service: LocalFolderService): void => {
   pickLocalFolder = service.pickLocalFolder;
   getRecentLocalFolders = service.getRecentLocalFolders;
@@ -61,4 +81,8 @@ export const setLocalFolderService = (service: LocalFolderService): void => {
   createLocalPath = service.createLocalPath;
   renameLocalPath = service.renameLocalPath;
   removeLocalPath = service.removeLocalPath;
+  createLocalApp = service.createLocalApp;
+  uploadLocalFolder = service.uploadLocalFolder;
+  listBoardAppFolders = service.listBoardAppFolders;
+  downloadBoardApp = service.downloadBoardApp;
 };
