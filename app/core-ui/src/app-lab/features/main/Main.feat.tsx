@@ -27,6 +27,7 @@ import BoardConnection from '../board-connection/BoardConnection';
 import { FlasherFeat } from '../flasher/Flasher.feat';
 import FooterBar from '../footer-bar/FooterBar.feat';
 import LocalFolder from '../local-folder/LocalFolder.feat';
+import SettingsView from '../settings/SettingsView';
 import Setup from '../setup/Setup.feat';
 import LeaveBoardDialog from '../workspace-tabs/LeaveBoardDialog';
 import WorkspaceTabs from '../workspace-tabs/WorkspaceTabs';
@@ -76,19 +77,14 @@ const AppLabMain: React.FC = () => {
 
   const { data: isBoard } = useIsBoard();
 
-  const { view, setView } = useWorkspaceViewStore();
+  const { view, followBoard } = useWorkspaceViewStore();
   const connectedBoard = useBoardLifecycleStore(
     (state) => state.selectedConnectedBoard,
   );
-  // A board that has just been connected is what the user wants to see, unless they went on to a local folder.
-  useEffect(() => {
-    const current = useWorkspaceViewStore.getState().view;
-    if (connectedBoard && current !== 'local') {
-      setView('board');
-    } else if (!connectedBoard && current === 'board') {
-      setView('direct');
-    }
-  }, [connectedBoard, setView]);
+  useEffect(
+    () => followBoard(Boolean(connectedBoard)),
+    [connectedBoard, followBoard],
+  );
   const isBoardLost = useBoardConnectionStore(
     (state) => state.status !== 'connected',
   );
@@ -145,6 +141,11 @@ const AppLabMain: React.FC = () => {
           {showTabs && view === 'local' && (
             <div className={styles['view']}>
               <LocalFolder />
+            </div>
+          )}
+          {showTabs && view === 'settings' && (
+            <div className={styles['view']}>
+              <SettingsView hasBoard={showRoutes && !isBoardLost} />
             </div>
           )}
           <Setup boardsProps={boardsProps} />

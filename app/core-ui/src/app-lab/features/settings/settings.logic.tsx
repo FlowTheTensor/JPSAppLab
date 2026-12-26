@@ -55,8 +55,13 @@ import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import { bytesToGiB, useBoardResourcesStore } from '../../store/boardResources';
 import { useNetworkSettingsDialogStore } from '../../store/networkSettingsDialog';
 import { SystemPropKey } from '../../store/systemProps';
+import { useWorkspaceViewStore } from '../../store/workspaceView';
 import { reloadAppKeepingLocalFolder } from '../../utils/reload';
 import { systemMessages } from './messages';
+
+// The search parameters are meant for the page of the route, which stays mounted behind the settings opened at the top.
+const isRoutePage = (): boolean =>
+  useWorkspaceViewStore.getState().view !== 'settings';
 
 const toPasswordDialogError = (
   error: Error | null,
@@ -514,7 +519,7 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
         const search = router.state.location.search as {
           openNetworkDialog?: boolean;
         };
-        if (search?.openNetworkDialog) {
+        if (search?.openNetworkDialog && isRoutePage()) {
           setNetworkSettingsDialogOpen(true);
         }
       }, [router, setNetworkSettingsDialogOpen]);
@@ -623,7 +628,7 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
           const search = router.state.location.search as {
             openCloudConnectorDialog?: boolean;
           };
-          if (search?.openCloudConnectorDialog) {
+          if (search?.openCloudConnectorDialog && isRoutePage()) {
             setConnectDialogOpen(true);
           }
         }, [router]);

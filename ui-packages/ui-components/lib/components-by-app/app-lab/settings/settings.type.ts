@@ -161,4 +161,6 @@ export interface SettingsProps {
   // line (with a divider above). Kept as a slot so ui-components doesn't depend
   // on the feature package that provides it (e.g. the AI assistant's Agent panel).
   agentSection?: React.ReactNode;
+  /** Without a board only the part about the app itself is shown. */
+  hasBoard?: boolean;
 }

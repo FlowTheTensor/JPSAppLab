@@ -8,12 +8,16 @@ vi.mock(
   () => ({ openLinkExternal }),
 );
 
+import { useThemeStore } from '../../providers/theme/theme';
 import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import { useWorkspaceViewStore } from '../../store/workspaceView';
 import WorkspaceTabs from './WorkspaceTabs';
 
 const names = (): (string | null)[] =>
-  screen.getAllByRole('button').map((tab) => tab.textContent);
+  screen
+    .getAllByRole('button')
+    .map((tab) => tab.textContent)
+    .filter(Boolean);
 
 const renderTabs = (): void => {
   render(
@@ -44,6 +48,21 @@ describe('WorkspaceTabs', () => {
     expect(openLinkExternal).toHaveBeenCalledWith(
       'https://flowthetensor.github.io/ArduinoDigZwilling/#unoq',
     );
+    expect(useWorkspaceViewStore.getState().view).toBe('direct');
+  });
+
+  it('switches the theme and opens the settings without a board', () => {
+    useThemeStore.setState({ theme: 'dark' });
+    renderTabs();
+    fireEvent.click(screen.getByRole('button', { name: /light theme/ }));
+    expect(useThemeStore.getState().theme).toBe('light');
+    fireEvent.click(screen.getByRole('button', { name: /dark theme/ }));
+    expect(useThemeStore.getState().theme).toBe('dark');
+
+    const gear = screen.getByRole('button', { name: 'Settings' });
+    fireEvent.click(gear);
+    expect(useWorkspaceViewStore.getState().view).toBe('settings');
+    fireEvent.click(gear);
     expect(useWorkspaceViewStore.getState().view).toBe('direct');
   });
 
