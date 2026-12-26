@@ -37,13 +37,13 @@ func Claim(uniqueID string) bool {
 func lockPath() string {
 	runDir := fmt.Sprintf("/run/user/%d", os.Getuid())
 	if info, err := os.Stat(runDir); err == nil && info.IsDir() {
-		return filepath.Join(runDir, "arduino-app-lab.lock")
+		return filepath.Join(runDir, "jps-app-lab.lock")
 	}
 	cacheDir, err := os.UserCacheDir()
 	if err != nil {
 		cacheDir = os.TempDir()
 	}
-	return filepath.Join(cacheDir, "app-lab", "instance.lock")
+	return filepath.Join(cacheDir, "app-lab", "jps-instance.lock")
 }
 
 // forward sends this launch's arguments to the running instance over the

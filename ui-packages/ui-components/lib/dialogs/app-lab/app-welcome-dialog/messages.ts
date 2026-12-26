@@ -3,7 +3,7 @@ import { defineMessages } from 'react-intl';
 export const messages = defineMessages({
   title: {
     id: 'app-lab.app-welcome-dialog.title',
-    defaultMessage: 'Welcome to Arduino App Lab',
+    defaultMessage: 'Welcome to JPS App Lab',
     description: 'Title shown on the app welcome dialog',
   },
   contentTitle: {

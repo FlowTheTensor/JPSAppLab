@@ -134,6 +134,7 @@ import IndentCode from '../indent-code.svg?react';
 import InfoIconI from '../info-icon-i.svg?react';
 import InfoIconOutline from '../info-icon-outline.svg?react';
 import InfoSetup from '../info-setup.svg?react';
+import JpsMark from '../jps-mark.svg?react';
 import Learn from '../learn.svg?react';
 import Library from '../library.svg?react';
 import LightIcon from '../light-icon.svg?react';
@@ -437,6 +438,7 @@ export {
   InfoIconI,
   InfoIconOutline,
   InfoSetup,
+  JpsMark,
   Learn,
   Library,
   LightIcon,

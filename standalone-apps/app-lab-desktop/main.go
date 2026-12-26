@@ -51,8 +51,9 @@ var (
 )
 
 // singleInstanceID names both App Lab's own instance lock and Wails' D-Bus
-// single-instance service, so a second launch can forward its arguments.
-const singleInstanceID = "56b1104f-fc4f-4f31-91c6-6447c01338a4"
+// single-instance service, so a second launch can forward its arguments. It
+// differs from the original App Lab, so both can run on one computer.
+const singleInstanceID = "bcac9ad5-5d0a-4cc5-a34e-1c7e79ed8d4c"
 
 func main() {
 
@@ -105,7 +106,7 @@ func main() {
 		WindowStartState: options.Maximised,
 		Mac: &mac.Options{
 			About: &mac.AboutInfo{
-				Title:   "Arduino App Lab",
+				Title:   "JPS App Lab",
 				Message: app.GetAboutMessage(),
 			},
 			Appearance: mac.NSAppearanceNameDarkAqua,

@@ -1,3 +1,8 @@
+# JPS App Lab
+
+Geänderte Version von Arduino App Lab für den Unterricht an der Jakob-Preh-Schule, siehe [JPS-VERSION.md](JPS-VERSION.md).
+This is a modified version of Arduino App Lab and not an Arduino product. The original README follows.
+
 # Arduino App Lab
 
 This is the Arduino App Lab desktop application. It's a cross-platform application built with [Wails](https://wails.io)
@@ -66,7 +71,7 @@ to `trace`, `debug`, `info`, `warn` or `error` to change both, for example `APPL
 In a production build `APPLAB_LOG_LEVEL` changes the app logs only; the Wails runtime logs stay at `error`.
 
 In dev builds the Arduino language server writes its output to `inols-err.log` instead of the terminal. The file is in
-`<temp dir>/arduino_applab_workspace/logs/`, where `<temp dir>` is `$TMPDIR` (or `/tmp` when it is not set) on macOS and Linux,
+`<temp dir>/jps_applab_workspace/logs/`, where `<temp dir>` is `$TMPDIR` (or `/tmp` when it is not set) on macOS and Linux,
 and `%TEMP%` on Windows.
 
 To see LSP messages and language server output in the dev-tools console, open an app's detail page and run

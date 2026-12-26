@@ -1,4 +1,4 @@
-import { ArduinoLogo } from '@cloud-editor-mono/images/assets/icons';
+import { JpsMark } from '@cloud-editor-mono/images/assets/icons';
 import {
   AppLabEditorPanel,
   Banner,
@@ -457,7 +457,7 @@ const AppLabEditSection: React.FC<AppLabEditSectionProps> = (
                   [styles['empty-editor--drag-over']]: isDragOver,
                 })}
               >
-                <ArduinoLogo />
+                <JpsMark />
               </div>
             )}
             {editorHasOpenFile && isDragOver && dragPointer && (
