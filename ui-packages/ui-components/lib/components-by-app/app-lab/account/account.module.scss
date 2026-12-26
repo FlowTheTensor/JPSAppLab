@@ -14,7 +14,7 @@
   }
 
   .subtitle {
-    color: #95a5a6;
+    color: var(--input-field-label-placeholder, #95a5a6);
   }
 
   .features-list {
@@ -42,7 +42,7 @@
           width: 16px;
           height: 16px;
           path {
-            fill: #ffffff;
+            fill: var(--text-default, #ffffff);
           }
         }
       }

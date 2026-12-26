@@ -90,9 +90,9 @@
   font-weight: fonts.$font-weight-normal;
   line-height: 1.7;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--chat-inline-code-background, rgba(255, 255, 255, 0.08));
   padding: 1px 6px;
-  color: #f2f5f5;
+  color: var(--text-default, #f2f5f5);
 }
 
 .timeline-output {

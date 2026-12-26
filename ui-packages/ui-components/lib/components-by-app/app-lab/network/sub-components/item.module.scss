@@ -9,9 +9,9 @@
   align-self: stretch;
 
   border-radius: 16px;
-  border: 1px solid #232b2e;
-  background: #171e21;
-  color: #ffffff;
+  border: 1px solid var(--border-inverted, #232b2e);
+  background: var(--surface-bg-below-1, #171e21);
+  color: var(--text-default, #ffffff);
 
   &:hover {
     background: var(--component-bg-hover, rgba(37, 194, 199, 0.08));

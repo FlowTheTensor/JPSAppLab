@@ -81,7 +81,7 @@ export const TutorialFooter: React.FC<TutorialFooterProps> = (
               className={styles['category']}
               title={item.label}
               style={{
-                color: 'white', // item.color,
+                color: 'var(--text-default, white)', // item.color,
                 border: `1px solid ${item.color}`,
                 backgroundColor: item.bgColor,
               }}

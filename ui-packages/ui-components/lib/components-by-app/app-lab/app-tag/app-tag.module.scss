@@ -35,7 +35,7 @@
 .default {
     path {
         //TODO: Set the color variable
-        fill: #c9d2d2 !important;
+        fill: var(--text-subtle, #c9d2d2) !important;
     }
 }
 

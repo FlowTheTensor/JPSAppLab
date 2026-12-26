@@ -33,6 +33,7 @@
       radial-gradient(circle at 25% 75%, rgba(116, 200, 216, 0.5) 0%, rgba(116, 200, 216, 0.25) 30%, transparent 60%);
 
     filter: blur(140px);
+    opacity: var(--device-header-glow-opacity, 1);
   }
 
   &-label {

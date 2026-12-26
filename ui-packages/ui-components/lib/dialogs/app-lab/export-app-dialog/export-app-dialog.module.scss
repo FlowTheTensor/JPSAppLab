@@ -119,8 +119,8 @@
     }
 
     .input {
-      background: #25c2c7;
-      border: 1px solid #25c2c7;
+      background: var(--accent-default, #25c2c7);
+      border: 1px solid var(--accent-default, #25c2c7);
     }
   }
 
@@ -144,7 +144,7 @@
 .input {
   width: 14px;
   height: 14px;
-  border: 1px solid #7f8c8d;
+  border: 1px solid var(--border-strong, #7f8c8d);
   border-radius: 2px;
   background: transparent;
   display: flex;
@@ -153,6 +153,6 @@
   box-sizing: border-box;
 
   &.focus-visible {
-    outline: 2px solid #7fcbcd;
+    outline: 2px solid var(--accent-default-strong, #7fcbcd);
   }
 }

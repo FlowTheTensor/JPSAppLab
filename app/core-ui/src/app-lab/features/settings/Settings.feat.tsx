@@ -9,6 +9,7 @@ import { lazy, Suspense, useCallback } from 'react';
 import LanguageSettings from './LanguageSettings';
 import { createUseSettingsLogic } from './settings.logic';
 import styles from './settings.module.scss';
+import ThemeSettings from './ThemeSettings';
 
 const AgentSettings = lazy(() =>
   import('@cloud-editor-mono/ai-assistant/panel').then((module) => ({
@@ -28,6 +29,7 @@ const Settings: React.FC = () => {
     <PageLayout header={<TopBar pathItems={['settings']} />}>
       <div className={styles['content']}>
         <LanguageSettings />
+        <ThemeSettings />
         <AppLabSettings
           settingsLogic={settingsLogic}
           agentSection={
