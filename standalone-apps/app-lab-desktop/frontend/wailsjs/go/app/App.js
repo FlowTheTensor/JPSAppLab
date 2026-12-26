@@ -506,6 +506,10 @@ export function OverwriteLocalFile(arg1, arg2, arg3) {
   return window['go']['app']['App']['OverwriteLocalFile'](arg1, arg2, arg3);
 }
 
+export function PickAppArchive(arg1) {
+  return window['go']['app']['App']['PickAppArchive'](arg1);
+}
+
 export function PickLocalFolder(arg1) {
   return window['go']['app']['App']['PickLocalFolder'](arg1);
 }
@@ -652,6 +656,10 @@ export function UnwatchApp(arg1) {
 
 export function UnwatchAppsDir(arg1) {
   return window['go']['app']['App']['UnwatchAppsDir'](arg1);
+}
+
+export function UnpackLocalApp(arg1,arg2) {
+  return window['go']['app']['App']['UnpackLocalApp'](arg1,arg2);
 }
 
 export function UploadLocalFolder(arg1,arg2) {

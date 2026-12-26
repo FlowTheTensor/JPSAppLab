@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { disk, writes, LocalFolderError } = vi.hoisted(() => {
+const { disk, writes, unpack, LocalFolderError } = vi.hoisted(() => {
   class LocalFolderError extends Error {
     constructor(public code: string) {
       super(code);
@@ -9,6 +9,7 @@ const { disk, writes, LocalFolderError } = vi.hoisted(() => {
   return {
     disk: new Map<string, string>(),
     writes: [] as string[],
+    unpack: { archive: '' },
     LocalFolderError,
   };
 });
@@ -33,6 +34,13 @@ vi.mock(
     };
     return {
       LocalFolderError,
+      pickAppArchive: async () => {
+        if (unpack.archive === 'broken.ard') {
+          throw new LocalFolderError('ERR_LOCAL_NO_ARCHIVE');
+        }
+        return unpack.archive || undefined;
+      },
+      unpackLocalApp: async () => ({ folder: '/apps/dice', hasModels: true }),
       getRecentLocalFolders: async () => ['/apps/blink'],
       openLocalFolder: (root: string) => list(root, ''),
       listLocalFolder: list,
@@ -85,6 +93,7 @@ import {
   resolveLocalConflict,
   restoreLocalFolder,
   showLocalFolder,
+  unpackAndShowLocalApp,
   useLocalFolderStore,
 } from './localFolder.store';
 
@@ -195,5 +204,22 @@ describe('local folder', () => {
     expect(state().selected).toBe(MAIN);
     expect(state().files[MAIN].text).toBe('mine');
     expect(state().files[MAIN].error).toBe('ERR_LOCAL_CHANGED');
+  });
+
+  it('opens an unpacked app, and says when the file has none', async () => {
+    unpack.archive = '';
+    expect(await unpackAndShowLocalApp('pick', 'where')).toBeUndefined();
+    expect(state().root).toBe('/apps/blink');
+
+    unpack.archive = 'broken.ard';
+    expect(await unpackAndShowLocalApp('pick', 'where')).toBeUndefined();
+    expect(state().error).toBe('ERR_LOCAL_NO_ARCHIVE');
+
+    unpack.archive = 'dice.ard';
+    expect(await unpackAndShowLocalApp('pick', 'where')).toEqual({
+      folder: '/apps/dice',
+      hasModels: true,
+    });
+    expect(state()).toMatchObject({ root: '/apps/dice', error: undefined });
   });
 });

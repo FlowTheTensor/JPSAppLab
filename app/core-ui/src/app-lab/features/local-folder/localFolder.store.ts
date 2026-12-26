@@ -7,10 +7,13 @@ import {
   LocalNode,
   openLocalFolder,
   overwriteLocalFile,
+  pickAppArchive,
   pickLocalFolder,
   readLocalFile,
   removeLocalPath,
   renameLocalPath,
+  UnpackedApp,
+  unpackLocalApp,
   writeLocalFile,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import { uniqueId } from 'lodash-es';
@@ -270,6 +273,24 @@ export const pickAndShowLocalFolder = async (title: string): Promise<void> => {
     if (root) await showLocalFolder(root);
   } catch (err) {
     set({ error: errorCode(err) });
+  }
+};
+
+/** Unpacks an .ard or .zip file where the user wants it, and opens the app. */
+export const unpackAndShowLocalApp = async (
+  pickTitle: string,
+  parentTitle: string,
+): Promise<UnpackedApp | undefined> => {
+  set({ error: undefined });
+  try {
+    const archive = await pickAppArchive(pickTitle);
+    if (!archive) return undefined;
+    const app = await unpackLocalApp(parentTitle, archive);
+    if (app) await showLocalFolder(app.folder);
+    return app;
+  } catch (err) {
+    set({ error: errorCode(err) });
+    return undefined;
   }
 };
 

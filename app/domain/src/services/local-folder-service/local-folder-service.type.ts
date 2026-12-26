@@ -8,6 +8,7 @@ export type LocalFolderErrorCode =
   | 'ERR_LOCAL_CHANGED'
   | 'ERR_LOCAL_EXISTS'
   | 'ERR_LOCAL_NAME'
+  | 'ERR_LOCAL_NO_ARCHIVE'
   | 'ERR_COPY_NOT_APP'
   | 'ERR_COPY_TOO_LARGE'
   | 'ERR_COPY_BOARD_FULL'
@@ -21,6 +22,9 @@ export type UploadResult = {
   written: number;
   deleted: number;
 };
+
+/** An unpacked app. With `hasModels` the archive has AI models that were left out. */
+export type UnpackedApp = { folder: string; hasModels: boolean };
 
 export class LocalFolderError extends Error {
   constructor(public readonly code: LocalFolderErrorCode, message: string) {
@@ -54,6 +58,13 @@ export interface LocalFolderService {
   removeLocalPath(root: string, path: string): Promise<void>;
   /** Asks where to put the new app. Resolves to its folder, or to undefined when the user cancels. */
   createLocalApp(title: string, name: string): Promise<string | undefined>;
+  /** Picks an App release (.ard) or an exported app (.zip). Resolves to undefined when the user cancels. */
+  pickAppArchive(title: string): Promise<string | undefined>;
+  /** Asks where to put the app and unpacks it into a new folder there. Resolves to undefined when the user cancels. */
+  unpackLocalApp(
+    title: string,
+    archive: string,
+  ): Promise<UnpackedApp | undefined>;
   /** Copies the app to the connected board. Changes made there are lost only with `force`. */
   uploadLocalFolder(root: string, force: boolean): Promise<UploadResult>;
   listBoardAppFolders(): Promise<string[]>;

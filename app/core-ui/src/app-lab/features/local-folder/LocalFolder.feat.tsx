@@ -10,6 +10,7 @@ import { DeleteTreeItemDialog } from '@cloud-editor-mono/ui-components/lib/compo
 import { useEffect, useState } from 'react';
 
 import { useBoardLifecycleStore } from '../../store/boardLifecycle';
+import { sendAppLabNotification } from '../notifications';
 import BoardAppsDialog from './BoardAppsDialog';
 import BoardUpload from './BoardUpload';
 import styles from './local-folder.module.scss';
@@ -27,6 +28,7 @@ import {
   renameLocalNode,
   restoreLocalFolder,
   showLocalFolder,
+  unpackAndShowLocalApp,
   useLocalFolderStore,
 } from './localFolder.store';
 import LocalNameDialog from './LocalNameDialog';
@@ -77,6 +79,22 @@ const LocalFolder: React.FC = () => {
   const pick = (): void =>
     void pickAndShowLocalFolder(formatMessage(messages.open));
 
+  const openArchive = async (): Promise<void> => {
+    const app = await unpackAndShowLocalApp(
+      formatMessage(messages.openArchive),
+      formatMessage(messages.chooseParent),
+    );
+    if (!app) return;
+    sendAppLabNotification({
+      message: formatMessage(
+        app.hasModels ? messages.unpackedNoModels : messages.unpacked,
+        { folder: app.folder },
+      ),
+      variant: app.hasModels ? 'warning' : 'success',
+      duration: app.hasModels ? 20000 : undefined,
+    });
+  };
+
   if (!root) {
     return (
       <div className={styles['start']}>
@@ -85,6 +103,13 @@ const LocalFolder: React.FC = () => {
         <div className={styles['start-actions']}>
           <Button size={ButtonSize.Large} onClick={pick}>
             {formatMessage(messages.open)}
+          </Button>
+          <Button
+            size={ButtonSize.Large}
+            variant={ButtonVariant.Secondary}
+            onClick={(): void => void openArchive()}
+          >
+            {formatMessage(messages.openArchive)}
           </Button>
           <Button
             size={ButtonSize.Large}

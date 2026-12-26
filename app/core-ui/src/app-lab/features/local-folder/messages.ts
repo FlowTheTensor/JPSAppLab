@@ -165,6 +165,30 @@ export const localFolderMessages = defineMessages({
     defaultMessage: 'Next, choose where the app is saved.',
     description: 'Text in the dialog that asks for the name of a new app',
   },
+  openArchive: {
+    id: 'jps.localFolder.openArchive',
+    defaultMessage: 'Open an .ard file',
+    description:
+      'Button and title of the system dialog for opening an app that is packed in a file',
+  },
+  unpacked: {
+    id: 'jps.localFolder.unpacked',
+    defaultMessage: 'Unpacked to {folder}',
+    description: 'Shown after an app was unpacked from a file',
+  },
+  unpackedNoModels: {
+    id: 'jps.localFolder.unpackedNoModels',
+    defaultMessage:
+      'Unpacked without the AI models. If the app needs them, import the file on the board under “Apps”.',
+    description:
+      'Shown after an app was unpacked from a file that also has AI models',
+  },
+  errorNoArchive: {
+    id: 'jps.localFolder.errorNoArchive',
+    defaultMessage:
+      'This file does not contain an app, or it is damaged. Nothing was changed.',
+    description: 'Shown when an .ard or .zip file cannot be unpacked',
+  },
   chooseParent: {
     id: 'jps.localFolder.chooseParent',
     defaultMessage: 'Where should the app be saved?',
