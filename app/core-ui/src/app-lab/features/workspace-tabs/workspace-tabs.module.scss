@@ -40,6 +40,19 @@
   margin-left: auto;
 }
 
+// Never squeezed out by a long board name.
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 10px;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
 .board {
   overflow: hidden;
   text-overflow: ellipsis;

@@ -63,6 +63,7 @@ export const AGENT_SETTINGS_SECTION_ID = 'agent-settings-section';
 export const Settings: React.FC<SettingsProps> = ({
   settingsLogic,
   agentSection,
+  hasBoard = true,
 }: SettingsProps) => {
   const { formatMessage } = useI18n();
 
@@ -206,61 +207,66 @@ export const Settings: React.FC<SettingsProps> = ({
     disconnectDialogLogic: cloudConnectorDisconnectDialogLogic,
   } = cloudConnectorSettingsLogic();
 
+  const appSection = (
+    <section>
+      <SettingsSection.Title
+        title={formatMessage(appMessages.title)}
+        icon={<NavigationGroupOutline />}
+      />
+      <SettingsSection.Card>
+        <SettingsSection.Row label={formatMessage(appMessages.appLabVersion)}>
+          {!newAppVersion && (
+            <div className={styles['app-lab-version']}>
+              {currentAppVersion}
+              <SettingsSection.UpToDateBadge
+                label={formatMessage(appMessages.appLabUpToDate)}
+              />
+            </div>
+          )}
+          {newAppVersion && !isBoard && (
+            <>
+              <div
+                {...tooltipPropsAppUpdate}
+                className={styles['tooltip-wrapper']}
+              >
+                <Button
+                  Icon={Download}
+                  iconPosition="right"
+                  size={ButtonSize.XSmall}
+                  onClick={startUpdate}
+                >
+                  {formatMessage(appMessages.appLabUpdateAvailable, {
+                    newAppVersion,
+                  })}
+                </Button>
+              </div>
+              {renderTooltipAppUpdate()}
+            </>
+          )}
+          {newAppVersion && isBoard && (
+            <div className={styles['app-lab-version']}>
+              {currentAppVersion}
+              <SettingsSection.UpToDateBadge
+                label={formatMessage(appMessages.appLabUpToDate)}
+              />
+            </div>
+          )}
+        </SettingsSection.Row>
+        <SettingsSection.Row label={formatMessage(appMessages.documentation)}>
+          <SettingsSection.ExternalLink
+            href={DOCUMENTATION_URL}
+            onOpenExternal={onOpenExternal}
+            label={formatMessage(appMessages.viewDocumentation)}
+          />
+        </SettingsSection.Row>
+      </SettingsSection.Card>
+    </section>
+  );
+  if (!hasBoard) return appSection;
+
   return (
     <>
-      <section>
-        <SettingsSection.Title
-          title={formatMessage(appMessages.title)}
-          icon={<NavigationGroupOutline />}
-        />
-        <SettingsSection.Card>
-          <SettingsSection.Row label={formatMessage(appMessages.appLabVersion)}>
-            {!newAppVersion && (
-              <div className={styles['app-lab-version']}>
-                {currentAppVersion}
-                <SettingsSection.UpToDateBadge
-                  label={formatMessage(appMessages.appLabUpToDate)}
-                />
-              </div>
-            )}
-            {newAppVersion && !isBoard && (
-              <>
-                <div
-                  {...tooltipPropsAppUpdate}
-                  className={styles['tooltip-wrapper']}
-                >
-                  <Button
-                    Icon={Download}
-                    iconPosition="right"
-                    size={ButtonSize.XSmall}
-                    onClick={startUpdate}
-                  >
-                    {formatMessage(appMessages.appLabUpdateAvailable, {
-                      newAppVersion,
-                    })}
-                  </Button>
-                </div>
-                {renderTooltipAppUpdate()}
-              </>
-            )}
-            {newAppVersion && isBoard && (
-              <div className={styles['app-lab-version']}>
-                {currentAppVersion}
-                <SettingsSection.UpToDateBadge
-                  label={formatMessage(appMessages.appLabUpToDate)}
-                />
-              </div>
-            )}
-          </SettingsSection.Row>
-          <SettingsSection.Row label={formatMessage(appMessages.documentation)}>
-            <SettingsSection.ExternalLink
-              href={DOCUMENTATION_URL}
-              onOpenExternal={onOpenExternal}
-              label={formatMessage(appMessages.viewDocumentation)}
-            />
-          </SettingsSection.Row>
-        </SettingsSection.Card>
-      </section>
+      {appSection}
       <SettingsSection.Divider space={40} />
       <section>
         <SettingsSection.Title

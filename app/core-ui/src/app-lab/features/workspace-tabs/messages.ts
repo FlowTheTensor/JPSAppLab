@@ -41,6 +41,21 @@ export const workspaceTabsMessages = defineMessages({
     defaultMessage: 'Disconnected: {name}',
     description: 'Tab of a board whose connection was lost',
   },
+  light: {
+    id: 'jps.workspaceTabs.light',
+    defaultMessage: 'Switch to the light theme',
+    description: 'Button at the top while the window is dark',
+  },
+  dark: {
+    id: 'jps.workspaceTabs.dark',
+    defaultMessage: 'Switch to the dark theme',
+    description: 'Button at the top while the window is light',
+  },
+  settings: {
+    id: 'jps.workspaceTabs.settings',
+    defaultMessage: 'Settings',
+    description: 'Gear button at the top that opens the settings',
+  },
   unsavedTitle: {
     id: 'jps.workspaceTabs.unsavedTitle',
     defaultMessage: 'Changes are not saved',
