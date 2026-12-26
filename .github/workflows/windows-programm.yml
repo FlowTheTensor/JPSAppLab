@@ -1,0 +1,63 @@
+# Baut das Installationsprogramm für Windows. So müssen die Build-Dateien nicht auf den eigenen PC.
+# Ergebnis: Actions > Lauf anklicken > unten bei "Artifacts" herunterladen.
+name: Windows-Programm bauen
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [.github/workflows/windows-programm.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-programm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TARGET_ARCH: windows_amd64
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+    defaults:
+      run:
+        shell: bash
+        working-directory: standalone-apps/app-lab-desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: standalone-apps/app-lab-desktop/go.mod
+          cache-dependency-path: standalone-apps/app-lab-desktop/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.1.0
+
+      - name: Werkzeuge installieren
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nsis jq unzip wget
+          npm install -g corepack && corepack enable
+          go install "github.com/wailsapp/wails/v2/cmd/wails@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)"
+
+      - name: Pakete der Oberfläche installieren
+        run: yarn install --immutable
+
+      - name: Zusatzdateien herunterladen
+        run: ./frontend/scripts/download.sh "$TARGET_ARCH"
+
+      - name: Bauen
+        run: |
+          wails build -platform windows/amd64 -nsis -ldflags "-X main.version=0.0.0-$(git rev-parse --short HEAD)"
+          ls -la build/bin
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-programm
+          path: standalone-apps/app-lab-desktop/build/bin/*installer*.exe
+          if-no-files-found: error
+          retention-days: 14
