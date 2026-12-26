@@ -1,7 +1,4 @@
-import { noBoard } from '@cloud-editor-mono/images/assets/lotties';
-import { DotLottieReact, setWasmUrl } from '@lottiefiles/dotlottie-react';
-import wasmUrl from '@lottiefiles/dotlottie-web/dotlottie-player.wasm?url';
-import { ReactElement, useState } from 'react';
+import { ReactElement, ReactNode, useState } from 'react';
 import { Item, Key } from 'react-stately';
 
 import { Tabs } from '../../../../essential/tab-list/Tabs';
@@ -12,19 +9,10 @@ import { Board, HostConnection } from '../setup.type';
 import styles from './board-tabs.module.scss';
 import { boardTabsMessages as messages } from './boardTabs.messages';
 
-// The player fetches its renderer from a CDN by default, which an offline
-// desktop App Lab cannot reach.
-//
-// The root pins @lottiefiles/dotlottie-web to the exact version
-// @lottiefiles/dotlottie-react depends on, so both resolve to one copy. Bumping
-// either alone installs two, and this line then hands the new player the old
-// renderer. Neither tsc nor the suite sees that; it fails at runtime with
-// "[dotlottie-web] Initialization failed".
-setWasmUrl(wasmUrl);
-
 interface BoardTabsProps {
   usbBoards: Board[];
   networkBoards: Board[];
+  usbEmptyPicture?: ReactNode;
   renderBoardCard: (board: Board) => ReactElement;
   hostConnection?: HostConnection;
   // Another board is being connected or checked.
@@ -34,6 +22,7 @@ interface BoardTabsProps {
 const BoardTabs: React.FC<BoardTabsProps> = ({
   usbBoards,
   networkBoards,
+  usbEmptyPicture,
   renderBoardCard,
   hostConnection,
   disabled = false,
@@ -48,12 +37,7 @@ const BoardTabs: React.FC<BoardTabsProps> = ({
       ) : (
         <div className={styles['empty']}>
           <Small>{formatMessage(messages.usbEmpty)}</Small>
-          <DotLottieReact
-            data={noBoard}
-            autoplay
-            loop
-            className={styles['empty-lottie']}
-          />
+          {usbEmptyPicture}
         </div>
       )}
     </div>

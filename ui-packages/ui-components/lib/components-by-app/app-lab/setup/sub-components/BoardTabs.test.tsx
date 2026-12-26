@@ -6,11 +6,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { Board, HostConnection } from '../setup.type';
 import BoardTabs from './BoardTabs';
 
-vi.mock('@lottiefiles/dotlottie-react', () => ({
-  DotLottieReact: (): null => null,
-  setWasmUrl: vi.fn(),
-}));
-
 const renderTabs = (
   scanStatus: HostConnection['scanStatus'],
 ): HostConnection => {

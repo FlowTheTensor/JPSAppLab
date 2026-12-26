@@ -1,4 +1,7 @@
 import { Arduino, Usb, Wifi } from '@cloud-editor-mono/images/assets/icons';
+import { noBoard } from '@cloud-editor-mono/images/assets/lotties';
+import { DotLottieReact, setWasmUrl } from '@lottiefiles/dotlottie-react';
+import wasmUrl from '@lottiefiles/dotlottie-web/dotlottie-player.wasm?url';
 import {
   ReactElement,
   useCallback,
@@ -21,6 +24,16 @@ import BoardIcon from './BoardIcon';
 import BoardTabs from './BoardTabs';
 import ConnectByName from './ConnectByName';
 import styles from './welcome.module.scss';
+
+// The player fetches its renderer from a CDN by default, which an offline
+// desktop App Lab cannot reach.
+//
+// The root pins @lottiefiles/dotlottie-web to the exact version
+// @lottiefiles/dotlottie-react depends on, so both resolve to one copy. Bumping
+// either alone installs two, and this line then hands the new player the old
+// renderer. Neither tsc nor the suite sees that; it fails at runtime with
+// "[dotlottie-web] Initialization failed".
+setWasmUrl(wasmUrl);
 
 interface WelcomeProps {
   isLoading: boolean;
@@ -293,6 +306,14 @@ const Welcome: React.FC<WelcomeProps> = (props: WelcomeProps) => {
                 ...groupedBoards.usbBoards,
               ]}
               networkBoards={groupedBoards.networkBoards}
+              usbEmptyPicture={
+                <DotLottieReact
+                  data={noBoard}
+                  autoplay
+                  loop
+                  className={styles['empty-lottie']}
+                />
+              }
               renderBoardCard={renderBoardCard}
               hostConnection={hostConnection}
               disabled={isBoardConnectingOrChecking}
