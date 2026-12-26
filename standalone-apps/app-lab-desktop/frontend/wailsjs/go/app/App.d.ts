@@ -115,6 +115,8 @@ export function CheckBoardUpdate(arg1:boolean,arg2:string):Promise<string>;
 
 export function ChooseReleaseSavePath(arg1:string):Promise<string>;
 
+export function ConnectToHost(arg1:string,arg2:string):Promise<board.Board>;
+
 export function ConnectToWiFi(arg1:string,arg2:string):Promise<void>;
 
 export function CreateFolder(arg1:string,arg2:boolean):Promise<void>;
@@ -276,6 +278,8 @@ export function RuntimeInstall(arg1:string):Promise<void>;
 export function RuntimeStatus(arg1:string):Promise<airuntime.Status>;
 
 export function RuntimeUninstall(arg1:string):Promise<void>;
+
+export function ScanNetworkBoards():Promise<Array<board.Board>>;
 
 export function SearchInApp(arg1:string,arg2:string,arg3:fs.SearchOptions):Promise<fs.SearchResult>;
 

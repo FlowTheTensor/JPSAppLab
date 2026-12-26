@@ -133,6 +133,16 @@ func (a *App) SelectBoard(serial string, password string) error {
 	return a.selectBoard(serial, password)
 }
 
+// ConnectToHost connects to a board by its name (such as "auq-01.local") or IP address and selects it.
+func (a *App) ConnectToHost(host string, password string) (*board.Board, error) {
+	return a.connectToHost(host, password)
+}
+
+// ScanNetworkBoards searches the network for boards once and returns every board found.
+func (a *App) ScanNetworkBoards() ([]*board.Board, error) {
+	return a.scanNetworkBoards()
+}
+
 // Board name management
 func (a *App) GetBoardName() (string, error) {
 	return a.selectedBoard.GetName(a.ctx())

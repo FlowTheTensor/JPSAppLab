@@ -12,6 +12,7 @@ import {
   CarrierEnable,
   CarrierList,
   CarrierShow,
+  ConnectToHost,
   DisableNetworkMode,
   EnableNetworkMode,
   GetBoardList,
@@ -33,19 +34,21 @@ import {
   NeedsImageUpdate,
   OpenBoardTerminal,
   RebootBoard,
+  ScanNetworkBoards,
   SelectBoard,
   SetBoardName,
   SetKeyboardLayout,
   SetUserPassword,
 } from '../../wailsjs/go/app/App';
 import {
+  mapBoard,
   mapCarriers,
   mapCarriersStatus,
   mapGetBoards,
   mapHwList,
   mapHwShow,
 } from './boardService.mapper';
-import { filterBoards } from './boardService.utils';
+import { filterBoards, separateSameSerials } from './boardService.utils';
 
 export const isBoard: BoardService['isBoard'] = async function () {
   return IsBoard();
@@ -57,7 +60,7 @@ export const getBoards: BoardService['getBoards'] = async function () {
 
     const mapped = mapGetBoards(result);
 
-    const filtered = await filterBoards(mapped);
+    const filtered = await filterBoards(separateSameSerials(mapped));
 
     const sorted = filtered.sort((a, b) => a.name.localeCompare(b.name));
 
@@ -74,6 +77,18 @@ export const selectBoard: BoardService['selectBoard'] = async function (
 ) {
   return SelectBoard(boardId, password || '');
 };
+
+export const connectToHost: BoardService['connectToHost'] = async function (
+  host: string,
+  password: string,
+) {
+  return mapBoard(await ConnectToHost(host, password));
+};
+
+export const scanNetworkBoards: BoardService['scanNetworkBoards'] =
+  async function () {
+    await ScanNetworkBoards();
+  };
 
 export const getBoardName: BoardService['getBoardName'] = async function () {
   try {

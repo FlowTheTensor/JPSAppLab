@@ -8,6 +8,15 @@ export let selectBoard: BoardService['selectBoard'] = function () {
   throw new Error('selectBoard service not implemented');
 };
 
+export let connectToHost: BoardService['connectToHost'] = async function () {
+  throw new Error('connectToHost service not implemented');
+};
+
+export let scanNetworkBoards: BoardService['scanNetworkBoards'] =
+  async function () {
+    throw new Error('scanNetworkBoards service not implemented');
+  };
+
 export let getBoards: BoardService['getBoards'] = async function () {
   throw new Error('getBoards service not implemented');
 };
@@ -103,6 +112,8 @@ export const setBoardService = (service: BoardService): void => {
   isBoard = service.isBoard;
   getBoards = service.getBoards;
   selectBoard = service.selectBoard;
+  connectToHost = service.connectToHost;
+  scanNetworkBoards = service.scanNetworkBoards;
   getBoardName = service.getBoardName;
   setBoardName = service.setBoardName;
   getKeyboardLayout = service.getKeyboardLayout;

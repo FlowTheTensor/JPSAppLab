@@ -35,6 +35,7 @@ const Setup: React.FC<SetupProps> = (props: SetupProps) => {
     showBoardConnPswPrompt,
     onConnPswCancel,
     onConnPswSubmit,
+    hostConnection,
     isBoardConnectingOrChecking,
     connToBoardError,
     showConfirmButton = true,
@@ -62,6 +63,7 @@ const Setup: React.FC<SetupProps> = (props: SetupProps) => {
       showBoardConnPswPrompt={showBoardConnPswPrompt}
       onConnPswCancel={onConnPswCancel}
       onConnPswSubmit={onConnPswSubmit}
+      hostConnection={hostConnection}
       isBoardConnectingOrChecking={isBoardConnectingOrChecking}
       connToBoardError={connToBoardError}
       selectedBoard={selectedBoard}

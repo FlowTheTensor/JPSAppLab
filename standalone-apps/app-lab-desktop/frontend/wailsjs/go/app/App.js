@@ -198,6 +198,10 @@ export function ChooseReleaseSavePath(arg1) {
   return window['go']['app']['App']['ChooseReleaseSavePath'](arg1);
 }
 
+export function ConnectToHost(arg1, arg2) {
+  return window['go']['app']['App']['ConnectToHost'](arg1, arg2);
+}
+
 export function ConnectToWiFi(arg1, arg2) {
   return window['go']['app']['App']['ConnectToWiFi'](arg1, arg2);
 }
@@ -520,6 +524,10 @@ export function RuntimeStatus(arg1) {
 
 export function RuntimeUninstall(arg1) {
   return window['go']['app']['App']['RuntimeUninstall'](arg1);
+}
+
+export function ScanNetworkBoards() {
+  return window['go']['app']['App']['ScanNetworkBoards']();
 }
 
 export function SearchInApp(arg1, arg2, arg3) {
