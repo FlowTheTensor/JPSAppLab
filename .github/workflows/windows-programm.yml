@@ -1,0 +1,110 @@
+# Baut das Installationsprogramm für Windows. So müssen die Build-Dateien nicht auf den eigenen PC.
+# Ergebnis: je Version ein Release mit einer EXE, zum Beispiel JPS-App-Lab-2026-12-26_v1.exe. Ältere bleiben
+# stehen. Aus den Zweigen test/** wird eine Vorabversion ("Pre-release"), aus main die neueste ("Latest").
+# Bei Pull Requests liegt die EXE als ZIP am Lauf unter "Artifacts".
+name: Windows-Programm bauen
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "test/**"]
+  pull_request:
+    paths: [.github/workflows/windows-programm.yml]
+
+permissions:
+  contents: write # für das Release
+
+concurrency:
+  group: windows-programm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TARGET_ARCH: windows_amd64
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+    defaults:
+      run:
+        shell: bash
+        working-directory: standalone-apps/app-lab-desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: standalone-apps/app-lab-desktop/go.mod
+          cache-dependency-path: standalone-apps/app-lab-desktop/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.1.0
+
+      - name: Werkzeuge installieren
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nsis jq unzip wget
+          npm install -g corepack && corepack enable
+          go install "github.com/wailsapp/wails/v2/cmd/wails@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)"
+
+      - name: Pakete der Oberfläche installieren
+        run: yarn install --immutable
+
+      - name: Zusatzdateien herunterladen
+        run: ./frontend/scripts/download.sh "$TARGET_ARCH"
+
+      - name: Versionsnummer vergeben
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 2026-12-26_v1: Tag nach deutscher Zeit, die Zahl beginnt jeden Tag wieder bei 1. Ein Git-Tag mit der
+          # Nummer hält sie frei, auch wenn zwei Läufe gleichzeitig bauen, und zeigt später den Stand dazu.
+          day=$(TZ=Europe/Berlin date +%F)
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            n=0 # nur zum Prüfen, wird nicht angeboten
+          else
+            last=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/${day}_v" \
+              --jq '[.[].ref | sub(".*_v"; "") | tonumber] | max // 0')
+            n=$((last + 1))
+            until gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/${day}_v$n" -f "sha=$GITHUB_SHA" --silent; do
+              n=$((n + 1))
+              [ "$n" -le $((last + 5)) ]
+            done
+            echo "tag=${day}_v$n" >> "$GITHUB_OUTPUT"
+          fi
+          echo "JPS_VERSION=${day}_v$n" >> "$GITHUB_ENV"
+          # Windows erlaubt nur Zahlen: 2026.1226.1, damit eine neuere Version immer größer ist.
+          number="${day:0:4}.$((10#${day:5:2}${day:8:2})).$n"
+          jq --arg v "$number" '.info.productVersion = $v' wails.json > wails.tmp && mv wails.tmp wails.json
+
+      - name: Bauen
+        run: |
+          # -skipbindings: Wails würde dafür zuerst ein Linux-Programm bauen, dessen Zusatzdateien hier fehlen.
+          # Die Dateien in frontend/wailsjs liegen im Repo.
+          wails build -skipbindings -platform windows/amd64 -nsis -ldflags "-X main.version=$JPS_VERSION"
+          ls -la build/bin
+
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request'
+        with:
+          name: windows-programm
+          path: standalone-apps/app-lab-desktop/build/bin/*installer*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Als Release anbieten
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KIND: ${{ github.ref_name == 'main' && '--latest' || '--prerelease' }}
+        run: |
+          exe="JPS-App-Lab-$JPS_VERSION.exe"
+          mv build/bin/*installer*.exe "build/bin/$exe"
+          gh release create "$JPS_VERSION" "build/bin/$exe" --verify-tag "$KIND" --title "JPS App Lab $JPS_VERSION" \
+            --notes "Gebaut aus $GITHUB_REF_NAME, Stand ${GITHUB_SHA:0:8}. Herunterladen und starten: $exe"
+
+      - name: Nummer wieder freigeben, wenn kein Programm entstanden ist
+        if: (failure() || cancelled()) && steps.version.outputs.tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/${{ steps.version.outputs.tag }}"

@@ -94,7 +94,8 @@ COPY --from=go /app/standalone-apps/app-lab-desktop/build/bin/${BINARY_NAME} /${
 COPY --from=go /app/standalone-apps/app-lab-desktop/internal/app/ArduinoAppLab.desktop /${DEB_NAME}/usr/share/applications/ArduinoAppLab.desktop
 
 # # Go application are tagged with `v` prefix, this remove the first v if present
-RUN export VERSION=$(echo "${VERSION}" | sed -e "s/^v\(.*\)/\1/") && \
+# A Debian version has no underscore: 2026-12-26_v1 becomes 2026.12.26.1
+RUN export VERSION=$(echo "${VERSION}" | sed -E -e "s/^v(.*)/\1/" -e "s/^([0-9]{4})-([0-9]{2})-([0-9]{2})_v([0-9]+)$/\1.\2.\3.\4/") && \
   sed -i "s/\$ARCH/${ARCH}/" /${DEB_NAME}/DEBIAN/control && \
   sed -i "s/\$VERSION/${VERSION}/" /${DEB_NAME}/DEBIAN/control && \
   sed -i "s/\$VERSION/${VERSION}/" /${DEB_NAME}/usr/share/applications/ArduinoAppLab.desktop && \
