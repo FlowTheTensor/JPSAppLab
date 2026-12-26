@@ -8,6 +8,7 @@ import { lazy, Suspense, useCallback } from 'react';
 
 import { useIsBoard } from '../../hooks/useIsBoard';
 import { useWorkspaceViewStore } from '../../store/workspaceView';
+import JpsNotes from './JpsNotes';
 import LanguageSettings from './LanguageSettings';
 import { createUseSettingsLogic } from './settings.logic';
 import styles from './settings.module.scss';
@@ -50,6 +51,7 @@ export const SettingsContent: React.FC<SettingsContentProps> = ({
           </Suspense>
         }
       />
+      <JpsNotes />
     </div>
   );
 };
