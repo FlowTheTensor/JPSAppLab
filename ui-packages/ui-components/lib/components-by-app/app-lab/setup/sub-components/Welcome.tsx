@@ -19,9 +19,10 @@ import {
 import { useI18n } from '../../../../i18n/useI18n';
 import { Large, Small, XSmall } from '../../../../typography';
 import { welcomeMessages } from '../messages';
-import { Board, BoardSerialTrackerLogic } from '../setup.type';
+import { Board, BoardSerialTrackerLogic, HostConnection } from '../setup.type';
 import BoardCard from './BoardCard';
 import BoardIcon from './BoardIcon';
+import ConnectByName from './ConnectByName';
 import styles from './welcome.module.scss';
 
 // The player fetches its renderer from a CDN by default, which an offline
@@ -44,6 +45,7 @@ interface WelcomeProps {
   showBoardConnPswPrompt: boolean;
   onConnPswCancel: () => void;
   onConnPswSubmit: (password: string) => Promise<void>;
+  hostConnection?: HostConnection;
   isBoardConnectingOrChecking: boolean;
   connToBoardError?: string;
   selectedBoard?: Board;
@@ -70,6 +72,7 @@ const Welcome: React.FC<WelcomeProps> = (props: WelcomeProps) => {
     showBoardConnPswPrompt,
     onConnPswCancel,
     onConnPswSubmit,
+    hostConnection,
     isBoardConnectingOrChecking,
     connToBoardError,
     selectedBoard,
@@ -301,6 +304,14 @@ const Welcome: React.FC<WelcomeProps> = (props: WelcomeProps) => {
               </>
             )}
           </div>
+
+          {!isLoading && hostConnection && (
+            <ConnectByName
+              hostConnection={hostConnection}
+              networkBoardCount={groupedBoards.networkBoards.length}
+              disabled={isBoardConnectingOrChecking}
+            />
+          )}
 
           {!isLoading && boards.length > 0 && (
             <div

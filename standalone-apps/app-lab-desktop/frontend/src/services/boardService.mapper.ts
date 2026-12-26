@@ -22,7 +22,7 @@ function mapProtocol(protocol: string): ConnectionType {
   }
 }
 
-function mapBoard(board: board.Board): Board {
+export function mapBoard(board: board.Board): Board {
   return {
     id: board.id,
     type: board.info.BoardName,
@@ -30,7 +30,9 @@ function mapBoard(board: board.Board): Board {
     fqbn: board.info.FQBN,
     connectionType: mapProtocol(board.info.Protocol),
     protocol: board.info.Protocol,
-    serial: board.info.Serial,
+    // The frontend tells boards apart by serial. Some network boards report none;
+    // the backend also finds those by address.
+    serial: board.info.Serial || board.info.Address,
     address: board.info.Address,
   };
 }

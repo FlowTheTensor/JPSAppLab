@@ -91,3 +91,20 @@ describe('filterBoards after a network board is lost', () => {
     expect(await filterBoards([lost, other])).toEqual([lost, other]);
   });
 });
+
+describe('separateSameSerials', () => {
+  it('tells boards with the same serial but different names apart by address', async () => {
+    const { separateSameSerials } = await import('./boardService.utils');
+    const first = { ...board('same', 'Network', '10.0.0.1'), name: 'auq-01' };
+    const second = { ...board('same', 'Network', '10.0.0.2'), name: 'auq-02' };
+    const other = board('s-3', 'Network', '10.0.0.3');
+    const usb = board('same', 'USB');
+
+    expect(separateSameSerials([usb, first, second, other])).toEqual([
+      usb,
+      { ...first, serial: '10.0.0.1' },
+      { ...second, serial: '10.0.0.2' },
+      other,
+    ]);
+  });
+});

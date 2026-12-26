@@ -255,6 +255,9 @@ func (b *Board) SetName(ctx context.Context, name string) error {
 	// Keep the in-memory info in sync: discovery (e.g. mDNS) can return a
 	// stale name until the board re-announces itself.
 	b.Info.CustomName = name
+	if b.IsNetwork() {
+		knownNetworkBoards.rename(b.Info.Address, name)
+	}
 	return nil
 }
 

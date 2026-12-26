@@ -6,7 +6,10 @@ import {
   reloadApp,
   selectBoard as apiSelectBoard,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
-import { Board } from '@cloud-editor-mono/ui-components/lib/components-by-app/app-lab';
+import {
+  Board,
+  HostConnection,
+} from '@cloud-editor-mono/ui-components/lib/components-by-app/app-lab';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -23,6 +26,7 @@ import { del, get, set } from '../services/persistentStore';
 import { useBoardLifecycleStore } from '../store/boardLifecycle';
 import { getBoardCacheId } from '../utils/board';
 import { useBoardSerialTracker } from './useBoardSerialTracker';
+import { useHostConnection } from './useHostConnection';
 import { useIsBoard } from './useIsBoard';
 
 const CONNECT_TIMEOUT_MS = 15_000;
@@ -50,6 +54,7 @@ export type UseBoards = () => {
   showBoardConnPswPrompt: boolean;
   onConnPswCancel: () => void;
   onConnPswSubmit: (password: string) => Promise<void>;
+  hostConnection: HostConnection;
   isConnectingToBoard: boolean;
   connToBoardError?: string;
   connToBoardCompleted: boolean;
@@ -449,6 +454,26 @@ export const useBoards: UseBoards = () => {
     [connectToBoard, selectedBoard, updateLastConnection],
   );
 
+  const onConnectedToHost = useCallback(
+    async (board: Board): Promise<void> => {
+      setIsAutoSelectingBoard(false);
+      setCouldNotAutoSelectBoard(false);
+      // The board was hidden from the list if it was lost or unplugged from USB shortly before.
+      await del(`${HIDE_NETWORK_BOARD_SINCE}-${board.serial}`);
+      await del(`${HIDE_NETWORK_BOARD_SINCE}-${board.address}`);
+      await del(AUTO_SELECT_BOARD_SERIAL);
+      await del(PREVIOUS_BOARD_SERIALS);
+      // Both at once: between the two the password dialog for network boards would open.
+      dispatch({ type: 'START_BOARD_SELECTION', payload: { board } });
+      dispatch({ type: 'COMPLETE_BOARD_CONN_AND_SELECTION' });
+      setBoardIsReachable(true);
+      setSelectedConnectedBoard(board);
+      updateLastConnection(board.serial);
+    },
+    [setBoardIsReachable, setSelectedConnectedBoard, updateLastConnection],
+  );
+  const hostConnection = useHostConnection(onConnectedToHost);
+
   const onConnPswCancel = useCallback(() => {
     dispatch({ type: 'UNSELECT_BOARD' });
   }, []);
@@ -666,6 +691,7 @@ export const useBoards: UseBoards = () => {
       boardStatus !== 'conn-and-selection-done',
     onConnPswCancel,
     onConnPswSubmit: handleBoardConnectionWithPassword,
+    hostConnection,
     isConnectingToBoard: boardStatus === 'conn-started',
     connToBoardError: boardStatus === 'conn-error' ? boardError : undefined,
     connToBoardCompleted: boardStatus === 'conn-and-selection-done',
