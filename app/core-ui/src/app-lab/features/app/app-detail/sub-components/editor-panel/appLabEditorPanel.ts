@@ -52,6 +52,7 @@ import {
 } from '../../../../../../common/hooks/useObservable';
 import { makeAppBrickDetailLogic } from '../../../../../hooks/useBrickDetail';
 import { saveBoardFile } from '../../../../../store/boardFiles';
+import { useEditorFontSizeStore } from '../../../../../store/editorFontSize';
 import { isAbsoluteId, splitFileName } from '../../hooks/filePaths';
 import { resolveNewTabInsertion } from '../../hooks/tabInsertion';
 import { metaFromPath } from '../../hooks/useEditorFileMeta';
@@ -245,6 +246,7 @@ function buildCodeEditorHook({
   lsp,
 }: CodeEditorHookParams): CodeEditorLogic {
   return function useCodeEditorLogic(): ReturnType<CodeEditorLogic> {
+    const fontSize = useEditorFontSizeStore((state) => state.fontSize);
     useCodeInjectionsObservable(getCodeInjectionsSubject);
     // Re-render (and let CodeMirror reload the doc) when any open file's buffer
     // is re-fetched in place from disk — e.g. an external change picked up by
@@ -289,7 +291,7 @@ function buildCodeEditorHook({
         )
         .filter((id): id is string => Boolean(id)),
       onReceiveViewInstance,
-      fontSize: 12,
+      fontSize,
       readOnly: readOnly || isReadonlyFile(file),
       // A standing condition for the whole panel, so it earns the persistent
       // slot. Per-file notices go to the snackbar effect below instead.

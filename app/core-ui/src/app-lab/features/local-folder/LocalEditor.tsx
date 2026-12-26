@@ -12,6 +12,7 @@ import {
 } from '@cloud-editor-mono/ui-components/lib/components-by-app/app-lab';
 import { useCallback, useMemo } from 'react';
 
+import { useEditorFontSizeStore } from '../../store/editorFontSize';
 import styles from './local-folder.module.scss';
 import {
   editLocalFile,
@@ -37,6 +38,7 @@ const LocalEditor: React.FC<LocalEditorProps> = ({
   const { formatMessage } = useI18n();
   const formatError = useLocalError();
   const files = useLocalFolderStore((state) => state.files);
+  const fontSize = useEditorFontSizeStore((state) => state.fontSize);
   const { text, instanceId, error } = file;
 
   const setCode = useCallback(
@@ -56,7 +58,7 @@ const LocalEditor: React.FC<LocalEditorProps> = ({
     getFileId: () => path,
     setCode,
     codeInstanceIds,
-    fontSize: 12,
+    fontSize,
     readOnly: false,
     hasHeader: false,
   });

@@ -56,6 +56,7 @@ import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import { useCreateAppDialogStore } from '../../store/createAppDialog';
 import { useImportAppDialogStore } from '../../store/importAppDialog';
 import { useSystemPropsStore } from '../../store/systemProps';
+import { useUpdateCheckStore } from '../../store/updateCheck';
 import { reloadAppKeepingLocalFolder } from '../../utils/reload';
 import { openFilesQueryKey } from '../app/app-detail/hooks/useEditorFiles';
 import { useCreateAppDialogLogic } from '../app/app-list/useCreateAppDialogLogic';
@@ -252,6 +253,7 @@ export const useMainLogic: UseMainLogic =
         const { networkStepSkipped, setupCompleted } = useContext(SetupContext);
         useEffect(() => {
           if (
+            useUpdateCheckStore.getState().isAutomatic &&
             canStartUpdate &&
             status === UpdaterStatus.None &&
             !networkStepSkipped &&
@@ -336,6 +338,15 @@ export const useMainLogic: UseMainLogic =
           if (cancelled) return;
           setIsR0Build(isR0);
           if (!isR0) return;
+          // Flashing takes most of a lesson, so nobody is led into it unasked.
+          if (!useUpdateCheckStore.getState().isAutomatic) {
+            snackbar({
+              message: formatMessage(messages.factoryImage),
+              variant: 'warning',
+              opts: { duration: 20000 },
+            });
+            return;
+          }
 
           const needsUpdate = await boardNeedsOSUpdate();
           if (cancelled) return;

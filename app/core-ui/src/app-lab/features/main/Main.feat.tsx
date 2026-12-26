@@ -21,6 +21,7 @@ import { useAppsOnAgentExit } from '../../hooks/useAppsOnAgentExit';
 import { useIsBoard } from '../../hooks/useIsBoard';
 import { useBoardConnectionStore } from '../../store/boardConnection';
 import { useBoardLifecycleStore } from '../../store/boardLifecycle';
+import { registerEditorFontSizeControls } from '../../store/editorFontSize';
 import { useWorkspaceViewStore } from '../../store/workspaceView';
 import AgentModeBanner from '../agent-mode-banner/AgentModeBanner.feat';
 import BoardConnection from '../board-connection/BoardConnection';
@@ -76,6 +77,8 @@ const AppLabMain: React.FC = () => {
   } = useMainLogic();
 
   const { data: isBoard } = useIsBoard();
+
+  useEffect(() => registerEditorFontSizeControls(), []);
 
   const { view, followBoard } = useWorkspaceViewStore();
   const connectedBoard = useBoardLifecycleStore(

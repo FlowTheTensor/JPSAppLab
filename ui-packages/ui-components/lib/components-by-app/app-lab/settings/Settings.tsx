@@ -217,10 +217,8 @@ export const Settings: React.FC<SettingsProps> = ({
         <SettingsSection.Row label={formatMessage(appMessages.appLabVersion)}>
           {!newAppVersion && (
             <div className={styles['app-lab-version']}>
+              {/* No badge: JPS App Lab does not look for new versions of itself. */}
               {currentAppVersion}
-              <SettingsSection.UpToDateBadge
-                label={formatMessage(appMessages.appLabUpToDate)}
-              />
             </div>
           )}
           {newAppVersion && !isBoard && (
@@ -639,7 +637,9 @@ export const Settings: React.FC<SettingsProps> = ({
             label={formatMessage(systemMessages.systemVersion)}
             info={formatMessage(systemMessages.systemVersionInfo)}
           >
-            {!hasBoardUpdate && (
+            {hasBoardUpdate === undefined &&
+              formatMessage(systemMessages.systemVersionNotChecked)}
+            {hasBoardUpdate === false && (
               <SettingsSection.UpToDateBadge
                 label={formatMessage(systemMessages.systemVersionUpToDate)}
               />

@@ -31,6 +31,7 @@ export const BoardUpdateDialog: React.FC<BoardUpdateDialogProps> = ({
 }: BoardUpdateDialogProps) => {
   const { formatMessage } = useI18n();
   const [showDetails, setShowDetails] = useState(true);
+  const [isConfirming, setIsConfirming] = useState(false);
 
   const logsContainerRef = useRef<HTMLDivElement | null>(null);
   const [autoScroll, setAutoScroll] = useState(true);
@@ -77,6 +78,47 @@ export const BoardUpdateDialog: React.FC<BoardUpdateDialogProps> = ({
 
     setAutoScroll(isAtBottom);
   };
+
+  if (open && isConfirming && status === UpdaterStatus.UpdateAvailable) {
+    return (
+      <AppLabDialog
+        key="confirm"
+        open
+        closeable={false}
+        title={formatMessage(messages.confirmTitle)}
+        footer={
+          <>
+            <Button
+              type="button"
+              variant={ButtonVariant.Secondary}
+              onClick={(): void => {
+                setIsConfirming(false);
+                startUpdate();
+              }}
+            >
+              {formatMessage(messages.confirmStart)}
+            </Button>
+            <Button
+              type="button"
+              variant={ButtonVariant.Primary}
+              autoFocus
+              onClick={(): void => {
+                setIsConfirming(false);
+                if (!bypassSkipUpdate) skipUpdate();
+              }}
+            >
+              {formatMessage(messages.confirmCancel)}
+            </Button>
+          </>
+        }
+      >
+        <div className={styles['confirm']}>
+          <p>{formatMessage(messages.confirmDuration)}</p>
+          <p>{formatMessage(messages.confirmFirstBoard)}</p>
+        </div>
+      </AppLabDialog>
+    );
+  }
 
   return (
     <AppLabDialog
@@ -333,7 +375,7 @@ export const BoardUpdateDialog: React.FC<BoardUpdateDialogProps> = ({
                 <Button
                   variant={ButtonVariant.Primary}
                   size={ButtonSize.XSmall}
-                  onClick={startUpdate}
+                  onClick={(): void => setIsConfirming(true)}
                 >
                   {formatMessage(messages.installUpdate)}
                 </Button>

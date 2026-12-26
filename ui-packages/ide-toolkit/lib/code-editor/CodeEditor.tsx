@@ -87,8 +87,9 @@ const CodeEditor: React.FC<CodeEditorProps> = (props: CodeEditorProps) => {
       fontSize !== Number(getCSSVariable(styleVars.editorFontSize))
     ) {
       setCSSVariable(styleVars.editorFontSize, `${fontSize}`);
+      viewInstances[viewInstanceId].instance?.requestMeasure();
     }
-  }, [fontSize]);
+  }, [fontSize, viewInstanceId]);
 
   const bannerRef = useRef<HTMLDivElement | null>(null);
   const bannerContents = banner ? renderBanner?.(banner) : undefined;
@@ -156,6 +157,7 @@ const CodeEditor: React.FC<CodeEditorProps> = (props: CodeEditorProps) => {
     !fileError ? (
     <div
       ref={containerRef}
+      data-code-editor
       className={clsx(
         styles['code-editor'],
         readOnly && styles['read-only'],

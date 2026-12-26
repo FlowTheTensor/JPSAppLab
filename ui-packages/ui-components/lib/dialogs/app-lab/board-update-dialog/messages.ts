@@ -105,6 +105,35 @@ export const messages = defineMessages({
     description: 'Status text shown when the update has failed',
   },
 
+  // Question before the installation
+  confirmTitle: {
+    id: 'jps.boardUpdateDialog.confirmTitle',
+    defaultMessage: 'Really start the update?',
+    description: 'Title of the question before updates are installed',
+  },
+  confirmDuration: {
+    id: 'jps.boardUpdateDialog.confirmDuration',
+    defaultMessage:
+      'The update can take up to 60 minutes. You cannot work with the board during that time. In class, only start it when your teacher tells you to.',
+    description: 'Warning before updates are installed',
+  },
+  confirmFirstBoard: {
+    id: 'jps.boardUpdateDialog.confirmFirstBoard',
+    defaultMessage:
+      'For teachers: New board software usually works with this App Lab. Still, try the update on one board first.',
+    description: 'Advice before updates are installed',
+  },
+  confirmCancel: {
+    id: 'jps.boardUpdateDialog.confirmCancel',
+    defaultMessage: 'Cancel',
+    description: 'Button that does not install the updates',
+  },
+  confirmStart: {
+    id: 'jps.boardUpdateDialog.confirmStart',
+    defaultMessage: 'Start the update',
+    description: 'Button that installs the updates',
+  },
+
   // Update labels
   softwareUpdate: {
     id: 'app-lab.board-update-dialog.software-update',

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -93,5 +93,31 @@ describe('BoardUpdateDialog installing strip', () => {
 
     expect(screen.getByText('Update complete')).toBeInTheDocument();
     expect(screen.queryByText('100%')).toBeNull();
+  });
+});
+
+describe('BoardUpdateDialog question before the installation', () => {
+  const ask = (): { startUpdate: () => void; skipUpdate: () => void } => {
+    const actions = { startUpdate: vi.fn(), skipUpdate: vi.fn() };
+    renderDialog({ status: UpdaterStatus.UpdateAvailable, ...actions });
+    fireEvent.click(screen.getByRole('button', { name: 'Install updates' }));
+    expect(screen.getByText(/up to 60 minutes/)).toBeInTheDocument();
+    expect(actions.startUpdate).not.toHaveBeenCalled();
+    return actions;
+  };
+
+  it('has Cancel focused, which installs nothing', () => {
+    const { startUpdate, skipUpdate } = ask();
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    expect(cancel).toHaveFocus();
+    fireEvent.click(cancel);
+    expect(skipUpdate).toHaveBeenCalled();
+    expect(startUpdate).not.toHaveBeenCalled();
+  });
+
+  it('installs after the second click', () => {
+    const { startUpdate } = ask();
+    fireEvent.click(screen.getByRole('button', { name: 'Start the update' }));
+    expect(startUpdate).toHaveBeenCalledTimes(1);
   });
 });
