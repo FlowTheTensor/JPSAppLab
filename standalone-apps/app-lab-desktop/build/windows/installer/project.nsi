@@ -41,7 +41,14 @@ VIFileVersion    "${INFO_PRODUCTVERSION}.0"
 
 VIAddVersionKey "CompanyName"     "${INFO_COMPANYNAME}"
 VIAddVersionKey "FileDescription" "${INFO_PRODUCTNAME} Installer"
-VIAddVersionKey "ProductVersion"  "${INFO_PRODUCTVERSION}"
+# The version that people see, like 2026-12-26_v1. The build sets it, and without it the number stays.
+!define JPS_VERSION "$%JPS_VERSION%"
+!define DOLLAR "$"
+!if "${JPS_VERSION}" == "${DOLLAR}%JPS_VERSION%"
+    !undef JPS_VERSION
+    !define JPS_VERSION "${INFO_PRODUCTVERSION}"
+!endif
+VIAddVersionKey "ProductVersion"  "${JPS_VERSION}"
 VIAddVersionKey "FileVersion"     "${INFO_PRODUCTVERSION}"
 VIAddVersionKey "LegalCopyright"  "${INFO_COPYRIGHT}"
 VIAddVersionKey "ProductName"     "${INFO_PRODUCTNAME}"
@@ -109,6 +116,7 @@ Section
     !insertmacro wails.associateCustomProtocols
 
     !insertmacro wails.writeUninstaller
+    WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "${JPS_VERSION}"
 SectionEnd
 
 Section "uninstall"
