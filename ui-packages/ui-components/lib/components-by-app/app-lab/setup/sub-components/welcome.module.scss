@@ -140,6 +140,7 @@
   max-width: 300px;
   aspect-ratio: 327 / 200;
   opacity: 0.5;
+  filter: var(--no-board-animation-filter, none);
 }
 
 .input {

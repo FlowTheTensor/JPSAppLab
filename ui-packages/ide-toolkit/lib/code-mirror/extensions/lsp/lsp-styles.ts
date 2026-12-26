@@ -179,7 +179,7 @@ const autoCompleteStyles = {
     width: '8px',
   },
   '.cm-tooltip.cm-tooltip-autocomplete ul::-webkit-scrollbar-thumb': {
-    border: '4px solid #171e21',
+    border: '4px solid var(--surface-bg-below-1, #171e21)',
   },
   '.cm-tooltip.cm-tooltip-autocomplete ul::-webkit-scrollbar-track': {
     backgroundColor: 'transparent',
@@ -293,12 +293,12 @@ const codeActionStyles = {
 const documentHighlightStyles = {
   // plain textual match (no semantics) + read access (e.g. variable usage)
   '.cm-lsp-highlight-text, .cm-lsp-highlight-read': {
-    backgroundColor: '#575757b8',
+    backgroundColor: 'var(--editor-highlight-read, #575757b8)',
   },
 
   // write access (e.g. assignment / declaration)
   '.cm-lsp-highlight-write': {
-    backgroundColor: '#004972b8',
+    backgroundColor: 'var(--editor-highlight-write, #004972b8)',
   },
 };
 

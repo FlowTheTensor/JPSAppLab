@@ -245,7 +245,7 @@
     margin-bottom: 1rem;
     border-radius: 8px;
     background:
-      linear-gradient(0deg, rgba(174, 184, 184, 0.15) 0%, rgba(174, 184, 184, 0.15) 100%),
+      linear-gradient(0deg, var(--component-bg-flexible, rgba(174, 184, 184, 0.15)) 0%, var(--component-bg-flexible, rgba(174, 184, 184, 0.15)) 100%),
       var(--surface-bg-below-1, #171e21);
 
     svg {
@@ -255,7 +255,7 @@
       flex: 0 0 auto;
 
       path {
-        fill: #fff;
+        fill: var(--text-default, #fff);
       }
     }
 

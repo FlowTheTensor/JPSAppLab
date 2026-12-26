@@ -59,7 +59,7 @@ $skeleton-opacity: 0.1 !default;
     top: 0;
     right: 0;
     text-transform: uppercase;
-    background-color: #aeb8b826;
+    background-color: var(--component-bg-flexible, #aeb8b826);
     color: var(--text-default, #ffffff);
     height: 25px;
     display: flex;
@@ -178,7 +178,7 @@ $skeleton-opacity: 0.1 !default;
   }
 
   &-footer {
-    color: #5d6a6b;
+    color: var(--text-inverted-subtle, #5d6a6b);
     font-family: typography.$open-sans-font-family;
     font-size: 10px;
     line-height: 160%;

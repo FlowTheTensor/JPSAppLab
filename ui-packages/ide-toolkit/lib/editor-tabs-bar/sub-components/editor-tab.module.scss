@@ -12,7 +12,7 @@
     top: 0;
     bottom: 1px;
     width: 2px;
-    background-color: white;
+    background-color: var(--text-default, white);
     opacity: 0;
     pointer-events: none;
     z-index: 1;
@@ -187,7 +187,7 @@ kbd {
   padding-left: 14px;
   background-color: var(--editor-background);
   opacity: 0.8;
-  color: #7f8c8d;
+  color: var(--text-disabled, #7f8c8d);
 
   &.error {
     color: #da5b4a;

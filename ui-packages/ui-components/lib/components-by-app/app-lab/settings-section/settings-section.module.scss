@@ -99,7 +99,7 @@
 
   svg {
     path {
-      fill: #ffffff;
+      fill: var(--text-default, #ffffff);
     }
   }
 }

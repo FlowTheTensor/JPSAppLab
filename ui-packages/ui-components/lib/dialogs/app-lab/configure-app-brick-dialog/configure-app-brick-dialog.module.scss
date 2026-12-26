@@ -25,22 +25,22 @@
 
   .field-description {
     line-height: 1.5;
-    color: white;
+    color: var(--text-default, white);
   }
 
   .link {
-    color: #25c2c7;
+    color: var(--accent-default, #25c2c7);
     text-decoration: underline;
     cursor: pointer;
 
     &:hover {
-      color: #1fa8ad;
+      color: var(--accent-link-hover, #1fa8ad);
     }
   }
 
   .brick-description {
     margin-top: 8px;
-    color: #a0a0a0;
+    color: var(--text-muted, #a0a0a0);
   }
 
   .input {
@@ -66,7 +66,7 @@
         height: 16px;
 
         path {
-          fill: #25c2c7;
+          fill: var(--accent-default, #25c2c7);
         }
       }
     }

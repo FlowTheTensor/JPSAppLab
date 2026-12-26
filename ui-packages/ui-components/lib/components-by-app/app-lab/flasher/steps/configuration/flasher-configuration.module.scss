@@ -55,7 +55,7 @@
 }
 
 .preserve-data-warning {
-  background-color: #5f5824;
+  background-color: var(--feedback-warning-selected, #5f5824);
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -67,7 +67,7 @@
     height: 16px;
 
     path {
-      fill: #c1ab15;
+      fill: var(--feedback-warning-default, #c1ab15);
     }
   }
 }
@@ -99,14 +99,14 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    color: #c1ab15;
+    color: var(--feedback-warning-default, #c1ab15);
 
     svg {
       width: 16px;
       height: 16px;
 
       path {
-        fill: #c1ab15;
+        fill: var(--feedback-warning-default, #c1ab15);
       }
     }
   }

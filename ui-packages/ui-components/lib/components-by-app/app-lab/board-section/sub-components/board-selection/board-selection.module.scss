@@ -2,7 +2,7 @@
 @use "@cloud-editor-mono/arduino-sass/src/breakpoints" as bp;
 
 .container {
-    $color: #ffffff;
+    $color: var(--text-default, #ffffff);
 
     color: var(--text-default, $color);
     font-size: 10px;
