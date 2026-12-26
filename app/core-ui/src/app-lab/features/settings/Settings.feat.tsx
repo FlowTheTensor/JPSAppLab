@@ -6,6 +6,7 @@ import {
 import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useCallback } from 'react';
 
+import LanguageSettings from './LanguageSettings';
 import { createUseSettingsLogic } from './settings.logic';
 import styles from './settings.module.scss';
 
@@ -26,6 +27,7 @@ const Settings: React.FC = () => {
   return (
     <PageLayout header={<TopBar pathItems={['settings']} />}>
       <div className={styles['content']}>
+        <LanguageSettings />
         <AppLabSettings
           settingsLogic={settingsLogic}
           agentSection={

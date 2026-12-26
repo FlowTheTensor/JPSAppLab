@@ -1,6 +1,16 @@
 import { defineMessages } from 'react-intl';
 
 export const messages = defineMessages({
+  run: {
+    id: 'appLabRuntimeActions.run',
+    defaultMessage: 'Run',
+    description: 'Label of the button that runs the App',
+  },
+  stop: {
+    id: 'appLabRuntimeActions.stop',
+    defaultMessage: 'Stop',
+    description: 'Label of the button that stops the App',
+  },
   reload: {
     id: 'appLabRuntimeActions.reload',
     defaultMessage: 'Reload',
