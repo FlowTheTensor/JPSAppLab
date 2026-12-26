@@ -229,7 +229,7 @@ describe('Message dialog shows a markdown', () => {
       expect(dialog.open).toBe(true);
     });
 
-    expect(() => screen.getByText('Arduino App Lab v.0.5.0')).not.toThrow();
+    expect(() => screen.getByText('JPS App Lab v.0.5.0')).not.toThrow();
     expect(() => screen.getByText('Dialog title')).not.toThrow();
     expect(() => screen.getByRole('heading', { level: 1 })).not.toThrow();
     expect(() => screen.getByText('Updates available')).not.toThrow();
@@ -246,7 +246,7 @@ describe('Message dialog shows a markdown', () => {
       expect(dialog.open).toBe(true);
     });
 
-    expect(() => screen.getByText('Arduino App Lab v.0.5.3')).not.toThrow();
+    expect(() => screen.getByText('JPS App Lab v.0.5.3')).not.toThrow();
     expect(() => screen.getByText('Dialog title')).toThrow();
     expect(() => screen.getByText('Warning')).not.toThrow();
     expect(() => screen.getByRole('heading', { level: 1 })).not.toThrow();
@@ -264,7 +264,7 @@ describe('Message dialog shows a markdown', () => {
       expect(dialog.open).toBe(true);
     });
 
-    expect(() => screen.getByText('Arduino App Lab v.0.5.4')).not.toThrow();
+    expect(() => screen.getByText('JPS App Lab v.0.5.4')).not.toThrow();
     expect(() => screen.getByText('Dialog title')).not.toThrow();
     expect(() => screen.getByRole('heading', { level: 1 })).not.toThrow();
     expect(() => screen.getByText('Updates available')).not.toThrow();
@@ -281,7 +281,7 @@ describe('Message dialog shows a markdown', () => {
       expect(dialog.open).toBe(true);
     });
 
-    expect(() => screen.getByText('Arduino App Lab v.0.5.5')).not.toThrow();
+    expect(() => screen.getByText('JPS App Lab v.0.5.5')).not.toThrow();
     expect(() => screen.getByText('Dialog title')).toThrow();
     expect(() => screen.getByText('Warning')).not.toThrow();
     expect(() => screen.getByRole('heading', { level: 1 })).not.toThrow();

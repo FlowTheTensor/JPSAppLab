@@ -28,7 +28,7 @@ var workspaceMu sync.Mutex
 var workspaceAppPath string
 
 const boardAppsRootDir = "/home/arduino/ArduinoApps"
-const workspaceBaseDirName = "arduino_applab_workspace"
+const workspaceBaseDirName = "jps_applab_workspace"
 const arduinoDirName = "arduino15"
 
 // On Windows the persistent workspace root and the arduino-cli directory under

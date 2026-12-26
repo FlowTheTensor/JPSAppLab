@@ -30,6 +30,19 @@ func newTestUpdater(executablePath string, check func() error) *Updater {
 	}
 }
 
+func TestUpdaterNeverOffersTheOriginalAppLab(t *testing.T) {
+	u, err := NewUpdater("0.0.0-dev", "test", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, err := u.NewVersion(context.Background()); v != "" || err != nil {
+		t.Errorf("NewVersion = %q, %v, want no version and no error", v, err)
+	}
+	if err := u.CheckAndApplyUpdate(context.Background(), false); !errors.Is(err, ErrOriginalUpdateDisabled) {
+		t.Errorf("CheckAndApplyUpdate = %v, want ErrOriginalUpdateDisabled", err)
+	}
+}
+
 func TestCheckAndApplyUpdateRejectsConcurrentCalls(t *testing.T) {
 	var calls atomic.Int32
 	entered := make(chan struct{})

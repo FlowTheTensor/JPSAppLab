@@ -1,18 +1,18 @@
 {
   "$schema": "https://wails.io/schemas/config.v2.json",
-  "name": "Arduino App Lab",
-  "outputfilename": "ArduinoAppLab",
+  "name": "JPS App Lab",
+  "outputfilename": "JPSAppLab",
   "frontend:install": "",
   "frontend:build": "yarn build",
   "frontend:dev:watcher": "yarn dev",
   "frontend:dev:serverUrl": "auto",
   "info": {
-    "companyName": "Arduino",
-    "copyright": "Copyright © 2025 Arduino SA",
+    "companyName": "Jakob-Preh-Schule",
+    "copyright": "Copyright © 2025 Arduino SA, modified by Jakob-Preh-Schule",
     "protocols": [
         {
           "scheme": "arduino-app-lab",
-          "description": "Arduino App Lab Protocol",
+          "description": "JPS App Lab Protocol",
           "role": "Editor"
         }
       ]

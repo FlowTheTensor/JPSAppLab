@@ -9,8 +9,8 @@ import (
 	"runtime"
 )
 
-// appDirName is the on-disk app-data folder (hyphenated, per the app's "arduino-app-lab" convention).
-const appDirName = "arduino-app-lab"
+// appDirName is the on-disk app-data folder (not the original App Lab's, so both can run on one computer).
+const appDirName = "jps-app-lab"
 
 // RuntimeDir returns the per-agent install directory under the OS app-data root.
 func RuntimeDir(agent AgentID) (string, error) {
@@ -21,7 +21,7 @@ func RuntimeDir(agent AgentID) (string, error) {
 	return runtimeDirForRoot(root, agent), nil
 }
 
-// AppDataDir returns the app's data root (<os-app-data>/arduino-app-lab), parent of the runtime, workspace and settings.
+// AppDataDir returns the app's data root (<os-app-data>/jps-app-lab), parent of the runtime, workspace and settings.
 func AppDataDir() (string, error) {
 	root, err := appDataRoot()
 	if err != nil {

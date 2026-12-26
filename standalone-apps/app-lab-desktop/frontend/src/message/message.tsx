@@ -180,9 +180,7 @@ function MessageDialog(): ReactElement {
           {data || ''}
         </ReactMarkdown>
       </main>
-      <footer className="message-dialog-footer">
-        Arduino App Lab v.{version}
-      </footer>
+      <footer className="message-dialog-footer">JPS App Lab v.{version}</footer>
     </dialog>
   );
 }

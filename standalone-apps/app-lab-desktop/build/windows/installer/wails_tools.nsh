@@ -5,19 +5,19 @@
 !include "FileFunc.nsh"
 
 !ifndef INFO_PROJECTNAME
-    !define INFO_PROJECTNAME "Arduino App Lab"
+    !define INFO_PROJECTNAME "JPS App Lab"
 !endif
 !ifndef INFO_COMPANYNAME
-    !define INFO_COMPANYNAME "Arduino"
+    !define INFO_COMPANYNAME "Jakob-Preh-Schule"
 !endif
 !ifndef INFO_PRODUCTNAME
-    !define INFO_PRODUCTNAME "Arduino App Lab"
+    !define INFO_PRODUCTNAME "JPS App Lab"
 !endif
 !ifndef INFO_PRODUCTVERSION
     !define INFO_PRODUCTVERSION "1.0.0"
 !endif
 !ifndef INFO_COPYRIGHT
-    !define INFO_COPYRIGHT "Copyright © 2025 Arduino SA"
+    !define INFO_COPYRIGHT "Copyright © 2025 Arduino SA, modified by Jakob-Preh-Schule"
 !endif
 !ifndef PRODUCT_EXECUTABLE
     !define PRODUCT_EXECUTABLE "${INFO_PROJECTNAME}.exe"
@@ -228,7 +228,7 @@ RequestExecutionLevel "${REQUEST_EXECUTION_LEVEL}"
 !macro wails.associateCustomProtocols
     ; Create custom protocols associations
     
-      !insertmacro CUSTOM_PROTOCOL_ASSOCIATE "arduino-app-lab" "Arduino App Lab Protocol" "$INSTDIR\${PRODUCT_EXECUTABLE},0" "$INSTDIR\${PRODUCT_EXECUTABLE} $\"%1$\""
+      !insertmacro CUSTOM_PROTOCOL_ASSOCIATE "arduino-app-lab" "JPS App Lab Protocol" "$INSTDIR\${PRODUCT_EXECUTABLE},0" "$INSTDIR\${PRODUCT_EXECUTABLE} $\"%1$\""
 
     
 !macroend

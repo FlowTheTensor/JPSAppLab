@@ -103,7 +103,7 @@ RUN export VERSION=$(echo "${VERSION}" | sed -e "s/^v\(.*\)/\1/") && \
   sed -i "s/\$ICON/arduino-app-lab/" /${DEB_NAME}/usr/share/applications/ArduinoAppLab.desktop && \
   cp /${DEB_NAME}/usr/share/applications/ArduinoAppLab.desktop /${DEB_NAME}/etc/xdg/autostart/ArduinoAppLab.desktop && \
   dpkg-deb --build --root-owner-group /${DEB_NAME} && \
-  mv /${DEB_NAME}.deb "/${DEB_NAME}_${VERSION}-${REVISION}_${ARCH}.deb"
+  mv /${DEB_NAME}.deb "/jps-app-lab_${VERSION}-${REVISION}_${ARCH}.deb"
 
 FROM scratch
 

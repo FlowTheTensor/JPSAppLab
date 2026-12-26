@@ -193,7 +193,7 @@
     "licenses:update": "go tool github.com/go-task/task/v3/cmd/task --silent general:check-dep-licenses",
     "build:arduino-app-lab-desktop": "yarn workspace @bcmi-labs/app-lab-desktop wails-build",
     "build:arduino-app-lab:deb": "./standalone-apps/app-lab-desktop/frontend/scripts/download.sh linux_arm64 && docker build --platform=linux/arm64 --secret id=npm_token_id,env=NPM_TOKEN --build-arg BINARY_NAME=app-lab --build-arg VERSION=0.0.0-$(git rev-parse --short HEAD) --build-arg ARCH=arm64 --build-arg DEB_NAME=arduino-app-lab -f standalone-apps/app-lab-desktop/build/debian/Dockerfile --output ./build .",
-    "install:arduino-app-lab:deb": "adb push ./build/arduino-app-lab_0.0.0-$(git rev-parse --short HEAD)-1_arm64.deb /tmp/arduino-app-lab_0.0.0-$(git rev-parse --short HEAD)-1_arm64.deb && adb shell -t sudo dpkg -i /tmp/arduino-app-lab_0.0.0-$(git rev-parse --short HEAD)-1_arm64.deb && adb shell rm /tmp/arduino-app-lab_0.0.0-$(git rev-parse --short HEAD)-1_arm64.deb",
+    "install:arduino-app-lab:deb": "adb push ./build/jps-app-lab_0.0.0-$(git rev-parse --short HEAD)-1_arm64.deb /tmp/jps-app-lab_0.0.0-$(git rev-parse --short HEAD)-1_arm64.deb && adb shell -t sudo dpkg -i /tmp/jps-app-lab_0.0.0-$(git rev-parse --short HEAD)-1_arm64.deb && adb shell rm /tmp/jps-app-lab_0.0.0-$(git rev-parse --short HEAD)-1_arm64.deb",
     "build-copyright:arduino-app-lab-desktop": "yarn workspace @bcmi-labs/al-license licensed"
   },
   "resolutions": {

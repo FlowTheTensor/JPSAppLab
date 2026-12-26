@@ -25,13 +25,13 @@ repair_ownership() {
       \( -type d -user root -execdir chown -h "$owner" {} + -o -true \) \
     -o -path "$home/.cache" \
     -o \( -path "$home/.local/share/app-lab" \
-          -o -path "$home/.local/share/arduino-app-lab" \
-          -o -path "$home/.local/share/arduino_applab_workspace" \
+          -o -path "$home/.local/share/jps-app-lab" \
+          -o -path "$home/.local/share/jps_applab_workspace" \
           -o -path "$home/.cache/app-lab" \) -type l -prune \
     -o \( -path "$home/.local/share/app-lab" -o -path "$home/.local/share/app-lab/*" \
-          -o -path "$home/.local/share/arduino-app-lab" -o -path "$home/.local/share/arduino-app-lab/*" \
-          -o -path "$home/.local/share/arduino_applab_workspace" \
-          -o -path "$home/.local/share/arduino_applab_workspace/*" \
+          -o -path "$home/.local/share/jps-app-lab" -o -path "$home/.local/share/jps-app-lab/*" \
+          -o -path "$home/.local/share/jps_applab_workspace" \
+          -o -path "$home/.local/share/jps_applab_workspace/*" \
           -o -path "$home/.cache/app-lab" -o -path "$home/.cache/app-lab/*" \) \
       \( -user root -execdir chown -h "$owner" {} + -o -true \) \
     -o -prune

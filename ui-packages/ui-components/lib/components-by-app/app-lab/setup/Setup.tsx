@@ -1,4 +1,4 @@
-import { ArduinoLogo } from '@cloud-editor-mono/images/assets/icons';
+import { jpsSchoolLogo } from '@cloud-editor-mono/images/assets/images';
 import clsx from 'clsx';
 
 import { ArduinoLoader } from '../../../essential/loader';
@@ -74,7 +74,7 @@ const Setup: React.FC<SetupProps> = (props: SetupProps) => {
     <div className={styles['setup-container']}>
       <div className={styles['setup-side-panel']}>
         <div className={styles['side-panel-content']}>
-          <ArduinoLogo className={styles['arduino-logo']} />
+          {jpsSchoolLogo}
           <Large bold className={styles['title']}>
             {formatMessage(welcomeMessages.title)}
           </Large>

@@ -28,7 +28,12 @@ var ErrLeftoverOldApp = errors.New("a previous App Lab update left a backup copy
 // (updater/apply_darwin.go).
 const goUpdaterLeftoverPrefix = "temp app already exists: "
 
+// ErrOriginalUpdateDisabled is returned instead of installing the original Arduino App Lab over this
+// modified version. Set ARDUINO_APP_LAB_UPDATE_URL to offer updates from a server of our own.
+var ErrOriginalUpdateDisabled = errors.New("JPS App Lab has no automatic updates")
+
 type Updater struct {
+	disabled bool
 	releaser *releaser.Client
 	version  string
 	running  atomic.Bool
@@ -41,7 +46,8 @@ type Updater struct {
 func NewUpdater(version, userAgent, updateURL string) (*Updater, error) {
 
 	if updateURL == "" {
-		updateURL = "https://downloads.arduino.cc"
+		// Arduino's server only has the original App Lab, whose installer would replace this version.
+		return &Updater{disabled: true, version: version}, nil
 	}
 	parsedURL, err := url.Parse(updateURL)
 	if err != nil {
@@ -73,6 +79,9 @@ func NewUpdater(version, userAgent, updateURL string) (*Updater, error) {
 }
 
 func (u *Updater) NewVersion(ctx context.Context) (string, error) {
+	if u.disabled {
+		return "", nil
+	}
 	runtime.LogInfof(ctx, "Checking new version with user agent '%v'", u.releaser.Headers["User-Agent"])
 	if u.releaser == nil {
 		return "", fmt.Errorf("updater client is not initialized")
@@ -128,6 +137,9 @@ func explainLeftoverOldApp(err error) error {
 }
 
 func (u *Updater) CheckAndApplyUpdate(ctx context.Context, showConfirmDialog bool) error {
+	if u.disabled {
+		return ErrOriginalUpdateDisabled
+	}
 	if !u.running.CompareAndSwap(false, true) {
 		return ErrUpdateInProgress
 	}

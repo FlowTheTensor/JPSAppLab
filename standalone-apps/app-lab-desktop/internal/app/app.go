@@ -109,7 +109,7 @@ func New(version string, learnSvc *learn.Learn, wailsLogLevel logger.LogLevel) *
 }
 
 func (a *App) GetTitle() string {
-	return "Arduino App Lab - " + a.GetCurrentVersion()
+	return "JPS App Lab - " + a.GetCurrentVersion()
 }
 
 func (a *App) HandleSecondInstanceLaunch(secondInstanceData options.SecondInstanceData) {
@@ -135,6 +135,8 @@ func (a *App) OnUrlOpen(url string) {
 func (a *App) GetAboutMessage() string {
 	return fmt.Sprintf(
 		`Version: %s
+
+		Based on Arduino App Lab, modified by Jakob-Preh-Schule.
 
 		Copyright © 2025 Arduino SA
 		www.arduino.cc

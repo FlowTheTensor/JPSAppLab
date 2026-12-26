@@ -5,7 +5,7 @@ import { SetupItemId } from './setup.type';
 export const welcomeMessages = defineMessages({
   title: {
     id: 'appLabSetup.welcome.title',
-    defaultMessage: 'Welcome to Arduino App Lab',
+    defaultMessage: 'Welcome to JPS App Lab',
     description: 'Title for the welcome section of the App Lab setup',
   },
   chooseBoard: {

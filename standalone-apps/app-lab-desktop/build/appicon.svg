@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs><linearGradient id="t" x1="100" y1="100" x2="924" y2="924" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e6e8ea"/></linearGradient></defs>
+  <rect x="64" y="64" width="896" height="896" rx="190" fill="url(#t)" stroke="#15181c" stroke-width="36"/>
+  <!-- circuit lines of the school logo: cyan top left, red bottom right -->
+  <g stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M170 285V262L262 170H500" stroke="#12b5d6"/><circle cx="540" cy="170" r="27" stroke="#12b5d6"/>
+    <path d="M854 735V762L762 854H524" stroke="#e3262b"/><circle cx="484" cy="854" r="27" stroke="#e3262b"/>
+  </g>
+  <!-- jps! -->
+  <g stroke="#15181c" stroke-width="62">
+    <path d="M226 432V668Q226 716 178 716"/>
+    <path d="M337 432V728"/><circle cx="425" cy="520" r="88"/>
+    <path d="M718 466Q692 432 652 432Q596 432 596 474Q596 508 656 520Q722 534 722 568Q722 608 658 608Q608 608 582 570"/>
+  </g>
+  <circle cx="226" cy="362" r="42" fill="#e3262b"/>
+  <path d="M826 300V520" stroke="#e3262b" stroke-width="66"/><circle cx="826" cy="600" r="42" fill="#e3262b"/>
+</svg>

@@ -105,7 +105,7 @@ export const skipNetworkMessages = defineMessages({
   },
   descriptionListItem2: {
     id: 'appLabSettings.network.skipDescriptionListItem2',
-    defaultMessage: 'Automatic updates for Arduino App Lab',
+    defaultMessage: 'Automatic updates for JPS App Lab',
     description:
       'Second item in the list of benefits for connecting to Wi-Fi in the skip Wi-Fi connection confirmation dialog',
   },

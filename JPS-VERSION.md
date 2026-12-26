@@ -1,0 +1,38 @@
+# JPS App Lab
+
+JPS App Lab ist die geänderte Version von [Arduino App Lab](https://github.com/arduino/arduino-app-lab)
+für den Unterricht an der Jakob-Preh-Schule. Sie steht wie das Original unter der [GPL-3.0](LICENSE)
+und ist kein Produkt von Arduino. Grundlage ist die Original-Version 0.13.0.
+
+## Änderungen gegenüber dem Original
+
+- 2026-12-26: deutsche Übersetzung
+- 2026-12-26: eigener Name, eigenes Logo, kein Update auf das Original
+
+## Namen ändern
+
+Der Anzeigename steht überall als "JPS App Lab". In Git Bash:
+
+    git grep -lF "JPS App Lab" | xargs sed -i "s/JPS App Lab/Neuer Name/g"
+    node app/core-ui/lang/check-de.cjs --update
+
+Nach einem Update vom Original zeigt `git grep -n "Arduino App Lab"`, ob neue Stellen dazugekommen sind.
+
+## Logo
+
+- `ui-packages/images/assets/images/jps-school-logo.png`: Schullogo auf den Startseiten
+- `ui-packages/images/assets/jps-mark.svg`: graues Zeichen im leeren Editor
+- `standalone-apps/app-lab-desktop/build/appicon.svg`: Vorlage für das App-Symbol. Als PNG (1024 x 1024)
+  liegt es dreimal vor: `build/appicon.png`, `internal/app/arduino-app-lab.png` und
+  `build/debian/arduino-app-lab/usr/share/pixmaps/arduino-app-lab.png`
+
+## Technische Kennungen
+
+- Das Paket für den UNO Q heißt `jps-app-lab`. Es ersetzt beim Installieren das Paket `arduino-app-lab`.
+  Zurück zum Original: `sudo apt install arduino-app-lab`.
+- Auf dem PC hat die App eigene Ordner für Programm und Daten und kann neben dem Original installiert sein.
+- Updates: Ohne `ARDUINO_APP_LAB_UPDATE_URL` sucht die App keine neue Version von sich selbst. Eine neue
+  Version wird von Hand installiert. Updates für das Board laufen weiter wie im Original.
+- Das Protokoll `arduino-app-lab://` bleibt, weil die Anmeldung mit dem Arduino-Konto darüber zurückkommt.
+  Sind beide Apps installiert, öffnet die Anmeldung die zuletzt installierte.
+- Die Dateien `gon-*.json` (Signieren für macOS) gehören zum Original und sind nicht angepasst.
