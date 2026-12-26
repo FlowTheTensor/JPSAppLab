@@ -718,6 +718,7 @@
   "appLabRuntimeActions.run": "Starten",
   "appLabRuntimeActions.stop": "Stoppen",
   "appLabSettings.app.documentation": "Dokumentation",
+  "appLabSettings.app.originalVersion": "Beruht auf",
   "appLabSettings.app.title": "Arduino App Lab",
   "appLabSettings.app.upToDate": "Aktuell",
   "appLabSettings.app.updateAvailable": "Auf App Lab { newAppVersion } aktualisieren",

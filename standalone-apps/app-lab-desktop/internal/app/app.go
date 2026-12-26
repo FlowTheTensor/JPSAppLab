@@ -28,6 +28,9 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 )
 
+// originalVersion is the version of Arduino App Lab that this one is based on. Change it when a newer one is merged.
+const originalVersion = "0.13.0"
+
 type App struct {
 	ctxHolder      *context.Holder
 	version        string

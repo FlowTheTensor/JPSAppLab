@@ -6,6 +6,7 @@ import {
   getIPAddress,
   getKernelVersion,
   getLinuxDistribution,
+  getOriginalVersion,
   getOSImageVersion,
   isHwSupported,
   isNetworkModeEnabled,
@@ -564,6 +565,12 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, [canStartUpdate]);
 
+      const { data: originalVersion } = useQuery({
+        queryKey: ['original-version'],
+        queryFn: async () => getOriginalVersion(),
+        staleTime: Infinity,
+      });
+
       const { data: osImageVersion } = useQuery({
         queryKey: [BoardScopedQuery.OS_IMAGE_VERSION],
         queryFn: async () => getOSImageVersion(),
@@ -598,6 +605,7 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
 
       return {
         currentAppVersion,
+        originalVersion,
         // `undefined`: nobody has looked for updates yet.
         hasBoardUpdate: boardUpdates === undefined ? undefined : !!boardUpdates,
         needsImageUpdate,

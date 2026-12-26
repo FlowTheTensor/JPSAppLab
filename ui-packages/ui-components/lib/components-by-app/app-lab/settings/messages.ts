@@ -11,6 +11,12 @@ export const appMessages = defineMessages({
     defaultMessage: 'App Lab version',
     description: 'Label for the App Lab version in the settings page',
   },
+  originalVersion: {
+    id: 'appLabSettings.app.originalVersion',
+    defaultMessage: 'Based on',
+    description:
+      'Label for the version of Arduino App Lab that this app is based on',
+  },
   appLabUpToDate: {
     id: 'appLabSettings.app.upToDate',
     defaultMessage: 'Up to date',

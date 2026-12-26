@@ -191,6 +191,8 @@ export function GetNetworkStatus():Promise<network.NetworkStatus>;
 
 export function GetOSImageVersion():Promise<string>;
 
+export function GetOriginalVersion():Promise<string>;
+
 export function GetOrchestratorURL():Promise<string>;
 
 export function GetRecentLocalFolders():Promise<Array<string>>;

@@ -346,6 +346,10 @@ export function GetOSImageVersion() {
   return window['go']['app']['App']['GetOSImageVersion']();
 }
 
+export function GetOriginalVersion() {
+  return window['go']['app']['App']['GetOriginalVersion']();
+}
+
 export function GetOrchestratorURL() {
   return window['go']['app']['App']['GetOrchestratorURL']();
 }

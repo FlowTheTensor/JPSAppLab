@@ -128,6 +128,8 @@ export type UseNetworkSettingsLogic = () => {
 
 export type UseSystemSettingsLogic = () => {
   currentAppVersion?: string;
+  /** The version of Arduino App Lab that this one is based on. */
+  originalVersion?: string;
   /** `undefined` until somebody has looked for updates. */
   hasBoardUpdate?: boolean;
   needsImageUpdate?: boolean;

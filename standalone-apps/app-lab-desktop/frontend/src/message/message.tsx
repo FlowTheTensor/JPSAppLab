@@ -125,9 +125,9 @@ function MessageDialog(): ReactElement {
       try {
         currentVersion = await GetCurrentVersion();
         setVersion(currentVersion);
-        // Dev builds are versioned 0.0.0-<sha> and never have a notice, so the
-        // request would only produce a 404 in the console.
-        if (currentVersion.startsWith('0.0.0-')) return;
+        // Arduino has notices only for its own versions. Dev builds (0.0.0-<sha>)
+        // and JPS App Lab (2026-12-26_v1) would only get a 404.
+        if (/^0\.0\.0-|_v\d+$/.test(currentVersion)) return;
         const resp: Response = await fetch(
           `${messageBucketUrl}/message_${currentVersion}.md?ck=${new Date().getTime()}`,
         );
