@@ -33,26 +33,6 @@ export const connectByNameMessages = defineMessages({
     defaultMessage: 'Last used:',
     description: 'Text before the names of the boards used last',
   },
-  scan: {
-    id: 'jps.connectByName.scan',
-    defaultMessage: 'Search the network for boards',
-    description: 'Button that searches the network for boards once',
-  },
-  scanning: {
-    id: 'jps.connectByName.scanning',
-    defaultMessage: 'Searching…',
-    description: 'Shown while the network is searched for boards',
-  },
-  scanEmpty: {
-    id: 'jps.connectByName.scanEmpty',
-    defaultMessage: 'No boards found on the network.',
-    description: 'Shown when the search on the network found no boards',
-  },
-  scanError: {
-    id: 'jps.connectByName.scanError',
-    defaultMessage: 'The search did not work. Try again.',
-    description: 'Shown when the search on the network failed',
-  },
 });
 
 export const connectErrorMessages = defineMessages<HostConnectionError>({

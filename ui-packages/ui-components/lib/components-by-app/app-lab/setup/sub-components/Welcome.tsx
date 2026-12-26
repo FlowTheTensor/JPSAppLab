@@ -3,7 +3,6 @@ import { jpsSchoolLogo } from '@cloud-editor-mono/images/assets/images';
 import { noBoard } from '@cloud-editor-mono/images/assets/lotties';
 import { DotLottieReact, setWasmUrl } from '@lottiefiles/dotlottie-react';
 import wasmUrl from '@lottiefiles/dotlottie-web/dotlottie-player.wasm?url';
-import clsx from 'clsx';
 import {
   ReactElement,
   useCallback,
@@ -18,11 +17,12 @@ import {
   LinuxCredentialsDialogLogic,
 } from '../../../../dialogs';
 import { useI18n } from '../../../../i18n/useI18n';
-import { Large, Small, XSmall } from '../../../../typography';
+import { Large } from '../../../../typography';
 import { welcomeMessages } from '../messages';
 import { Board, BoardSerialTrackerLogic, HostConnection } from '../setup.type';
 import BoardCard from './BoardCard';
 import BoardIcon from './BoardIcon';
+import BoardTabs from './BoardTabs';
 import ConnectByName from './ConnectByName';
 import styles from './welcome.module.scss';
 
@@ -233,9 +233,6 @@ const Welcome: React.FC<WelcomeProps> = (props: WelcomeProps) => {
     };
   }, [boards, newBoardSerials, sortBoards]);
 
-  const isSingleBoard = boards.length === 1;
-  const hasMultipleBoards = boards.length > 1;
-
   const closePasswordPrompt = useCallback((): void => {
     onConnPswCancel();
   }, [onConnPswCancel]);
@@ -278,7 +275,7 @@ const Welcome: React.FC<WelcomeProps> = (props: WelcomeProps) => {
         lastConnection={lastConnections.get(board.serial)}
         disabled={board.checkingStatus}
         isLoading={isLoading}
-        variant={isSingleBoard ? 'single' : 'multi'}
+        variant="multi"
       />
     );
   };
@@ -294,88 +291,34 @@ const Welcome: React.FC<WelcomeProps> = (props: WelcomeProps) => {
             <Large bold className={styles['welcome-title']}>
               {formatMessage(welcomeMessages.title)}
             </Large>
-            {!isLoading && boards.length > 0 && (
-              <>
-                <Small bold className={styles['welcome-subtitle']}>
-                  {formatMessage(welcomeMessages.chooseBoard)}
-                </Small>
-                <Small className={styles['welcome-description']}>
-                  {formatMessage(welcomeMessages.chooseBoardDescription)}
-                </Small>
-              </>
-            )}
           </div>
 
           {!isLoading && hostConnection && (
             <ConnectByName
               hostConnection={hostConnection}
-              networkBoardCount={groupedBoards.networkBoards.length}
               disabled={isBoardConnectingOrChecking}
             />
           )}
 
-          {!isLoading && boards.length > 0 && (
-            <div
-              className={clsx(styles['boards-scroll-area'], {
-                [styles['boards-scroll-area--single']]: isSingleBoard,
-              })}
-            >
-              {/* New boards */}
-              {groupedBoards.newBoards.length > 0 && (
-                <div className={styles['board-group']}>
-                  {groupedBoards.newBoards.map(renderBoardCard)}
-                </div>
-              )}
-
-              {/* USB boards */}
-              {groupedBoards.usbBoards.length > 0 && (
-                <div className={styles['board-group']}>
-                  {hasMultipleBoards && (
-                    <div className={styles['group-header']}>
-                      <Usb />
-                      <XSmall className={styles['group-label']}>
-                        {formatMessage(welcomeMessages.availableViaUsb)}
-                      </XSmall>
-                      <div className={styles['group-divider']} />
-                    </div>
-                  )}
-                  {groupedBoards.usbBoards.map(renderBoardCard)}
-                </div>
-              )}
-
-              {/* Network boards */}
-              {groupedBoards.networkBoards.length > 0 && (
-                <div className={styles['board-group']}>
-                  {hasMultipleBoards && (
-                    <div className={styles['group-header']}>
-                      <Wifi />
-                      <XSmall className={styles['group-label']}>
-                        {formatMessage(welcomeMessages.availableOnNetwork)}
-                      </XSmall>
-                      <div className={styles['group-divider']} />
-                    </div>
-                  )}
-                  {groupedBoards.networkBoards.map(renderBoardCard)}
-                </div>
-              )}
-            </div>
-          )}
-
-          {!isLoading && boards.length === 0 && (
-            <div className={styles['empty-state']}>
-              <span className={styles['empty-title']}>
-                {formatMessage(welcomeMessages.noBoardsFound)}
-              </span>
-              <span className={styles['empty-description']}>
-                {formatMessage(welcomeMessages.chooseBoardDescription)}
-              </span>
-              <DotLottieReact
-                data={noBoard}
-                autoplay
-                loop
-                className={styles['empty-lottie']}
-              />
-            </div>
+          {!isLoading && (
+            <BoardTabs
+              usbBoards={[
+                ...groupedBoards.newBoards,
+                ...groupedBoards.usbBoards,
+              ]}
+              networkBoards={groupedBoards.networkBoards}
+              usbEmptyPicture={
+                <DotLottieReact
+                  data={noBoard}
+                  autoplay
+                  loop
+                  className={styles['empty-lottie']}
+                />
+              }
+              renderBoardCard={renderBoardCard}
+              hostConnection={hostConnection}
+              disabled={isBoardConnectingOrChecking}
+            />
           )}
         </div>
       )}

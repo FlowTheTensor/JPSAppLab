@@ -586,6 +586,10 @@ export function StopAllLSP() {
   return window['go']['app']['App']['StopAllLSP']();
 }
 
+export function StopNetworkScan() {
+  return window['go']['app']['App']['StopNetworkScan']();
+}
+
 export function UnwatchAll() {
   return window['go']['app']['App']['UnwatchAll']();
 }

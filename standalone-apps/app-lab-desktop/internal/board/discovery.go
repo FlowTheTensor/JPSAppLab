@@ -30,7 +30,8 @@ const (
 	serialDiscoveryTool  = "serial-discovery"
 	networkDiscoveryTool = "mdns-discovery"
 
-	networkScanDuration  = 6 * time.Second
+	// A search the user forgets to stop ends by itself.
+	networkScanDuration  = time.Minute
 	toolInstallRetryWait = time.Minute
 )
 
@@ -121,7 +122,7 @@ func nameOverADB(serial string) string {
 	return name
 }
 
-// networkBoardCache holds the network boards the app knows: those of the last search and those connected by name.
+// networkBoardCache holds the network boards the app knows: those found by a search and those connected by name.
 type networkBoardCache struct {
 	mu     sync.Mutex
 	boards []board.Board
@@ -157,18 +158,13 @@ func (c *networkBoardCache) rename(address, name string) {
 	}
 }
 
-// replace swaps in the result of a search. The board at keepAddress stays although the search missed it: it is the
-// connected one.
-func (c *networkBoardCache) replace(found []board.Board, keepAddress string) {
+// keepOnly drops every board except the one at address: it is the connected one.
+func (c *networkBoardCache) keepOnly(address string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	next := slices.Clone(found)
-	for _, b := range c.boards {
-		if keepAddress != "" && b.Address == keepAddress {
-			next = append(withoutAddress(next, keepAddress), b)
-		}
-	}
-	c.boards = next
+	c.boards = slices.DeleteFunc(slices.Clone(c.boards), func(b board.Board) bool {
+		return address == "" || b.Address != address
+	})
 }
 
 func withoutAddress(boards []board.Board, address string) []board.Board {
@@ -180,32 +176,77 @@ func ForgetNetworkBoard(address string) {
 	knownNetworkBoards.remove(address)
 }
 
-// ScanNetwork looks for boards on the network once, for a few seconds, and ends the search process again. GetBoards
-// lists the result until the next search. The board at connectedAddress stays listed.
+// networkScan is the running search. Only one runs at a time.
+type networkScan struct {
+	mu     sync.Mutex
+	cancel context.CancelFunc
+}
+
+var currentScan networkScan
+
+func (s *networkScan) start(ctx context.Context) (context.Context, func(), error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.cancel != nil {
+		return nil, nil, errors.New("a network search is already running")
+	}
+	ctx, cancel := context.WithTimeout(ctx, networkScanDuration)
+	s.cancel = cancel
+	return ctx, func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		cancel()
+		s.cancel = nil
+	}, nil
+}
+
+func (s *networkScan) stop() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.cancel != nil {
+		s.cancel()
+	}
+}
+
+// StopNetworkScan ends a running search. The boards found so far stay listed.
+func StopNetworkScan() {
+	currentScan.stop()
+}
+
+// ScanNetwork looks for boards on the network until StopNetworkScan, or for a minute, and ends the search process
+// again. GetBoards lists each board as soon as it is found. The board at connectedAddress stays listed.
 func ScanNetwork(ctx context.Context, connectedAddress string) error {
 	if IsSBC() {
 		return nil
 	}
+	ctx, done, err := currentScan.start(ctx)
+	if err != nil {
+		return err
+	}
+	defer done()
 	tool, err := discoveryTool(ctx, networkDiscoveryTool)
 	if err != nil {
 		return err
 	}
-	found, err := scanNetwork(ctx, discovery.NewClient(networkDiscoveryTool, tool), networkScanDuration)
-	if err != nil {
-		return err
-	}
-	knownNetworkBoards.replace(found, connectedAddress)
-	return nil
+	knownNetworkBoards.keepOnly(connectedAddress)
+	return scanNetwork(ctx, discovery.NewClient(networkDiscoveryTool, tool), func(b board.Board) {
+		// The connected board has its name and serial number from the board itself.
+		if b.Address != connectedAddress {
+			knownNetworkBoards.add(b)
+		}
+	})
 }
 
-func scanNetwork(ctx context.Context, client *discovery.Client, duration time.Duration) ([]board.Board, error) {
+// scanNetwork reports the boards that client finds until ctx ends, then ends the process. A "remove" event only says
+// that a board has not repeated its announcement, so the board stays listed.
+func scanNetwork(ctx context.Context, client *discovery.Client, found func(board.Board)) error {
 	if err := client.Run(); err != nil {
-		return nil, fmt.Errorf("failed to start the network search: %w", err)
+		return fmt.Errorf("failed to start the network search: %w", err)
 	}
 	events, err := client.StartSync(100)
 	if err != nil {
 		client.Quit()
-		return nil, fmt.Errorf("failed to start the network search: %w", err)
+		return fmt.Errorf("failed to start the network search: %w", err)
 	}
 	// Quit writes a last event, so something has to read the channel until it closes.
 	defer func() {
@@ -216,25 +257,16 @@ func scanNetwork(ctx context.Context, client *discovery.Client, duration time.Du
 		client.Quit()
 	}()
 
-	found := []board.Board{}
-	timeout := time.After(duration)
 	for {
 		select {
 		case <-ctx.Done():
-			return nil, ctx.Err()
-		case <-timeout:
-			return found, nil
+			return nil
 		case ev, ok := <-events:
 			if !ok || ev.Type == "stop" {
-				return nil, errors.New("the network search ended early")
+				return errors.New("the network search ended early")
 			}
-			b, supported := networkBoard(ev.Port)
-			if !supported {
-				continue
-			}
-			found = withoutAddress(found, b.Address)
-			if ev.Type == "add" {
-				found = append(found, b)
+			if b, supported := networkBoard(ev.Port); supported && ev.Type == "add" {
+				found(b)
 			}
 		}
 	}
@@ -288,8 +320,9 @@ func (u *usbDiscovery) close() {
 	}
 }
 
-// CloseDiscovery ends the USB detection process.
+// CloseDiscovery ends the search and the USB detection process.
 func CloseDiscovery() {
+	currentScan.stop()
 	usb.close()
 }
 

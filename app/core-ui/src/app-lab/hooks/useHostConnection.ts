@@ -1,6 +1,7 @@
 import {
   connectToHost as apiConnectToHost,
   scanNetworkBoards,
+  stopNetworkScan as apiStopNetworkScan,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import {
   Board,
@@ -92,6 +93,14 @@ export const useHostConnection = (
     }
   }, [queryClient]);
 
+  const stopNetworkScan = useCallback(async (): Promise<void> => {
+    try {
+      await apiStopNetworkScan();
+    } catch (err) {
+      console.error('Failed to stop the network search', err);
+    }
+  }, []);
+
   return {
     recentHosts,
     connectToHost,
@@ -99,6 +108,7 @@ export const useHostConnection = (
     connectError,
     clearConnectError,
     scanNetwork,
+    stopNetworkScan,
     scanStatus,
   };
 };

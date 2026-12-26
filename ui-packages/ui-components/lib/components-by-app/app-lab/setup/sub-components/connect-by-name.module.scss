@@ -27,8 +27,7 @@
   color: var(--feedback-error-default, #c11f09);
 }
 
-.recent,
-.scan {
+.recent {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

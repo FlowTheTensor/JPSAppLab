@@ -279,7 +279,7 @@ export function RuntimeStatus(arg1:string):Promise<airuntime.Status>;
 
 export function RuntimeUninstall(arg1:string):Promise<void>;
 
-export function ScanNetworkBoards():Promise<Array<board.Board>>;
+export function ScanNetworkBoards():Promise<void>;
 
 export function SearchInApp(arg1:string,arg2:string,arg3:fs.SearchOptions):Promise<fs.SearchResult>;
 
@@ -308,6 +308,8 @@ export function StartLSP(arg1:lsp.LspId,arg2:string):Promise<void>;
 export function StatPath(arg1:string):Promise<fs.FSNode>;
 
 export function StopAllLSP():Promise<void>;
+
+export function StopNetworkScan():Promise<void>;
 
 export function UnwatchAll():Promise<void>;
 

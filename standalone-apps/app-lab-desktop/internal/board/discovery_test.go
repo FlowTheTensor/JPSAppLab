@@ -48,17 +48,16 @@ func TestNetworkBoardCache(t *testing.T) {
 	c.add(board.Board{Address: "10.0.0.1", CustomName: "auq-01b"})
 	assert.Len(t, c.list(), 1)
 
-	c.replace([]board.Board{{Address: "10.0.0.2", CustomName: "auq-02"}}, "10.0.0.1")
-	assert.ElementsMatch(t, []board.Board{
-		{Address: "10.0.0.1", CustomName: "auq-01b"},
-		{Address: "10.0.0.2", CustomName: "auq-02"},
-	}, c.list())
-
+	c.add(board.Board{Address: "10.0.0.2", CustomName: "auq-02"})
 	c.rename("10.0.0.2", "neu")
-	c.remove("10.0.0.1")
+	c.keepOnly("10.0.0.2")
 	assert.Equal(t, []board.Board{{Address: "10.0.0.2", CustomName: "neu"}}, c.list())
 
-	c.replace(nil, "")
+	c.remove("10.0.0.2")
+	assert.Empty(t, c.list())
+
+	c.add(board.Board{Address: "10.0.0.1"})
+	c.keepOnly("")
 	assert.Empty(t, c.list())
 }
 
@@ -113,14 +112,34 @@ func TestScanNetworkListsBoardsAndEndsTheProcess(t *testing.T) {
 	t.Setenv(fakeDiscoveryLog, log)
 	client := discovery.NewClient("fake", os.Args[0], "-test.run=^TestFakeDiscovery$")
 
-	got, err := scanNetwork(context.Background(), client, time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	names := []string{}
+	err := scanNetwork(ctx, client, func(b board.Board) {
+		names = append(names, b.CustomName+" "+b.Address+" "+b.Serial)
+		if len(names) == 3 {
+			cancel() // the user stops the search
+		}
+	})
 
 	require.NoError(t, err)
-	names := []string{}
-	for _, b := range got {
-		names = append(names, b.CustomName+" "+b.Address+" "+b.Serial)
-	}
-	assert.Equal(t, []string{"auq-01 10.0.0.1 s1", "auq-03 10.0.0.3 s3"}, names)
+	assert.Equal(t, []string{"auq-01 10.0.0.1 s1", "auq-02 10.0.0.2 s2", "auq-03 10.0.0.3 s3"}, names)
 	assert.False(t, client.Alive(), "the search process must not go on after the search")
 	assert.FileExists(t, log)
+}
+
+func TestOnlyOneNetworkScanAtATime(t *testing.T) {
+	var s networkScan
+	ctx, done, err := s.start(context.Background())
+	require.NoError(t, err)
+	_, _, err = s.start(context.Background())
+	require.Error(t, err)
+
+	s.stop()
+	require.Error(t, ctx.Err())
+	done()
+
+	_, done, err = s.start(context.Background())
+	require.NoError(t, err)
+	done()
 }

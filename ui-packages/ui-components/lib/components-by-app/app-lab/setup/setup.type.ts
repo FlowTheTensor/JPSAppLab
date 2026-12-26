@@ -94,6 +94,7 @@ export type HostConnection = {
   connectError?: HostConnectionError;
   clearConnectError: () => void;
   scanNetwork: () => Promise<void>;
+  stopNetworkScan: () => Promise<void>;
   scanStatus: 'idle' | 'scanning' | 'done' | 'error';
 };
 

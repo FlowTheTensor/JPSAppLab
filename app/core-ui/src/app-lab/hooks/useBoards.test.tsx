@@ -13,6 +13,7 @@ const stored = new Map<string, unknown>();
 const reloadApp = vi.fn();
 const connectToHost = vi.fn<(host: string, pw: string) => Promise<Board>>();
 const scanNetworkBoards = vi.fn<() => Promise<void>>();
+const stopNetworkScan = vi.fn<() => Promise<void>>();
 
 vi.mock(
   '@cloud-editor-mono/domain/src/services/services-by-app/app-lab',
@@ -36,6 +37,7 @@ vi.mock(
     connectToHost: (host: string, pw: string): Promise<Board> =>
       connectToHost(host, pw),
     scanNetworkBoards: (): Promise<void> => scanNetworkBoards(),
+    stopNetworkScan: (): Promise<void> => stopNetworkScan(),
   }),
 );
 
@@ -161,17 +163,26 @@ describe('useBoards connecting by name', () => {
     expect(stored.has(RECENT_HOSTS)).toBe(false);
   });
 
-  it('searches the network only when asked to', async () => {
-    scanNetworkBoards.mockResolvedValue();
+  it('searches the network only when asked to, until stopped', async () => {
+    let endScan = (): void => undefined;
+    scanNetworkBoards.mockReturnValue(
+      new Promise<void>((resolve) => (endScan = resolve)),
+    );
+    stopNetworkScan.mockImplementation(async () => endScan());
     const result = render();
     await waitFor(() =>
       expect(result.current.hostConnection.recentHosts).toEqual([]),
     );
     expect(scanNetworkBoards).not.toHaveBeenCalled();
 
-    await act(() => result.current.hostConnection.scanNetwork());
+    act(() => void result.current.hostConnection.scanNetwork());
+    expect(result.current.hostConnection.scanStatus).toBe('scanning');
+
+    await act(() => result.current.hostConnection.stopNetworkScan());
 
     expect(scanNetworkBoards).toHaveBeenCalledOnce();
-    expect(result.current.hostConnection.scanStatus).toBe('done');
+    await waitFor(() =>
+      expect(result.current.hostConnection.scanStatus).toBe('done'),
+    );
   });
 });

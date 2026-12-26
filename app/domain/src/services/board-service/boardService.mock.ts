@@ -85,6 +85,10 @@ export const MockBoardService: BoardService = {
     return Promise.resolve();
   },
 
+  async stopNetworkScan(): Promise<void> {
+    return Promise.resolve();
+  },
+
   async getBoardName(): Promise<string> {
     return boardName;
   },
