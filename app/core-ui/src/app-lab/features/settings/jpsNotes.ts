@@ -30,6 +30,12 @@ interface PatchNotes {
 export const PATCH_NOTES: PatchNotes[] = [
   {
     notes: [
+      'Der Installer trägt seine Versionsnummer jetzt sogar im Dateinamen, und ältere Versionen bleiben auf GitHub. Früher war eben nicht alles schlechter.',
+    ],
+  },
+  {
+    version: '2026-12-26_v2',
+    notes: [
       'Neu: Features und Patchnotes in den Einstellungen. Du liest sie gerade. Damit gehörst du zu einer sehr kleinen Gruppe.',
     ],
   },
