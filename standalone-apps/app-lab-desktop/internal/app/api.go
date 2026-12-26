@@ -98,6 +98,11 @@ func (a *App) GetCurrentVersion() string {
 	return a.version
 }
 
+// GetOriginalVersion returns the version of Arduino App Lab that this one is based on.
+func (a *App) GetOriginalVersion() string {
+	return originalVersion
+}
+
 func (a *App) NewVersion() (string, error) {
 	if a.updater == nil {
 		return "", fmt.Errorf("updater is not initialized")

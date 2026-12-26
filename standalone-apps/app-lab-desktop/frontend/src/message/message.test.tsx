@@ -215,6 +215,20 @@ describe('Message dialog', () => {
       expect(dialog.open).toBe(false);
     });
   });
+
+  it.each(['0.0.0-abc1234', '2026-12-26_v1'])(
+    'does not ask for a notice when version is %s',
+    async (version) => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch');
+      mockedVersion = version;
+      await act(async () => {
+        render(<MessageDialog />);
+      });
+      expect(getDialog(screen).open).toBe(false);
+      expect(fetchSpy).not.toHaveBeenCalled();
+      fetchSpy.mockRestore();
+    },
+  );
 });
 
 describe('Message dialog shows a markdown', () => {

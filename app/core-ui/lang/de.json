@@ -1356,6 +1356,7 @@
   "jps.main.factoryImage": "Auf diesem Board ist noch die erste Software ab Werk. Damit lässt es sich nicht einrichten. Für Lehrkräfte: Schalte in den Einstellungen die Suche nach Updates ein und verbinde das Board neu.",
   "jps.settings.close": "Schließen",
   "jps.settings.noBoard": "Die Einstellungen des Boards erscheinen hier, sobald ein Board verbunden ist.",
+  "jps.settings.originalVersion": "Beruht auf",
   "jps.settings.title": "Einstellungen",
   "jps.settings.updates.automatic": "Beim Verbinden mit einem Board nach Updates suchen",
   "jps.settings.updates.automaticInfo": "Solange das aus ist, sucht App Lab nie von selbst nach Updates, und kein Update hält dich auf.",

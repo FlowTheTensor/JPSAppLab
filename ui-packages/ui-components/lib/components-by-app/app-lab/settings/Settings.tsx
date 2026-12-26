@@ -132,6 +132,7 @@ export const Settings: React.FC<SettingsProps> = ({
 
   const {
     currentAppVersion,
+    originalVersion,
     hasBoardUpdate,
     needsImageUpdate,
     newAppVersion,
@@ -250,6 +251,13 @@ export const Settings: React.FC<SettingsProps> = ({
             </div>
           )}
         </SettingsSection.Row>
+        {originalVersion && (
+          <SettingsSection.Row
+            label={formatMessage(appMessages.originalVersion)}
+          >
+            Arduino App Lab {originalVersion}
+          </SettingsSection.Row>
+        )}
         <SettingsSection.Row label={formatMessage(appMessages.documentation)}>
           <SettingsSection.ExternalLink
             href={DOCUMENTATION_URL}

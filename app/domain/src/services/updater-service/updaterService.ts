@@ -9,6 +9,7 @@ import { UpdaterService } from './updaterService.type';
 
 export let newVersion: UpdaterService['newVersion'];
 export let getCurrentVersion: UpdaterService['getCurrentVersion'];
+export let getOriginalVersion: UpdaterService['getOriginalVersion'];
 export let checkAndApplyUpdate: UpdaterService['checkAndApplyUpdate'];
 export let checkBoardUpdateWailsFallback: UpdaterService['checkBoardUpdateWailsFallback'];
 export let applyBoardUpdateWailsFallback: UpdaterService['applyBoardUpdateWailsFallback'];
@@ -29,6 +30,7 @@ export let getReleaseNotes: (tag: string) => Promise<string> = (
 export const setUpdaterService = (service: UpdaterService): void => {
   newVersion = service.newVersion;
   getCurrentVersion = service.getCurrentVersion;
+  getOriginalVersion = service.getOriginalVersion;
   checkAndApplyUpdate = service.checkAndApplyUpdate;
   checkBoardUpdateWailsFallback = service.checkBoardUpdateWailsFallback;
   applyBoardUpdateWailsFallback = service.applyBoardUpdateWailsFallback;
