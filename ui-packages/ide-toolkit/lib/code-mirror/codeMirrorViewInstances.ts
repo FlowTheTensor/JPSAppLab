@@ -31,6 +31,8 @@ export enum ViewInstances {
   Editor,
   Console,
   Editor2,
+  // The editor for a folder on this computer: it can be open while a board's app keeps Editor and Editor2.
+  LocalEditor,
 }
 
 export const splitSyncAnnotation = Annotation.define<boolean>();
@@ -208,6 +210,11 @@ export const viewInstances: ViewInstancesDictionary = {
     appendedTo: null,
     valueInstanceId: undefined,
   },
+  [ViewInstances.LocalEditor]: {
+    instance: null,
+    appendedTo: null,
+    valueInstanceId: undefined,
+  },
 };
 
 // The live editor view of a panel: panel B's view is rebuilt on every file switch, so a reference kept elsewhere goes stale.
@@ -255,6 +262,10 @@ export const extMetadata: ExtMetaDictionary = {
     ...createExtMetadata(),
     search: createExtMetadataObj(),
   },
+  [ViewInstances.LocalEditor]: {
+    ...createExtMetadata(),
+    search: createExtMetadataObj(),
+  },
 };
 
 export const appendViewInstanceToDom = (
@@ -281,7 +292,8 @@ export const useCodeMirrorInstanceCleanup = (
 
         if (
           viewInstanceId === ViewInstances.Console ||
-          viewInstanceId === ViewInstances.Editor2
+          viewInstanceId === ViewInstances.Editor2 ||
+          viewInstanceId === ViewInstances.LocalEditor
         ) {
           // Destroy instance, and assign related "retainer" to avoid leaking
           // detached code mirror elements. Note: we deliberately do NOT
@@ -297,10 +309,10 @@ export const useCodeMirrorInstanceCleanup = (
           // effect doesn't treat the stale id as the "previous" file and
           // overwrite that file's cached state with the newly-mounted
           // file's content.
-          if (viewInstanceId === ViewInstances.Editor2) {
+          if (viewInstanceId !== ViewInstances.Console) {
             const previousId = viewInstance.valueInstanceId;
             if (previousId) {
-              viewInstanceStateMaps[ViewInstances.Editor2].set(
+              viewInstanceStateMaps[viewInstanceId].set(
                 previousId,
                 viewInstance.instance.state,
               );
@@ -343,6 +355,7 @@ export const viewInstanceStateMaps = {
   [ViewInstances.Editor]: new Map<string, EditorState>(),
   [ViewInstances.Console]: new Map<string, EditorState>(), // for potential console state persistence features
   [ViewInstances.Editor2]: new Map<string, EditorState>(),
+  [ViewInstances.LocalEditor]: new Map<string, EditorState>(),
 };
 
 /**

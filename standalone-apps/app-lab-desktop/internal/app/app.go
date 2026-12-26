@@ -14,6 +14,7 @@ import (
 	"app-lab-desktop/internal/fs/watcher"
 	"app-lab-desktop/internal/hostread"
 	"app-lab-desktop/internal/learn"
+	"app-lab-desktop/internal/localfolder"
 	"app-lab-desktop/internal/lsp"
 	"app-lab-desktop/internal/update"
 	"fmt"
@@ -40,6 +41,7 @@ type App struct {
 	lspHandler     *lsp.LSPHandler
 	watcher        *watcher.WatchManager
 	hostReads      *hostread.AllowSet
+	localFolders   *localfolder.Folders
 	releaseFiles   *arduinoapps.ReleaseFiles
 
 	// One per agent: a single slot let a status question evict the manager running an install.
@@ -96,6 +98,7 @@ func New(version string, learnSvc *learn.Learn, wailsLogLevel logger.LogLevel) *
 		learnSvc:          learnSvc,
 		selectedBoard:     board.Noop(),
 		hostReads:         hostread.NewAllowSet(),
+		localFolders:      loadLocalFolders(),
 		releaseFiles:      arduinoapps.NewReleaseFiles(),
 		checkedOut:        map[string]checkedApp{},
 		ghostMirrors:      map[string]bool{},

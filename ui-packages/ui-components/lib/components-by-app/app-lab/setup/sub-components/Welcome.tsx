@@ -18,10 +18,15 @@ import {
 import { useI18n } from '../../../../i18n/useI18n';
 import { Large } from '../../../../typography';
 import { welcomeMessages } from '../messages';
-import { Board, BoardSerialTrackerLogic, HostConnection } from '../setup.type';
+import {
+  Board,
+  BoardChooserView,
+  BoardSerialTrackerLogic,
+  HostConnection,
+} from '../setup.type';
 import BoardCard from './BoardCard';
 import BoardIcon from './BoardIcon';
-import BoardTabs from './BoardTabs';
+import { NetworkBoards, UsbBoards } from './BoardLists';
 import ConnectByName from './ConnectByName';
 import styles from './welcome.module.scss';
 
@@ -36,6 +41,7 @@ import styles from './welcome.module.scss';
 setWasmUrl(wasmUrl);
 
 interface WelcomeProps {
+  view: BoardChooserView;
   isLoading: boolean;
   boards: Board[];
   boardSerialTracker: BoardSerialTrackerLogic;
@@ -66,6 +72,7 @@ type GroupedBoards = {
 
 const Welcome: React.FC<WelcomeProps> = (props: WelcomeProps) => {
   const {
+    view,
     boards,
     onSelectBoard,
     isLoading,
@@ -281,7 +288,10 @@ const Welcome: React.FC<WelcomeProps> = (props: WelcomeProps) => {
 
   return (
     <>
-      <LinuxCredentialsDialog logic={linuxCredentialsDialog} />
+      {/* While a board's apps are open, the footer bar shows this dialog. */}
+      {!setupCompleted && (
+        <LinuxCredentialsDialog logic={linuxCredentialsDialog} />
+      )}
 
       {!isAutoSelectingBoard && (
         <div className={styles['welcome-container']}>
@@ -292,28 +302,35 @@ const Welcome: React.FC<WelcomeProps> = (props: WelcomeProps) => {
             </Large>
           </div>
 
-          {!isLoading && hostConnection && (
-            <ConnectByName
-              hostConnection={hostConnection}
-              disabled={isBoardConnectingOrChecking}
-            />
+          {!isLoading && view === 'direct' && (
+            <>
+              {hostConnection && (
+                <ConnectByName
+                  hostConnection={hostConnection}
+                  disabled={isBoardConnectingOrChecking}
+                />
+              )}
+              <UsbBoards
+                boards={[
+                  ...groupedBoards.newBoards,
+                  ...groupedBoards.usbBoards,
+                ]}
+                renderBoardCard={renderBoardCard}
+                emptyPicture={
+                  <DotLottieReact
+                    data={noBoard}
+                    autoplay
+                    loop
+                    className={styles['empty-lottie']}
+                  />
+                }
+              />
+            </>
           )}
 
-          {!isLoading && (
-            <BoardTabs
-              usbBoards={[
-                ...groupedBoards.newBoards,
-                ...groupedBoards.usbBoards,
-              ]}
-              networkBoards={groupedBoards.networkBoards}
-              usbEmptyPicture={
-                <DotLottieReact
-                  data={noBoard}
-                  autoplay
-                  loop
-                  className={styles['empty-lottie']}
-                />
-              }
+          {!isLoading && view === 'network' && hostConnection && (
+            <NetworkBoards
+              boards={groupedBoards.networkBoards}
               renderBoardCard={renderBoardCard}
               hostConnection={hostConnection}
               disabled={isBoardConnectingOrChecking}

@@ -11,7 +11,6 @@ import {
   getVersion,
   isFFEnabled,
   newVersion,
-  reloadApp,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import {
   BoardUpdateLog,
@@ -34,6 +33,7 @@ import {
 import { BoardScopedQuery } from '../../boardScopedQuery';
 import { useIsBoard } from '../../hooks/useIsBoard';
 import { useBoardLifecycleStore } from '../../store/boardLifecycle';
+import { reloadAppKeepingLocalFolder } from '../../utils/reload';
 import { NetworkContext } from '../network/networkContext';
 import { updaterMessages as messages } from './messages';
 
@@ -373,7 +373,7 @@ export const useUpdater: UseUpdater = (): ReturnType<UseUpdater> => {
               );
               setTimeout(() => {
                 if (isBoard) {
-                  reloadApp();
+                  void reloadAppKeepingLocalFolder();
                 }
               }, 3000);
 

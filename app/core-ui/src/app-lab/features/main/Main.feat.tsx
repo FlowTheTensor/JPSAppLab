@@ -19,10 +19,15 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useAgentWorkspaces } from '../../hooks/useAgentWorkspaces';
 import { useAppsOnAgentExit } from '../../hooks/useAppsOnAgentExit';
 import { useIsBoard } from '../../hooks/useIsBoard';
+import { useBoardLifecycleStore } from '../../store/boardLifecycle';
+import { useWorkspaceViewStore } from '../../store/workspaceView';
 import AgentModeBanner from '../agent-mode-banner/AgentModeBanner.feat';
 import { FlasherFeat } from '../flasher/Flasher.feat';
 import FooterBar from '../footer-bar/FooterBar.feat';
+import LocalFolder from '../local-folder/LocalFolder.feat';
 import Setup from '../setup/Setup.feat';
+import LeaveBoardDialog from '../workspace-tabs/LeaveBoardDialog';
+import WorkspaceTabs from '../workspace-tabs/WorkspaceTabs';
 import { useMainLogic } from './main.logic';
 import styles from './main.module.scss';
 
@@ -69,6 +74,23 @@ const AppLabMain: React.FC = () => {
 
   const { data: isBoard } = useIsBoard();
 
+  const { view, setView } = useWorkspaceViewStore();
+  const connectedBoard = useBoardLifecycleStore(
+    (state) => state.selectedConnectedBoard,
+  );
+  // A board that has just been connected is what the user wants to see, unless they went on to a local folder.
+  useEffect(() => {
+    const current = useWorkspaceViewStore.getState().view;
+    if (connectedBoard && current !== 'local') {
+      setView('board');
+    } else if (!connectedBoard && current === 'board') {
+      setView('direct');
+    }
+  }, [connectedBoard, setView]);
+  const showTabs = isBoard === false && !boardIsFlashing;
+  // The connected board's apps stay mounted behind the other tabs, so their editors keep everything.
+  const isBoardView = isBoard === true || view === 'board';
+
   // Agent mode is the /ai-assistant route; while there, the agent side panel replaces the app sidebar.
   const aiAssistantActive = useRouterState({
     select: (state) => state.location.pathname.startsWith('/ai-assistant'),
@@ -95,7 +117,7 @@ const AppLabMain: React.FC = () => {
   const agentWorkspaces = useAgentWorkspaces(agentMounted);
 
   return (
-    <>
+    <div className={clsx(styles['window'], showTabs && styles['with-tabs'])}>
       {/* Outside the flasher branch, because these two run their logic hook in
           their own render: unmounting them for a flash would stop the effects
           that drive them and drop the network the agent asked to connect to,
@@ -106,6 +128,13 @@ const AppLabMain: React.FC = () => {
         <FlasherFeat selectBoard={boardsProps.autoSelectBoard} />
       ) : (
         <>
+          {showTabs && <WorkspaceTabs />}
+          <LeaveBoardDialog />
+          {showTabs && view === 'local' && (
+            <div className={styles['view']}>
+              <LocalFolder />
+            </div>
+          )}
           <Setup boardsProps={boardsProps} />
           <BoardUpdateDialog logic={boardUpdateDialogLogic} />
           <FlashBoardDialog logic={flashBoardDialogLogic} />
@@ -129,6 +158,7 @@ const AppLabMain: React.FC = () => {
                 className={clsx(
                   styles['container'],
                   isBoard === true && styles['sbc'],
+                  !isBoardView && styles['behind'],
                 )}
               >
                 {aiAssistantActive ? (
@@ -159,12 +189,14 @@ const AppLabMain: React.FC = () => {
                 ) : null}
               </div>
 
-              <FooterBar boardsProps={boardsProps} />
+              <div className={clsx(!isBoardView && styles['behind'])}>
+                <FooterBar boardsProps={boardsProps} />
+              </div>
             </>
           ) : null}
         </>
       )}
-    </>
+    </div>
   );
 };
 

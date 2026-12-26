@@ -20,6 +20,7 @@ import {
   setFileOpenerService,
   setFlasherService,
   setLearnService,
+  setLocalFolderService,
   setLspService,
   setOrchestratorService,
   setSettingsService,
@@ -41,6 +42,7 @@ import * as FeatureFlagService from './services/featureFlagsService.impl.standal
 import * as StandaloneFileOpenerService from './services/fileOpenerService.impl.standalone';
 import * as StandaloneFlasherService from './services/flasherService.impl.standalone';
 import * as StandaloneLearnService from './services/learnService.impl.standalone';
+import * as StandaloneLocalFolderService from './services/localFolderService.impl.standalone';
 import * as StandaloneLspService from './services/lspService.impl.standalone';
 import * as StandaloneOrchestratorService from './services/orchestratorService.impl.standalone';
 import * as StandaloneSettingsService from './services/settingsService.impl.standalone';
@@ -60,6 +62,7 @@ export const injectDependencies = (): void => {
   setFileOpenerService(StandaloneFileOpenerService);
   setFlasherService(StandaloneFlasherService);
   setLearnService(StandaloneLearnService);
+  setLocalFolderService(StandaloneLocalFolderService);
   setLspService(StandaloneLspService);
   setOrchestratorService(StandaloneOrchestratorService);
   setSettingsService(StandaloneSettingsService);

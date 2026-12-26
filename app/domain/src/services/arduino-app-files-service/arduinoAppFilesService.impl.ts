@@ -119,6 +119,18 @@ function instantiateUnsavedFilesSubject():
 export const isUnsavedFile = (fileId: FileId): boolean =>
   unsavedNow.has(fileId);
 
+/** Resolves to true once every file is saved, or to false if that takes longer than `timeoutMs`. */
+export const waitForSavedFiles = async (
+  timeoutMs: number,
+): Promise<boolean> => {
+  const end = Date.now() + timeoutMs;
+  while (unsavedNow.size > 0) {
+    if (Date.now() >= end) return false;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  return true;
+};
+
 function instantiateCodeInjectionsSubject(): Subject<CodeSubjectInjection> {
   const codeSubjectInjections$ = new Subject<CodeSubjectInjection>().pipe(
     finalize(() => {

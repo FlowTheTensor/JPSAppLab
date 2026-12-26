@@ -121,6 +121,8 @@ export function ConnectToWiFi(arg1:string,arg2:string):Promise<void>;
 
 export function CreateFolder(arg1:string,arg2:boolean):Promise<void>;
 
+export function CreateLocalPath(arg1:string,arg2:string,arg3:boolean):Promise<void>;
+
 export function DeleteRefreshToken(arg1:string):Promise<void>;
 
 export function DisableNetworkMode(arg1:string):Promise<void>;
@@ -185,6 +187,8 @@ export function GetOSImageVersion():Promise<string>;
 
 export function GetOrchestratorURL():Promise<string>;
 
+export function GetRecentLocalFolders():Promise<Array<string>>;
+
 export function GetRefreshToken(arg1:string):Promise<string>;
 
 export function GetTags():Promise<Array<learn.Tag>>;
@@ -233,6 +237,8 @@ export function ListDirectory(arg1:string):Promise<Array<fs.FSNode>>;
 
 export function ListKeyboardLayouts():Promise<Array<board.KeyboardLayout>>;
 
+export function ListLocalFolder(arg1:string,arg2:string):Promise<Array<fs.FSNode>>;
+
 export function ListLspFiles(arg1:string,arg2:string):Promise<Array<string>>;
 
 export function ListLspSketchFiles(arg1:string):Promise<Array<string>>;
@@ -251,7 +257,15 @@ export function OpenBoardTerminal():Promise<void>;
 
 export function OpenFile(arg1:string):Promise<void>;
 
+export function OpenLocalFolder(arg1:string):Promise<Array<fs.FSNode>>;
+
 export function OpenUIWhenReady(arg1:number,arg2:number):Promise<void>;
+
+export function OverwriteLocalFile(arg1:string,arg2:string,arg3:string):Promise<void>;
+
+export function PickLocalFolder(arg1:string):Promise<string>;
+
+export function ReadLocalFile(arg1:string,arg2:string):Promise<string>;
 
 export function ReadReleaseArchive(arg1:string):Promise<string>;
 
@@ -263,9 +277,13 @@ export function RebootBoard(arg1:string):Promise<void>;
 
 export function RemoveFile(arg1:string,arg2:boolean):Promise<void>;
 
+export function RemoveLocalPath(arg1:string,arg2:string):Promise<void>;
+
 export function RenameFile(arg1:string,arg2:string,arg3:boolean):Promise<void>;
 
 export function RenameFolder(arg1:string,arg2:string,arg3:boolean):Promise<void>;
+
+export function RenameLocalPath(arg1:string,arg2:string,arg3:string):Promise<void>;
 
 export function ReplaceInApp(arg1:Array<fs.FileReplace>):Promise<Array<fs.FileReplaceResult>>;
 
@@ -322,5 +340,7 @@ export function WatchApp(arg1:string):Promise<void>;
 export function WatchAppsDir(arg1:string):Promise<void>;
 
 export function WriteFileContent(arg1:string,arg2:string,arg3:boolean):Promise<void>;
+
+export function WriteLocalFile(arg1:string,arg2:string,arg3:string,arg4:string):Promise<void>;
 
 export function WriteReleaseFile(arg1:string,arg2:string):Promise<void>;

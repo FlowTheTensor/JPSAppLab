@@ -1,0 +1,26 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 538px;
+  min-height: 0;
+  padding: 8px 12px 40px;
+  overflow-y: auto;
+}
+
+.scan {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--text-subtle);
+}
