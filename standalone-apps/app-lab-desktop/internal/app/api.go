@@ -138,6 +138,11 @@ func (a *App) ConnectToHost(host string, password string) (*board.Board, error) 
 	return a.connectToHost(host, password)
 }
 
+// ReconnectBoard connects to the selected board again after board:lost.
+func (a *App) ReconnectBoard() (*board.Board, error) {
+	return a.reconnectBoard()
+}
+
 // ScanNetworkBoards searches the network for boards and returns when StopNetworkScan ends the search, or after a minute.
 // GetBoardList lists each board as soon as it is found.
 func (a *App) ScanNetworkBoards() error {

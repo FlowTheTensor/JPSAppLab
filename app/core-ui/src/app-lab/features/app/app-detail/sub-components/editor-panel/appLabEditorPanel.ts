@@ -9,7 +9,6 @@ import {
   openLinkExternal,
   readText,
   replaceFileNameInvalidCharacters,
-  saveAppFile,
   writeText,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import type { SaveCode } from '@cloud-editor-mono/domain/src/services/services-by-app/shared';
@@ -52,6 +51,7 @@ import {
   useObservableSelector,
 } from '../../../../../../common/hooks/useObservable';
 import { makeAppBrickDetailLogic } from '../../../../../hooks/useBrickDetail';
+import { saveBoardFile } from '../../../../../store/boardFiles';
 import { isAbsoluteId, splitFileName } from '../../hooks/filePaths';
 import { resolveNewTabInsertion } from '../../hooks/tabInsertion';
 import { metaFromPath } from '../../hooks/useEditorFileMeta';
@@ -1386,7 +1386,7 @@ export const useCreateEditorPanelLogic: UseCreateEditorPanelLogic = function (
 
       const { fileId: path, code: content } = payload;
       try {
-        await saveAppFile(`${appPath}/${path}`, content);
+        await saveBoardFile(`${appPath}/${path}`, content);
       } catch (error) {
         return Promise.reject(
           new Error(`Failed to save sketch file: ${error}`),

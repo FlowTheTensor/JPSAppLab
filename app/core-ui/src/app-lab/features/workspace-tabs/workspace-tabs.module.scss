@@ -44,3 +44,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.lost {
+  color: var(--feedback-warning-default, #f5c451);
+}

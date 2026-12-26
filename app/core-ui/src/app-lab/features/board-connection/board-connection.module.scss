@@ -1,0 +1,26 @@
+.banner {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  height: var(--board-banner-height);
+  padding: 0 16px;
+  border-left: 4px solid var(--feedback-warning-default, #f5c451);
+  background: var(--surface-bg-default, #171e21);
+  color: var(--text-default, #fff);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.attempt {
+  margin-left: auto;
+  color: var(--text-subtle, #c9d2d2);
+  white-space: nowrap;
+}
+
+.error {
+  display: block;
+  margin-top: 12px;
+  color: var(--feedback-error-default, #ff8878);
+}

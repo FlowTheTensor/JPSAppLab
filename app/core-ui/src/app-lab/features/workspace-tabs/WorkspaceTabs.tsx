@@ -2,6 +2,7 @@ import { openLinkExternal } from '@cloud-editor-mono/domain/src/services/service
 import { useI18n } from '@cloud-editor-mono/ui-components/lib/components-by-app/app-lab';
 import clsx from 'clsx';
 
+import { useBoardConnectionStore } from '../../store/boardConnection';
 import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import {
   useWorkspaceViewStore,
@@ -18,6 +19,10 @@ const WorkspaceTabs: React.FC = () => {
   const { formatMessage } = useI18n();
   const { view, setView } = useWorkspaceViewStore();
   const board = useBoardLifecycleStore((state) => state.selectedConnectedBoard);
+
+  const isLost = useBoardConnectionStore(
+    (state) => state.status !== 'connected',
+  );
 
   const renderTab = (
     tab: WorkspaceView,
@@ -55,8 +60,10 @@ const WorkspaceTabs: React.FC = () => {
       {board &&
         renderTab(
           'board',
-          formatMessage(messages.board, { name: board.name }),
-          styles['board'],
+          formatMessage(isLost ? messages.lostBoard : messages.board, {
+            name: board.name,
+          }),
+          clsx(styles['board'], isLost && styles['lost']),
         )}
     </nav>
   );

@@ -36,6 +36,11 @@ export const workspaceTabsMessages = defineMessages({
     defaultMessage: 'Connected: {name}',
     description: 'Tab that leads back to the connected board and its apps',
   },
+  lostBoard: {
+    id: 'jps.workspaceTabs.lostBoard',
+    defaultMessage: 'Disconnected: {name}',
+    description: 'Tab of a board whose connection was lost',
+  },
   unsavedTitle: {
     id: 'jps.workspaceTabs.unsavedTitle',
     defaultMessage: 'Changes are not saved',

@@ -81,6 +81,12 @@ export const MockBoardService: BoardService = {
     return { ...board, connectionType: 'Network', protocol: 'network' };
   },
 
+  async reconnectBoard(): Promise<Board> {
+    const board = mockBoards.find((b) => b.serial === selectedBoardId);
+    if (!board) throw new Error('No board selected (mock)');
+    return board;
+  },
+
   async scanNetworkBoards(): Promise<void> {
     return Promise.resolve();
   },

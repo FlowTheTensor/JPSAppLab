@@ -1,5 +1,6 @@
 .window {
   --workspace-tabs-height: 0px;
+  --board-banner-height: 0px;
 
   display: flex;
   flex-direction: column;
@@ -7,6 +8,10 @@
 
   &.with-tabs {
     --workspace-tabs-height: 40px;
+  }
+
+  &.with-banner {
+    --board-banner-height: 52px;
   }
 }
 
@@ -24,7 +29,9 @@
 
 .container {
   width: 100%;
-  height: calc(100vh - 44px - var(--workspace-tabs-height)); // minus footer and tabs
+  height: calc(
+    100vh - 44px - var(--workspace-tabs-height) - var(--board-banner-height)
+  ); // minus footer, tabs and banner
   display: flex;
   flex-direction: row;
   background: var(--surface-bg-below-2, #090f11);

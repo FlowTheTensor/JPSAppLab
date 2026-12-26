@@ -530,6 +530,10 @@ export function RebootBoard(arg1) {
   return window['go']['app']['App']['RebootBoard'](arg1);
 }
 
+export function ReconnectBoard() {
+  return window['go']['app']['App']['ReconnectBoard']();
+}
+
 export function RemoveFile(arg1, arg2) {
   return window['go']['app']['App']['RemoveFile'](arg1, arg2);
 }

@@ -48,6 +48,7 @@ import {
 } from '../../../../../openAppFile';
 import { CloudConnectorContext } from '../../../../../providers/cloud-connector/cloudConnectorContext';
 import { RuntimeContext } from '../../../../../providers/runtime/runtimeContext';
+import { useBoardConnectionStore } from '../../../../../store/boardConnection';
 import { useBoardLifecycleStore } from '../../../../../store/boardLifecycle';
 import { useRunRequestStore } from '../../../../../store/runRequest';
 import { notifyDefaultAppSet } from '../../../default-app/notifyDefaultAppSet';
@@ -406,9 +407,38 @@ export const useAppDetailRuntimeLogic: UseAppDetailRuntimeLogic = function (
     currentAction === Action.Stop &&
     currentActionStatus !== ActionStatus.Errored;
 
+  // The streams end with the connection to the board and open again when it is back. The log replays its tail then, so
+  // what the console holds of it goes first.
+  const boardIsLost = useBoardConnectionStore(
+    (state) => state.status !== 'connected',
+  );
   useEffect(() => {
     const appId = app?.id;
-    if (!appId || !rootNodes || app?.status !== 'running' || isStopping) {
+    if (!boardIsLost || !appId) return undefined;
+    getAppLogsAbort();
+    getSerialMonitorLogsAbort();
+    return () =>
+      resetConsoleSources(appId, [
+        CONSOLE_SOURCE_KEYS.STARTUP,
+        CONSOLE_SOURCE_KEYS.SERIAL_MONITOR,
+      ]);
+  }, [
+    app?.id,
+    boardIsLost,
+    getAppLogsAbort,
+    getSerialMonitorLogsAbort,
+    resetConsoleSources,
+  ]);
+
+  useEffect(() => {
+    const appId = app?.id;
+    if (
+      !appId ||
+      !rootNodes ||
+      app?.status !== 'running' ||
+      isStopping ||
+      boardIsLost
+    ) {
       return;
     }
 
@@ -434,6 +464,7 @@ export const useAppDetailRuntimeLogic: UseAppDetailRuntimeLogic = function (
     app?.status,
     rootNodes,
     isStopping,
+    boardIsLost,
     getAppLogsAbortController,
     getAppLogsStream,
     getSerialMonitorLogsStream,

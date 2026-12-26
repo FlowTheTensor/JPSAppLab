@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	_ "embed"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -170,6 +171,7 @@ func (a *App) selectBoard(serial string, password string) error {
 	if err := b.EstablishConnection(a.ctx(), password); err != nil {
 		return fmt.Errorf("failed to select board: %w", err)
 	}
+	board.StopNetworkScan() // the board is found
 	a.useConnectedBoard(b)
 	return nil
 }
@@ -198,6 +200,24 @@ func (a *App) connectToHost(host string, password string) (*board.Board, error) 
 	}
 	// useConnectedBoard hands b to the app, which may detach it at any time; the caller gets a copy.
 	info := &board.Board{Id: b.Id, Info: b.Info}
+	board.StopNetworkScan() // the board is found
+	a.useConnectedBoard(b)
+	return info, nil
+}
+
+// reconnectBoard connects to the selected board again after its connection was lost.
+func (a *App) reconnectBoard() (*board.Board, error) {
+	lost := a.boardSnapshot()
+	b, err := lost.Reconnect(a.ctx())
+	if err != nil {
+		return nil, err
+	}
+	// The user may have connected to a board while this was on its way. That connection stays.
+	if current := a.boardSnapshot(); current.Conn != lost.Conn || current.Id != lost.Id {
+		b.Close(a.ctx())
+		return nil, errors.New("another board was selected in the meantime")
+	}
+	info := &board.Board{Id: b.Id, Info: b.Info}
 	a.useConnectedBoard(b)
 	return info, nil
 }
@@ -216,8 +236,6 @@ func (a *App) scanNetworkBoards() error {
 
 // useConnectedBoard makes b, which is connected, the selected board.
 func (a *App) useConnectedBoard(b *board.Board) {
-	board.StopNetworkScan() // the board is found
-
 	// The agent is bound to one board — its prompt describes it and its mirrors hold that board's files — so
 	// hand the board over before swapping it (flush, stop, drop checkouts). See detachAgentForBoardChange.
 	// Re-selecting the current board (a reconnect, or a redundant frontend call) keeps the agent: nothing it knows changes.

@@ -282,6 +282,8 @@ export function RebindWorkspaceApp(arg1:string,arg2:string,arg3:string):Promise<
 
 export function RebootBoard(arg1:string):Promise<void>;
 
+export function ReconnectBoard():Promise<board.Board>;
+
 export function RemoveFile(arg1:string,arg2:boolean):Promise<void>;
 
 export function RemoveLocalPath(arg1:string,arg2:string):Promise<void>;
