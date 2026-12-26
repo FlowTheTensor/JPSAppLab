@@ -43,12 +43,12 @@ const RuntimeActions = (props: RuntimeActionsProps): React.ReactElement => {
 
   const { props: tooltipPropsStop, renderTooltip: renderTooltipStop } =
     useTooltip({
-      content: 'Stop',
+      content: formatMessage(messages.stop),
     });
 
   const { props: tooltipPropsRun, renderTooltip: renderTooltipRun } =
     useTooltip({
-      content: 'Run',
+      content: formatMessage(messages.run),
     });
 
   const {
@@ -205,7 +205,7 @@ const RuntimeActions = (props: RuntimeActionsProps): React.ReactElement => {
             Icon={Stop}
             iconPosition="left"
           >
-            Stop
+            {formatMessage(messages.stop)}
           </Button>
           {renderTooltipStop()}
         </div>
@@ -222,7 +222,7 @@ const RuntimeActions = (props: RuntimeActionsProps): React.ReactElement => {
             Icon={Play}
             iconPosition="left"
           >
-            Run
+            {formatMessage(messages.run)}
           </Button>
           {renderTooltipRun()}
         </div>

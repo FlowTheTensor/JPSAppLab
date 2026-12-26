@@ -73,7 +73,7 @@ export const configureAppBrickDialogMessages = defineMessages({
     description: 'Title of configure app brick dialog',
   },
   dialogBodyDescription: {
-    id: 'configureAppBricks.bodyDescription',
+    id: 'configureAppBrick.bodyDescription',
     defaultMessage:
       '* Fields marked with an asterisk (*) are mandatory, leaving them empty will prevent the App from running.',
     description: 'Message to confirm the deletion of a brick',

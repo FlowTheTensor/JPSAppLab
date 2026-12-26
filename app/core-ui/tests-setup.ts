@@ -243,6 +243,8 @@ export const TestProviderWrapper: FC<any> = ({ children }) =>
   );
 
 beforeEach(() => {
+  // The tests check the English texts of the source code, not the default German ones.
+  localStorage.setItem('app-lab-language', 'en-us');
   queryClient.clear();
 });
 
