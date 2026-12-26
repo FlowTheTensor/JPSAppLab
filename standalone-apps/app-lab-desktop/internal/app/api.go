@@ -138,9 +138,15 @@ func (a *App) ConnectToHost(host string, password string) (*board.Board, error) 
 	return a.connectToHost(host, password)
 }
 
-// ScanNetworkBoards searches the network for boards once and returns every board found.
-func (a *App) ScanNetworkBoards() ([]*board.Board, error) {
+// ScanNetworkBoards searches the network for boards and returns when StopNetworkScan ends the search, or after a minute.
+// GetBoardList lists each board as soon as it is found.
+func (a *App) ScanNetworkBoards() error {
 	return a.scanNetworkBoards()
+}
+
+// StopNetworkScan ends a running search. The boards found so far stay listed.
+func (a *App) StopNetworkScan() {
+	board.StopNetworkScan()
 }
 
 // Board name management

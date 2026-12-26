@@ -13,14 +13,12 @@ import {
 
 interface ConnectByNameProps {
   hostConnection: HostConnection;
-  networkBoardCount: number;
   // Another board is being connected or checked.
   disabled?: boolean;
 }
 
 const ConnectByName: React.FC<ConnectByNameProps> = ({
   hostConnection,
-  networkBoardCount,
   disabled = false,
 }: ConnectByNameProps) => {
   const {
@@ -29,8 +27,6 @@ const ConnectByName: React.FC<ConnectByNameProps> = ({
     isConnecting,
     connectError,
     clearConnectError,
-    scanNetwork,
-    scanStatus,
   } = hostConnection;
   const { formatMessage } = useI18n();
   const [host, setHost] = useState<string>();
@@ -40,7 +36,6 @@ const ConnectByName: React.FC<ConnectByNameProps> = ({
   // The board used last is filled in until the user types.
   const shownHost = host ?? recentHosts?.[0] ?? '';
   const isBusy = isConnecting || disabled;
-  const isScanning = scanStatus === 'scanning';
 
   useEffect(() => {
     if (connectError === 'wrong-password') passwordRef.current?.focus();
@@ -138,27 +133,6 @@ const ConnectByName: React.FC<ConnectByNameProps> = ({
           ))}
         </div>
       )}
-
-      <div className={styles['scan']}>
-        <Button
-          type="button"
-          size={ButtonSize.XSmall}
-          variant={ButtonVariant.Secondary}
-          onClick={(): void => void scanNetwork()}
-          loading={isScanning}
-          disabled={isScanning || isBusy}
-        >
-          {formatMessage(isScanning ? messages.scanning : messages.scan)}
-        </Button>
-        <span role="status">
-          {scanStatus === 'done' && networkBoardCount === 0 && (
-            <XSmall>{formatMessage(messages.scanEmpty)}</XSmall>
-          )}
-          {scanStatus === 'error' && (
-            <XSmall>{formatMessage(messages.scanError)}</XSmall>
-          )}
-        </span>
-      </div>
     </div>
   );
 };

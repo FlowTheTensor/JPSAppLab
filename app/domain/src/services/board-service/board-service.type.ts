@@ -11,8 +11,9 @@ export interface BoardService {
   selectBoard(boardId: string, password?: string): Promise<void>;
   /** Connects by name or IP address, without a search on the network. */
   connectToHost(host: string, password: string): Promise<Board>;
-  /** Searches the network once; getBoards lists the result. */
+  /** Searches the network until stopNetworkScan or for a minute; getBoards lists the result. */
   scanNetworkBoards(): Promise<void>;
+  stopNetworkScan(): Promise<void>;
   getBoardName(): Promise<string>;
   setBoardName(boardName: string): Promise<void>;
   getKeyboardLayout(): Promise<string>;

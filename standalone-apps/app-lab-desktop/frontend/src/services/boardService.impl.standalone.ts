@@ -39,6 +39,7 @@ import {
   SetBoardName,
   SetKeyboardLayout,
   SetUserPassword,
+  StopNetworkScan,
 } from '../../wailsjs/go/app/App';
 import {
   mapBoard,
@@ -88,6 +89,11 @@ export const connectToHost: BoardService['connectToHost'] = async function (
 export const scanNetworkBoards: BoardService['scanNetworkBoards'] =
   async function () {
     await ScanNetworkBoards();
+  };
+
+export const stopNetworkScan: BoardService['stopNetworkScan'] =
+  async function () {
+    await StopNetworkScan();
   };
 
 export const getBoardName: BoardService['getBoardName'] = async function () {

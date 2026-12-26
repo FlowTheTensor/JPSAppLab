@@ -8,7 +8,6 @@ import ConnectByName from './ConnectByName';
 
 const renderForm = (
   overrides: Partial<HostConnection> = {},
-  networkBoardCount = 0,
 ): HostConnection => {
   const hostConnection: HostConnection = {
     recentHosts: [],
@@ -16,15 +15,13 @@ const renderForm = (
     isConnecting: false,
     clearConnectError: vi.fn(),
     scanNetwork: vi.fn(),
+    stopNetworkScan: vi.fn(),
     scanStatus: 'idle',
     ...overrides,
   };
   render(
     <IntlProvider locale="en">
-      <ConnectByName
-        hostConnection={hostConnection}
-        networkBoardCount={networkBoardCount}
-      />
+      <ConnectByName hostConnection={hostConnection} />
     </IntlProvider>,
   );
   return hostConnection;
@@ -71,19 +68,5 @@ describe('ConnectByName', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'The password is not correct.',
     );
-  });
-
-  it('searches the network on click', async () => {
-    const { scanNetwork } = renderForm();
-    expect(scanNetwork).not.toHaveBeenCalled();
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Search the network for boards' }),
-    );
-    expect(scanNetwork).toHaveBeenCalledOnce();
-  });
-
-  it('says when the search found nothing', () => {
-    renderForm({ scanStatus: 'done' });
-    expect(screen.getByRole('status')).toHaveTextContent('No boards found');
   });
 });

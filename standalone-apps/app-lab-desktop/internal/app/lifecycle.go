@@ -202,20 +202,22 @@ func (a *App) connectToHost(host string, password string) (*board.Board, error) 
 	return info, nil
 }
 
-// scanNetworkBoards searches the network once and returns the boards known after it.
-func (a *App) scanNetworkBoards() ([]*board.Board, error) {
+// scanNetworkBoards searches the network until the search is stopped.
+func (a *App) scanNetworkBoards() error {
 	connected := ""
 	if sb := a.boardSnapshot(); sb.IsNetwork() && sb.HasConn() {
 		connected = sb.Info.Address
 	}
 	if err := board.ScanNetwork(a.ctx(), connected); err != nil {
-		return nil, fmt.Errorf("failed to search the network: %w", err)
+		return fmt.Errorf("failed to search the network: %w", err)
 	}
-	return a.detectBoards()
+	return nil
 }
 
 // useConnectedBoard makes b, which is connected, the selected board.
 func (a *App) useConnectedBoard(b *board.Board) {
+	board.StopNetworkScan() // the board is found
+
 	// The agent is bound to one board — its prompt describes it and its mirrors hold that board's files — so
 	// hand the board over before swapping it (flush, stop, drop checkouts). See detachAgentForBoardChange.
 	// Re-selecting the current board (a reconnect, or a redundant frontend call) keeps the agent: nothing it knows changes.
