@@ -19,8 +19,8 @@ export const localFolderMessages = defineMessages({
   },
   openOther: {
     id: 'jps.localFolder.openOther',
-    defaultMessage: 'Open another folder',
-    description: 'Button that opens the system dialog to pick another folder',
+    defaultMessage: 'Another app or folder',
+    description: 'Button that leads back to the page for opening a folder',
   },
   recent: {
     id: 'jps.localFolder.recent',
@@ -154,5 +154,130 @@ export const localFolderMessages = defineMessages({
     id: 'jps.localFolder.errorFailed',
     defaultMessage: 'That did not work.',
     description: 'Shown for any other error',
+  },
+  newApp: {
+    id: 'jps.localFolder.newApp',
+    defaultMessage: 'New app',
+    description: 'Button and dialog title for a new app on this computer',
+  },
+  newAppHint: {
+    id: 'jps.localFolder.newAppHint',
+    defaultMessage: 'Next, choose where the app is saved.',
+    description: 'Text in the dialog that asks for the name of a new app',
+  },
+  chooseParent: {
+    id: 'jps.localFolder.chooseParent',
+    defaultMessage: 'Where should the app be saved?',
+    description:
+      'Title of the system dialog that picks the folder for a new app',
+  },
+  fromBoard: {
+    id: 'jps.localFolder.fromBoard',
+    defaultMessage: 'Get from board',
+    description:
+      'Button and dialog title for copying an app from the board to this computer',
+  },
+  fromBoardHint: {
+    id: 'jps.localFolder.fromBoardHint',
+    defaultMessage:
+      'Choose an app on {board}. You get a copy on this computer. Data that the app has collected stays on the board.',
+    description: 'Text in the dialog that lists the apps on the board',
+  },
+  fromBoardEmpty: {
+    id: 'jps.localFolder.fromBoardEmpty',
+    defaultMessage: 'There are no apps on this board yet.',
+    description: 'Shown in the dialog when the board has no apps',
+  },
+  loading: {
+    id: 'jps.localFolder.loading',
+    defaultMessage: 'Loading …',
+    description: 'Shown while the apps on the board are read',
+  },
+  uploadAndRun: {
+    id: 'jps.localFolder.uploadAndRun',
+    defaultMessage: 'Upload and run',
+    description: 'Button that copies the app to the board and starts it',
+  },
+  upload: {
+    id: 'jps.localFolder.upload',
+    defaultMessage: 'Upload only',
+    description: 'Button that copies the app to the board without starting it',
+  },
+  uploadTarget: {
+    id: 'jps.localFolder.uploadTarget',
+    defaultMessage: 'Board: {board}',
+    description: 'Names the board that the upload goes to',
+  },
+  uploadNoBoard: {
+    id: 'jps.localFolder.uploadNoBoard',
+    defaultMessage: 'To upload the app, connect a board.',
+    description:
+      'Shown instead of the upload buttons when no board is connected',
+  },
+  connectBoard: {
+    id: 'jps.localFolder.connectBoard',
+    defaultMessage: 'Connect a board',
+    description: 'Button that leads to the page for connecting a board',
+  },
+  uploading: {
+    id: 'jps.localFolder.uploading',
+    defaultMessage: 'Uploading …',
+    description: 'Shown while the app is copied to the board',
+  },
+  uploaded: {
+    id: 'jps.localFolder.uploaded',
+    defaultMessage:
+      '{count, plural, =0 {The board already has everything.} one {1 file was transferred.} other {# files were transferred.}}',
+    description: 'Shown after an upload',
+  },
+  conflictTitle: {
+    id: 'jps.localFolder.conflictTitle',
+    defaultMessage: 'Changed on the board',
+    description:
+      'Title of the dialog before an upload replaces changes made on the board',
+  },
+  conflictText: {
+    id: 'jps.localFolder.conflictText',
+    defaultMessage:
+      'On the board, these files in “{folder}” differ from your last upload. If you upload now, the changes made there are lost.',
+    description: 'Text above the files that an upload would replace',
+  },
+  conflictMore: {
+    id: 'jps.localFolder.conflictMore',
+    defaultMessage: 'and {count} more',
+    description: 'Ends a list that is too long to show',
+  },
+  conflictReplace: {
+    id: 'jps.localFolder.conflictReplace',
+    defaultMessage: 'Replace on the board',
+    description: 'Button that uploads although changes on the board are lost',
+  },
+  errorNotApp: {
+    id: 'jps.localFolder.errorNotApp',
+    defaultMessage:
+      'This folder is not an app: app.yaml or python/main.py is missing.',
+    description:
+      'Shown when a folder cannot be uploaded because it is not an app',
+  },
+  errorCopyTooLarge: {
+    id: 'jps.localFolder.errorCopyTooLarge',
+    defaultMessage: 'The app is larger than 200 MB and cannot be transferred.',
+    description: 'Shown when an app is too large to be copied',
+  },
+  errorBoardFull: {
+    id: 'jps.localFolder.errorBoardFull',
+    defaultMessage: 'The storage of the board is full.',
+    description: 'Shown when an upload does not fit on the board',
+  },
+  errorUpload: {
+    id: 'jps.localFolder.errorUpload',
+    defaultMessage:
+      'The transfer failed. Check the connection to the board and try again.',
+    description: 'Shown when copying to or from the board failed',
+  },
+  errorUploadUnsaved: {
+    id: 'jps.localFolder.errorUploadUnsaved',
+    defaultMessage: 'Some files are not saved. Settle this before you upload.',
+    description: 'Shown when an upload is refused because of unsaved files',
   },
 });

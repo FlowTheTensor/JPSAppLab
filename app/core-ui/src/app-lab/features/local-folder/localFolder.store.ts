@@ -255,6 +255,15 @@ export const showLocalFolder = async (root: string): Promise<void> => {
   }
 };
 
+/** Goes back to the page for opening a folder. */
+export const closeLocalFolder = async (): Promise<void> => {
+  if (!(await flushLocalFiles())) {
+    set({ error: 'unsaved' });
+    return;
+  }
+  set({ ...EMPTY, recent: get().recent });
+};
+
 export const pickAndShowLocalFolder = async (title: string): Promise<void> => {
   try {
     const root = await pickLocalFolder(title);

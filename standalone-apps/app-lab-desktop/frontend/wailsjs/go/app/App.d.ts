@@ -7,6 +7,7 @@ import {carrier} from '../models';
 import {flasher} from '../models';
 import {assetserver} from '../models';
 import {board} from '../models';
+import {boardcopy} from '../models';
 import {options} from '../models';
 import {learn} from '../models';
 import {network} from '../models';
@@ -121,6 +122,8 @@ export function ConnectToWiFi(arg1:string,arg2:string):Promise<void>;
 
 export function CreateFolder(arg1:string,arg2:boolean):Promise<void>;
 
+export function CreateLocalApp(arg1:string,arg2:string):Promise<string>;
+
 export function CreateLocalPath(arg1:string,arg2:string,arg3:boolean):Promise<void>;
 
 export function DeleteRefreshToken(arg1:string):Promise<void>;
@@ -128,6 +131,8 @@ export function DeleteRefreshToken(arg1:string):Promise<void>;
 export function DisableNetworkMode(arg1:string):Promise<void>;
 
 export function DisconnectWiFi():Promise<void>;
+
+export function DownloadBoardApp(arg1:string,arg2:string):Promise<string>;
 
 export function EnableNetworkMode(arg1:string):Promise<void>;
 
@@ -233,6 +238,8 @@ export function IsUserPasswordSet():Promise<boolean>;
 
 export function ListAvailableOSImages():Promise<Array<flasher.OSImageRelease>>;
 
+export function ListBoardAppFolders():Promise<Array<string>>;
+
 export function ListDirectory(arg1:string):Promise<Array<fs.FSNode>>;
 
 export function ListKeyboardLayouts():Promise<Array<board.KeyboardLayout>>;
@@ -334,6 +341,8 @@ export function UnwatchAll():Promise<void>;
 export function UnwatchApp(arg1:string):Promise<void>;
 
 export function UnwatchAppsDir(arg1:string):Promise<void>;
+
+export function UploadLocalFolder(arg1:string,arg2:boolean):Promise<boardcopy.Result>;
 
 export function WatchApp(arg1:string):Promise<void>;
 

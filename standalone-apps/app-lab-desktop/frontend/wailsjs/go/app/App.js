@@ -210,6 +210,10 @@ export function CreateFolder(arg1, arg2) {
   return window['go']['app']['App']['CreateFolder'](arg1, arg2);
 }
 
+export function CreateLocalApp(arg1,arg2) {
+  return window['go']['app']['App']['CreateLocalApp'](arg1,arg2);
+}
+
 export function CreateLocalPath(arg1, arg2, arg3) {
   return window['go']['app']['App']['CreateLocalPath'](arg1, arg2, arg3);
 }
@@ -224,6 +228,10 @@ export function DisableNetworkMode(arg1) {
 
 export function DisconnectWiFi() {
   return window['go']['app']['App']['DisconnectWiFi']();
+}
+
+export function DownloadBoardApp(arg1,arg2) {
+  return window['go']['app']['App']['DownloadBoardApp'](arg1,arg2);
 }
 
 export function EnableNetworkMode(arg1) {
@@ -434,6 +442,10 @@ export function ListAvailableOSImages() {
   return window['go']['app']['App']['ListAvailableOSImages']();
 }
 
+export function ListBoardAppFolders() {
+  return window['go']['app']['App']['ListBoardAppFolders']();
+}
+
 export function ListDirectory(arg1) {
   return window['go']['app']['App']['ListDirectory'](arg1);
 }
@@ -636,6 +648,10 @@ export function UnwatchApp(arg1) {
 
 export function UnwatchAppsDir(arg1) {
   return window['go']['app']['App']['UnwatchAppsDir'](arg1);
+}
+
+export function UploadLocalFolder(arg1,arg2) {
+  return window['go']['app']['App']['UploadLocalFolder'](arg1,arg2);
 }
 
 export function WatchApp(arg1) {
