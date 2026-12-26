@@ -1,0 +1,195 @@
+// App Lab's light theme, made for a classroom projector: white surfaces, dark
+// text and strong lines. Owned by this fork, not vendored from Arduino, so an
+// upstream update never touches it.
+//
+// It only overrides. al-tokens.scss and al-custom-tokens.scss stay the dark
+// theme, and AppLabThemeProvider picks one with `data-art-theme`. Text colours
+// keep a contrast of at least 4.5:1 on every surface below.
+//
+// Tokens in the last block exist only here. The stylesheets read them with the
+// dark colour as fallback, so the dark theme needs no entry for them.
+
+:root[data-art-theme="light"],
+[data-art-theme="light"] {
+  color-scheme: light;
+
+  // Accent
+  --accent-default: #00595c;
+  --accent-default-strong: #003f42;
+  --accent-subtle: #00595c;
+  --accent-alpha: rgba(0, 89, 92, 0.18);
+  --accent-alpha-subtle: rgba(0, 89, 92, 0.09);
+  --tealscale-sapphire-20: rgba(0, 89, 92, 0.18);
+  --tealscale-pastel-turquoise: #003f42;
+
+  // Surfaces
+  --surface-bg-above: #d5dfdf;
+  --surface-bg-baseline: #ffffff;
+  --surface-bg-below-1: #fafcfc;
+  --surface-bg-below-2: #eef3f3;
+  --component-bg-flexible: rgba(55, 65, 70, 0.12);
+  --component-bg-inverted: #232b2e;
+  --component-bg-neutral: #c9d2d2;
+
+  // Text
+  --text-default: #11181a;
+  --text-subtle: #374146;
+  --text-inverted: #ffffff;
+  --text-inverted-subtle: #4e5b61;
+  --text-on-accent: #ffffff;
+  --text-disabled: #5d6a6b;
+  --welcome-text-primary: #11181a;
+  --input-field-label-placeholder: #4e5b61;
+  --grayscale-smoke: #374146;
+
+  // Lines
+  --border-default: #95a5a6;
+  --border-strong: #5d6a6b;
+  --border-inverted: #aeb8b8;
+  --border-subtle: #bdc7c7;
+  --divider-subtle: rgba(0, 0, 0, 0.18);
+
+  // Feedback. The defaults carry white text and are also text colours on white.
+  --feedback-neutral-default: #4e5b61;
+  --feedback-neutral-strong: #232b2e;
+  --feedback-neutral-selected: #4e5b61;
+  --feedback-success-default: #0b6b57;
+  --feedback-success-subtle: #cfeee6;
+  --feedback-success-strong: #08493c;
+  --feedback-success-selected: #cfeee6;
+  --feedback-warning-default: #7a5f00;
+  --feedback-warning-subtle: #f7e6a1;
+  --feedback-warning-strong: #4d3c00;
+  --feedback-warning-selected: #fbefc2;
+  --feedback-error-default: #b3261e;
+  --feedback-error-subtle: #f9dcd8;
+  --feedback-error-strong: #7d140d;
+  --feedback-error-selected: #f9dcd8;
+  --feedback-error-flexible: rgba(179, 38, 30, 0.1);
+  --feedback-notification-default: #b3261e;
+  --feedback-positive-default: #0b6b57;
+  --feedback-positive-subtle: #cfeee6;
+  --feedback-positive-strong: #08493c;
+  --feedback-positive-selected: #cfeee6;
+  --yellow-harvest: #7a5f00;
+
+  // Icon colours of the Brick categories
+  --orange-clay: #a33c00;
+  --blue-cobalt: #00607f;
+  --green-iguana: #176b18;
+  --purple-orchid: #7d14a3;
+  --yellow-saffron: #7a5f00;
+  --red-raspberry: #b01549;
+  --brick-sensor: #8f2b48;
+  --brick-sensor-bg: rgba(143, 43, 72, 0.16);
+
+  // Shadows and scrollbars
+  --shadow-overlay: rgba(0, 0, 0, 0.25);
+  --shadow-panel: rgba(0, 0, 0, 0.3);
+  --scrollbar-thumb: #7f8c8d;
+  --scrollbar-thumb-active: #4e5b61;
+
+  // Code editor
+  --editor-background: #ffffff;
+  --editor-background-selection: #a9d8f5;
+  --editor-lines-background: #ffffff;
+  --editor-lines-foreground: #5d6a6b;
+  --editor-lines-foreground-active: #11181a;
+  --editor-border-color: #aeb8b8;
+  --editor-tab-border-color: #aeb8b8;
+  --editor-tabs-bar-border-color: #aeb8b8;
+  --editor-cursor-color: #11181a;
+  --editor-active-line-background: rgba(55, 65, 70, 0.07);
+  --editor-active-line-gutter-background: transparent;
+  --editor-selection-match: #cfe8b8;
+  --editor-search-match-background: #ffe38a;
+  --editor-search-match-background-active: #ffb84d;
+  --editor-notification: rgba(11, 107, 87, 0.12);
+  --editor-syntax-highlight-neutral: #11181a;
+  --editor-syntax-highlight-comments: #586566;
+  --editor-syntax-highlight-constants: #005a9c;
+  --editor-syntax-highlight-variables: #005a9c;
+  --editor-syntax-highlight-datatypes: #a33c00;
+  --editor-syntax-highlight-functions: #a33c00;
+  --editor-syntax-highlight-numeric: #7d14a3;
+  --editor-syntax-highlight-string: #0a6640;
+  --editor-syntax-highlight-structures: #4a5f00;
+  --editor-syntax-highlight-inline-code: #0a6640;
+
+  // Console and serial monitor
+  --console-content-background: #ffffff;
+  --console-content-foreground: #11181a;
+  --console-content-foreground-error: #b3261e;
+  --console-content-foreground-success: #0b6b57;
+  --console-bar-foreground-success: #0b6b57;
+  --console-bar-foreground-error: #b3261e;
+  --ansi-black: #11181a;
+  --ansi-red: #b3261e;
+  --ansi-green: #2f6b00;
+  --ansi-yellow: #7a5f00;
+  --ansi-blue: #1d4f91;
+  --ansi-magenta: #75307b;
+  --ansi-cyan: #00616e;
+  --ansi-white: #4e5b61;
+  --ansi-bright-black: #5d6a6b;
+  --ansi-bright-red: #c4001a;
+  --ansi-bright-green: #1f7300;
+  --ansi-bright-yellow: #806000;
+  --ansi-bright-blue: #0b5cc4;
+  --ansi-bright-magenta: #9427a0;
+  --ansi-bright-cyan: #006b78;
+  --ansi-bright-white: #374146;
+
+  // Code blocks in lessons, READMEs and chat
+  --code-block-background: #f3f6f6;
+  --code-block-changed-line: #ffe38a;
+  --code-block-deleted-chunk: #f6c4be;
+
+  // Only in the light theme
+  --accent-link-hover: #003f42;
+  --chat-inline-code-background: rgba(55, 65, 70, 0.12);
+  --code-block-foreground: #11181a;
+  --code-block-neutral: #11181a;
+  --code-block-comment: #586566;
+  --code-block-constant: #005a9c;
+  --code-block-directive: #4a5f00;
+  --code-block-function: #a33c00;
+  --code-block-keyword: #7d14a3;
+  --code-block-number: #00595c;
+  --code-block-property: #a33c00;
+  --code-block-string: #0a6640;
+  --code-block-type: #00616e;
+  --console-scroll-down-background: #374146;
+  --console-scroll-down-foreground: #ffffff;
+  --console-selection-background: #a9d8f5;
+  --device-header-glow-opacity: 0.35;
+  --editor-hint-background: rgba(35, 43, 46, 0.9);
+  --error-hint-background: #f9dcd8;
+  --editor-highlight-read: #dbe3e3;
+  --editor-highlight-write: #c5e1f5;
+  --input-background-disabled: #e4ebeb;
+  --library-version-opacity: 1;
+  // The cable in the "no board" animation is white.
+  --no-board-animation-filter: invert(1) hue-rotate(180deg);
+  --sticky-row-background: #f3f6f6;
+  --text-muted: #4e5b61;
+  --thread-fade-rgb: 238, 243, 243;
+}
+
+// Many icons are drawn with a fixed light fill. `:where` keeps this rule at
+// zero specificity: it replaces the fill written in the SVG file, and every
+// colour a component sets for its icon still wins.
+:where([data-art-theme="light"] svg)
+  :where([fill="white" i], [fill="#fff" i], [fill="#ffffff" i], [fill="#ecf1f1" i], [fill="#dae3e3" i], [fill="#c9d2d2" i]):where(:not(mask *, clipPath *)) {
+  fill: currentColor;
+}
+
+:where([data-art-theme="light"] svg)
+  :where([stroke="white" i], [stroke="#fff" i], [stroke="#ffffff" i], [stroke="#ecf1f1" i], [stroke="#dae3e3" i], [stroke="#c9d2d2" i]):where(:not(mask *, clipPath *)) {
+  stroke: currentColor;
+}
+
+// Icons drawn in the dark theme's accent colour, such as the switches.
+:where([data-art-theme="light"] svg) :where([fill="#25c2c7" i]) {
+  fill: var(--accent-default);
+}

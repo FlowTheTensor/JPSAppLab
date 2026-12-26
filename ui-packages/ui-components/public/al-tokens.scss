@@ -34,6 +34,9 @@
 // ce-tokens.scss. See al-custom-tokens.scss header.
 @use "./al-custom-tokens.scss";
 
+// The light theme of this fork. It overrides the dark tokens below by specificity.
+@use "./al-light-theme.scss";
+
 :root {
   --grayscale-concrete: #95a5a6;
   --grayscale-asbestos: #7f8c8d;

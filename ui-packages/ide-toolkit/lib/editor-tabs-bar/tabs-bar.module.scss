@@ -75,7 +75,7 @@ $renameTabIndex: var(--rename-tab-index);
     border: 4px solid transparent;
     background-clip: padding-box;
     border-radius: 10px;
-    background-color: #7f8c8d; // @TODO: To be exported (matches editor scrollbar)
+    background-color: var(--border-strong, #7f8c8d); // @TODO: To be exported (matches editor scrollbar)
     cursor: pointer;
   }
 }

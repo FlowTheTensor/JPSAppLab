@@ -84,7 +84,7 @@ $dialog-animation: 0.25s cubic-bezier(0, 0, 0.4, 1);
 
   &-body {
     padding: 40px 16px !important;
-    border-top: 1px solid #434f54;
+    border-top: 1px solid var(--border-default, #434f54);
     background: none !important;
   }
 

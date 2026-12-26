@@ -35,7 +35,7 @@
 		white-space: nowrap;
 
 		&-version {
-			opacity: 0.6;
+			opacity: var(--library-version-opacity, 0.6);
 		}
 	}
 }

@@ -57,7 +57,7 @@
       padding: 0 10px;
       cursor: pointer;
       border-radius: 2px;
-      border: 1px solid #374146;
+      border: 1px solid var(--surface-bg-above, #374146);
     }
   }
 
