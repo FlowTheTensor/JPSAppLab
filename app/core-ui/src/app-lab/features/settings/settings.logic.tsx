@@ -6,13 +6,13 @@ import {
   getIPAddress,
   getKernelVersion,
   getLinuxDistribution,
+  getOriginalVersion,
   getOSImageVersion,
   isHwSupported,
   isNetworkModeEnabled,
   listCloudConnectorOrganizations,
   openLinkExternal,
   rebootBoard,
-  reloadApp,
   setHwStatus,
   setNetworkMode,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
@@ -28,6 +28,7 @@ import {
   PasswordDialogError,
   PasswordDialogLogic,
   snackbar,
+  UpdaterStatus,
   UseBoardExtensionsSettingsLogic,
   UseBoardSettingsLogic,
   UseCloudConnectorSettingsLogic,
@@ -56,7 +57,14 @@ import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import { bytesToGiB, useBoardResourcesStore } from '../../store/boardResources';
 import { useNetworkSettingsDialogStore } from '../../store/networkSettingsDialog';
 import { SystemPropKey } from '../../store/systemProps';
+import { useUpdateCheckStore } from '../../store/updateCheck';
+import { useWorkspaceViewStore } from '../../store/workspaceView';
+import { reloadAppKeepingLocalFolder } from '../../utils/reload';
 import { systemMessages } from './messages';
+
+// The search parameters are meant for the page of the route, which stays mounted behind the settings opened at the top.
+const isRoutePage = (): boolean =>
+  useWorkspaceViewStore.getState().view !== 'settings';
 
 const toPasswordDialogError = (
   error: Error | null,
@@ -312,7 +320,7 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
 
         const reboot = async (password: string): Promise<void> => {
           await rebootBoard(password);
-          reloadApp();
+          void reloadAppKeepingLocalFolder();
         };
 
         const {
@@ -514,7 +522,7 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
         const search = router.state.location.search as {
           openNetworkDialog?: boolean;
         };
-        if (search?.openNetworkDialog) {
+        if (search?.openNetworkDialog && isRoutePage()) {
           setNetworkSettingsDialogOpen(true);
         }
       }, [router, setNetworkSettingsDialogOpen]);
@@ -546,15 +554,22 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
         checkForUpdates,
         boardUpdates,
         newAppVersion,
+        setStatus: setUpdaterStatus,
         startUpdate,
       } = useContext(UpdaterContext);
 
       useEffect(() => {
-        if (canStartUpdate) {
+        if (canStartUpdate && useUpdateCheckStore.getState().isAutomatic) {
           checkForUpdates(true);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, [canStartUpdate]);
+
+      const { data: originalVersion } = useQuery({
+        queryKey: ['original-version'],
+        queryFn: async () => getOriginalVersion(),
+        staleTime: Infinity,
+      });
 
       const { data: osImageVersion } = useQuery({
         queryKey: [BoardScopedQuery.OS_IMAGE_VERSION],
@@ -590,7 +605,9 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
 
       return {
         currentAppVersion,
-        hasBoardUpdate: !!boardUpdates,
+        originalVersion,
+        // `undefined`: nobody has looked for updates yet.
+        hasBoardUpdate: boardUpdates === undefined ? undefined : !!boardUpdates,
         needsImageUpdate,
         newAppVersion,
         osImageVersion,
@@ -598,7 +615,14 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
         kernelVersion,
         linuxDistribution,
         openFlasher: () => setBoardIsFlashing(true),
-        startUpdate,
+        startUpdate: (): void => {
+          // The dialog lists the updates and asks before it installs them.
+          if (boardUpdates || newAppVersion) {
+            setUpdaterStatus(UpdaterStatus.UpdateAvailable);
+          } else {
+            startUpdate();
+          }
+        },
       };
     };
 
@@ -623,7 +647,7 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
           const search = router.state.location.search as {
             openCloudConnectorDialog?: boolean;
           };
-          if (search?.openCloudConnectorDialog) {
+          if (search?.openCloudConnectorDialog && isRoutePage()) {
             setConnectDialogOpen(true);
           }
         }, [router]);

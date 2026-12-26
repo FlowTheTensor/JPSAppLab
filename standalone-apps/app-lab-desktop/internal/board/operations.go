@@ -11,7 +11,6 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/arduino/arduino-app-cli/pkg/board"
 	"github.com/arduino/arduino-cli/commands"
 	rpc "github.com/arduino/arduino-cli/rpc/cc/arduino/cli/commands/v1"
 	"github.com/arduino/go-paths-helper"
@@ -31,14 +30,14 @@ func GetBoards(ctx context.Context) ([]*Board, error) {
 		return nil, errors.New("detection tools not installed")
 	}
 
-	boards, err := board.FromFQBN(ctx, supportedBoards)
+	boards, err := findBoards(ctx)
 	// No supported board attached is a normal state, not an error.
 	// Non-nil, so it serializes as [] and not null.
 	if isNoPortsError(err) || (err == nil && len(boards) == 0) {
 		return []*Board{}, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("failing to get board from FQBN: %w", err)
+		return nil, fmt.Errorf("failed to list the boards: %w", err)
 	}
 
 	result := make([]*Board, 0, len(boards))

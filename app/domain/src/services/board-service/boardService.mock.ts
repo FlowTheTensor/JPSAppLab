@@ -71,6 +71,30 @@ export const MockBoardService: BoardService = {
     boardName = found.name;
   },
 
+  async connectToHost(host: string, _password: string): Promise<Board> {
+    const board = mockBoards.find((b) => b.name === host);
+    if (!board) {
+      throw new Error(`Host "${host}" not found (mock)`);
+    }
+    selectedBoardId = board.serial;
+    boardName = board.name;
+    return { ...board, connectionType: 'Network', protocol: 'network' };
+  },
+
+  async reconnectBoard(): Promise<Board> {
+    const board = mockBoards.find((b) => b.serial === selectedBoardId);
+    if (!board) throw new Error('No board selected (mock)');
+    return board;
+  },
+
+  async scanNetworkBoards(): Promise<void> {
+    return Promise.resolve();
+  },
+
+  async stopNetworkScan(): Promise<void> {
+    return Promise.resolve();
+  },
+
   async getBoardName(): Promise<string> {
     return boardName;
   },

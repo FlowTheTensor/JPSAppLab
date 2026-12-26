@@ -1,0 +1,63 @@
+.tabs {
+  display: flex;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: var(--workspace-tabs-height);
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-bg-below-2, #090f11);
+}
+
+.tab {
+  padding: 0 16px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-subtle, #c9d2d2);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text-default, #fff);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--border-accent, #25c2c7);
+    outline-offset: -2px;
+  }
+
+  &.selected {
+    border-bottom-color: var(--border-accent, #25c2c7);
+    color: var(--text-default, #fff);
+    font-weight: 700;
+  }
+}
+
+.twin {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+// Never squeezed out by a long board name.
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 10px;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.board {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lost {
+  color: var(--feedback-warning-default, #f5c451);
+}

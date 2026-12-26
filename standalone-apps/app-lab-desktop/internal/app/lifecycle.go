@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	_ "embed"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -135,6 +136,7 @@ func (a *App) Shutdown(ctx context.Context) {
 	a.boardMu.Unlock()
 	sb.CloseTunnels(ctx)
 	sb.Close(ctx)
+	board.CloseDiscovery()
 	a.lspHandler.StopAll()
 }
 
@@ -162,47 +164,109 @@ func (a *App) detectBoards() ([]*board.Board, error) {
 }
 
 func (a *App) selectBoard(serial string, password string) error {
-	for _, b := range a.detectedBoards {
-		if b.Info.Serial == serial {
-			if err := b.EstablishConnection(a.ctx(), password); err != nil {
-				return fmt.Errorf("failed to select board: %w", err)
-			}
-			// The agent is bound to one board — its prompt describes it and its mirrors hold that board's files — so
-			// hand the board over before swapping it (flush, stop, drop checkouts). See detachAgentForBoardChange.
-			// Re-selecting the current board (a reconnect, or a redundant frontend call) keeps the agent: nothing it knows changes.
-			detached := false
-			sameBoard := a.isSelectedBoard(b)
-			if !sameBoard {
-				detached = a.detachAgentForBoardChange()
-				// The board is changing; drop any watches pointing at the old one.
-				if a.watcher != nil {
-					a.watcher.UnwatchAll()
-				}
-			}
-			// The old "changed once" premise is gone (the board is swapped repeatedly now); still open: this
-			// assignment stays unsynchronised for the non-agent readers (W1).
-			// The agent does survive a same-board re-select now, so it reads the board through boardSnapshot, which
-			// takes boardMu: a board MCP tool mid-turn must not see half of each board's Conn or tunnels.
-			prev := a.setSelectedBoard(b)
-			// A re-select keeps the watches: the page that asked for them re-watches only when the board changes.
-			if sameBoard && a.watcher != nil {
-				a.watcher.Retarget(a.watchTarget())
-			}
-			prev.Close(a.ctx())
-			go a.watchBoardLost(b.Conn)
+	b := findDetectedBoard(a.detectedBoards, serial)
+	if b == nil {
+		return fmt.Errorf("failed to select board: board with serial %s not found", serial)
+	}
+	if err := b.EstablishConnection(a.ctx(), password); err != nil {
+		return fmt.Errorf("failed to select board: %w", err)
+	}
+	board.StopNetworkScan() // the board is found
+	a.useConnectedBoard(b)
+	return nil
+}
 
-			a.lspHandler.OnBoardSelected()
-
-			// Only now: the frontend relaunches the agent on this event, and a relaunch that arrived earlier would
-			// describe the board we just left. Same event a crash-out uses; the reason distinguishes them.
-			if detached {
-				a.emit("acp:restart", agent.RestartInfo{GaveUp: true, Reason: boardChangedReason})
-			}
-
-			return nil
+// findDetectedBoard finds a board by address or serial. The frontend passes the address as the serial of a network
+// board without a serial of its own: boards set up from one image can all report the same one.
+func findDetectedBoard(boards []*board.Board, id string) *board.Board {
+	for _, b := range boards {
+		if b.IsNetwork() && b.Info.Address == id {
+			return b
 		}
 	}
-	return fmt.Errorf("failed to select board: board with serial %s not found", serial)
+	for _, b := range boards {
+		if b.Info.Serial == id {
+			return b
+		}
+	}
+	return nil
+}
+
+// connectToHost connects to a board by name or address, without a search on the network, and selects it.
+func (a *App) connectToHost(host string, password string) (*board.Board, error) {
+	b, err := board.ConnectToHost(a.ctx(), host, password)
+	if err != nil {
+		return nil, err
+	}
+	// useConnectedBoard hands b to the app, which may detach it at any time; the caller gets a copy.
+	info := &board.Board{Id: b.Id, Info: b.Info}
+	board.StopNetworkScan() // the board is found
+	a.useConnectedBoard(b)
+	return info, nil
+}
+
+// reconnectBoard connects to the selected board again after its connection was lost.
+func (a *App) reconnectBoard() (*board.Board, error) {
+	lost := a.boardSnapshot()
+	b, err := lost.Reconnect(a.ctx())
+	if err != nil {
+		return nil, err
+	}
+	// The user may have connected to a board while this was on its way. That connection stays.
+	if current := a.boardSnapshot(); current.Conn != lost.Conn || current.Id != lost.Id {
+		b.Close(a.ctx())
+		return nil, errors.New("another board was selected in the meantime")
+	}
+	info := &board.Board{Id: b.Id, Info: b.Info}
+	a.useConnectedBoard(b)
+	return info, nil
+}
+
+// scanNetworkBoards searches the network until the search is stopped.
+func (a *App) scanNetworkBoards() error {
+	connected := ""
+	if sb := a.boardSnapshot(); sb.IsNetwork() && sb.HasConn() {
+		connected = sb.Info.Address
+	}
+	if err := board.ScanNetwork(a.ctx(), connected); err != nil {
+		return fmt.Errorf("failed to search the network: %w", err)
+	}
+	return nil
+}
+
+// useConnectedBoard makes b, which is connected, the selected board.
+func (a *App) useConnectedBoard(b *board.Board) {
+	// The agent is bound to one board — its prompt describes it and its mirrors hold that board's files — so
+	// hand the board over before swapping it (flush, stop, drop checkouts). See detachAgentForBoardChange.
+	// Re-selecting the current board (a reconnect, or a redundant frontend call) keeps the agent: nothing it knows changes.
+	detached := false
+	sameBoard := a.isSelectedBoard(b)
+	if !sameBoard {
+		detached = a.detachAgentForBoardChange()
+		// The board is changing; drop any watches pointing at the old one.
+		if a.watcher != nil {
+			a.watcher.UnwatchAll()
+		}
+	}
+	// The old "changed once" premise is gone (the board is swapped repeatedly now); still open: this
+	// assignment stays unsynchronised for the non-agent readers (W1).
+	// The agent does survive a same-board re-select now, so it reads the board through boardSnapshot, which
+	// takes boardMu: a board MCP tool mid-turn must not see half of each board's Conn or tunnels.
+	prev := a.setSelectedBoard(b)
+	// A re-select keeps the watches: the page that asked for them re-watches only when the board changes.
+	if sameBoard && a.watcher != nil {
+		a.watcher.Retarget(a.watchTarget())
+	}
+	prev.Close(a.ctx())
+	go a.watchBoardLost(b.Conn)
+
+	a.lspHandler.OnBoardSelected()
+
+	// Only now: the frontend relaunches the agent on this event, and a relaunch that arrived earlier would
+	// describe the board we just left. Same event a crash-out uses; the reason distinguishes them.
+	if detached {
+		a.emit("acp:restart", agent.RestartInfo{GaveUp: true, Reason: boardChangedReason})
+	}
 }
 
 // watchBoardLost waits until conn reports the board lost. If conn is still selected, it drops it and emits board:lost.
@@ -220,6 +284,9 @@ func (a *App) watchBoardLost(conn remote.RemoteConn) {
 	lost := a.selectedBoard.Detach()
 	a.boardMu.Unlock()
 	lost.Close(a.ctx())
+	if lost.IsNetwork() {
+		board.ForgetNetworkBoard(lost.Info.Address)
+	}
 	a.emit("board:lost")
 }
 

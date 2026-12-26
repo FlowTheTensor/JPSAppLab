@@ -9,7 +9,6 @@ import {
   openLinkExternal,
   readText,
   replaceFileNameInvalidCharacters,
-  saveAppFile,
   writeText,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import type { SaveCode } from '@cloud-editor-mono/domain/src/services/services-by-app/shared';
@@ -52,6 +51,8 @@ import {
   useObservableSelector,
 } from '../../../../../../common/hooks/useObservable';
 import { makeAppBrickDetailLogic } from '../../../../../hooks/useBrickDetail';
+import { saveBoardFile } from '../../../../../store/boardFiles';
+import { useEditorFontSizeStore } from '../../../../../store/editorFontSize';
 import { isAbsoluteId, splitFileName } from '../../hooks/filePaths';
 import { resolveNewTabInsertion } from '../../hooks/tabInsertion';
 import { metaFromPath } from '../../hooks/useEditorFileMeta';
@@ -245,6 +246,7 @@ function buildCodeEditorHook({
   lsp,
 }: CodeEditorHookParams): CodeEditorLogic {
   return function useCodeEditorLogic(): ReturnType<CodeEditorLogic> {
+    const fontSize = useEditorFontSizeStore((state) => state.fontSize);
     useCodeInjectionsObservable(getCodeInjectionsSubject);
     // Re-render (and let CodeMirror reload the doc) when any open file's buffer
     // is re-fetched in place from disk — e.g. an external change picked up by
@@ -289,7 +291,7 @@ function buildCodeEditorHook({
         )
         .filter((id): id is string => Boolean(id)),
       onReceiveViewInstance,
-      fontSize: 12,
+      fontSize,
       readOnly: readOnly || isReadonlyFile(file),
       // A standing condition for the whole panel, so it earns the persistent
       // slot. Per-file notices go to the snackbar effect below instead.
@@ -1386,7 +1388,7 @@ export const useCreateEditorPanelLogic: UseCreateEditorPanelLogic = function (
 
       const { fileId: path, code: content } = payload;
       try {
-        await saveAppFile(`${appPath}/${path}`, content);
+        await saveBoardFile(`${appPath}/${path}`, content);
       } catch (error) {
         return Promise.reject(
           new Error(`Failed to save sketch file: ${error}`),

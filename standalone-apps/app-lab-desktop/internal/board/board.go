@@ -75,6 +75,10 @@ type Board struct {
 	Info    BoardInfo         `json:"info"`
 	Conn    remote.RemoteConn `json:"-"`
 	tunnels []tunnel.Tunnel
+
+	// What Reconnect needs: the name the user typed, if any, and the password. Both stay in memory only.
+	host     string
+	password string
 }
 
 func New(source *board.Board) (*Board, error) {
@@ -203,6 +207,7 @@ func (b *Board) EstablishConnection(ctx context.Context, optPassword string) err
 	}
 
 	b.Conn = conn
+	b.password = optPassword
 	return nil
 }
 
@@ -255,6 +260,9 @@ func (b *Board) SetName(ctx context.Context, name string) error {
 	// Keep the in-memory info in sync: discovery (e.g. mDNS) can return a
 	// stale name until the board re-announces itself.
 	b.Info.CustomName = name
+	if b.IsNetwork() {
+		knownNetworkBoards.rename(b.Info.Address, name)
+	}
 	return nil
 }
 

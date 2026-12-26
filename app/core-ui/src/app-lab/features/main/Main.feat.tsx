@@ -19,10 +19,19 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useAgentWorkspaces } from '../../hooks/useAgentWorkspaces';
 import { useAppsOnAgentExit } from '../../hooks/useAppsOnAgentExit';
 import { useIsBoard } from '../../hooks/useIsBoard';
+import { useBoardConnectionStore } from '../../store/boardConnection';
+import { useBoardLifecycleStore } from '../../store/boardLifecycle';
+import { registerEditorFontSizeControls } from '../../store/editorFontSize';
+import { useWorkspaceViewStore } from '../../store/workspaceView';
 import AgentModeBanner from '../agent-mode-banner/AgentModeBanner.feat';
+import BoardConnection from '../board-connection/BoardConnection';
 import { FlasherFeat } from '../flasher/Flasher.feat';
 import FooterBar from '../footer-bar/FooterBar.feat';
+import LocalFolder from '../local-folder/LocalFolder.feat';
+import SettingsView from '../settings/SettingsView';
 import Setup from '../setup/Setup.feat';
+import LeaveBoardDialog from '../workspace-tabs/LeaveBoardDialog';
+import WorkspaceTabs from '../workspace-tabs/WorkspaceTabs';
 import { useMainLogic } from './main.logic';
 import styles from './main.module.scss';
 
@@ -69,6 +78,23 @@ const AppLabMain: React.FC = () => {
 
   const { data: isBoard } = useIsBoard();
 
+  useEffect(() => registerEditorFontSizeControls(), []);
+
+  const { view, followBoard } = useWorkspaceViewStore();
+  const connectedBoard = useBoardLifecycleStore(
+    (state) => state.selectedConnectedBoard,
+  );
+  useEffect(
+    () => followBoard(Boolean(connectedBoard)),
+    [connectedBoard, followBoard],
+  );
+  const isBoardLost = useBoardConnectionStore(
+    (state) => state.status !== 'connected',
+  );
+  const showTabs = isBoard === false && !boardIsFlashing;
+  // The connected board's apps stay mounted behind the other tabs, so their editors keep everything.
+  const isBoardView = isBoard === true || view === 'board';
+
   // Agent mode is the /ai-assistant route; while there, the agent side panel replaces the app sidebar.
   const aiAssistantActive = useRouterState({
     select: (state) => state.location.pathname.startsWith('/ai-assistant'),
@@ -95,7 +121,13 @@ const AppLabMain: React.FC = () => {
   const agentWorkspaces = useAgentWorkspaces(agentMounted);
 
   return (
-    <>
+    <div
+      className={clsx(
+        styles['window'],
+        showTabs && styles['with-tabs'],
+        isBoardLost && view === 'board' && styles['with-banner'],
+      )}
+    >
       {/* Outside the flasher branch, because these two run their logic hook in
           their own render: unmounting them for a flash would stop the effects
           that drive them and drop the network the agent asked to connect to,
@@ -106,6 +138,19 @@ const AppLabMain: React.FC = () => {
         <FlasherFeat selectBoard={boardsProps.autoSelectBoard} />
       ) : (
         <>
+          {showTabs && <WorkspaceTabs />}
+          <LeaveBoardDialog />
+          {showTabs && <BoardConnection />}
+          {showTabs && view === 'local' && (
+            <div className={styles['view']}>
+              <LocalFolder />
+            </div>
+          )}
+          {showTabs && view === 'settings' && (
+            <div className={styles['view']}>
+              <SettingsView hasBoard={showRoutes && !isBoardLost} />
+            </div>
+          )}
           <Setup boardsProps={boardsProps} />
           <BoardUpdateDialog logic={boardUpdateDialogLogic} />
           <FlashBoardDialog logic={flashBoardDialogLogic} />
@@ -129,6 +174,7 @@ const AppLabMain: React.FC = () => {
                 className={clsx(
                   styles['container'],
                   isBoard === true && styles['sbc'],
+                  !isBoardView && styles['behind'],
                 )}
               >
                 {aiAssistantActive ? (
@@ -159,12 +205,14 @@ const AppLabMain: React.FC = () => {
                 ) : null}
               </div>
 
-              <FooterBar boardsProps={boardsProps} />
+              <div className={clsx(!isBoardView && styles['behind'])}>
+                <FooterBar boardsProps={boardsProps} />
+              </div>
             </>
           ) : null}
         </>
       )}
-    </>
+    </div>
   );
 };
 

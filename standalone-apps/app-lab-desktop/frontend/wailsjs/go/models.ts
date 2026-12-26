@@ -537,6 +537,31 @@ export namespace board {
 
 }
 
+export namespace boardcopy {
+	
+	export class Result {
+	    appId: string;
+	    folder: string;
+	    conflicts: string[];
+	    written: number;
+	    deleted: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Result(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.appId = source["appId"];
+	        this.folder = source["folder"];
+	        this.conflicts = source["conflicts"];
+	        this.written = source["written"];
+	        this.deleted = source["deleted"];
+	    }
+	}
+
+}
+
 export namespace carrier {
 	
 	export class DeviceResult {
@@ -1333,6 +1358,25 @@ export namespace options {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.Args = source["Args"];
 	        this.WorkingDirectory = source["WorkingDirectory"];
+	    }
+	}
+
+}
+
+export namespace localfolder {
+	
+	export class Unpacked {
+	    folder: string;
+	    hasModels: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Unpacked(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.folder = source["folder"];
+	        this.hasModels = source["hasModels"];
 	    }
 	}
 

@@ -1,8 +1,8 @@
 import {
   CodeReloadCause,
-  getAppFileContent,
   getCodeSubjects,
   getUnsavedFilesSubjectNext,
+  isUnsavedFile,
   reloadCodeSubject,
   setCodeSubjects,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
@@ -10,6 +10,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 
 import { resetModuleScopedState } from '../../../../../../lib/app-components/app-lab/utils';
+import {
+  hasDraft,
+  onDraftSettled,
+  readBoardFile,
+} from '../../../../store/boardFiles';
 import { isAbsoluteId, resolveAbsPath } from './filePaths';
 
 export const GET_FILE_CONTENT_QUERY_KEY = 'get-file-content';
@@ -46,10 +51,12 @@ export function useFileContents({
       const currentAppPath = hasAppPath ? appPathRef.current : undefined;
       if (!isAbsoluteId(id) && !currentAppPath) return;
       const absPath = resolveAbsPath(id, currentAppPath);
+      // The buffer holds text the board does not have yet.
+      if (hasDraft(absPath) && getCodeSubjects().has(id)) return;
 
       const content = await queryClient.fetchQuery({
         queryKey: [GET_FILE_CONTENT_QUERY_KEY, absPath],
-        queryFn: () => getAppFileContent(absPath),
+        queryFn: () => readBoardFile(absPath),
         staleTime: 0,
         gcTime: 0,
       });
@@ -61,7 +68,7 @@ export function useFileContents({
       } else {
         setCodeSubjects({ path: id, content });
       }
-      getUnsavedFilesSubjectNext(id, false);
+      getUnsavedFilesSubjectNext(id, hasDraft(absPath));
     },
     [hasAppPath, queryClient],
   );
@@ -77,6 +84,26 @@ export function useFileContents({
         ),
       );
     },
+    [fetchFile],
+  );
+
+  // A file that could not be saved got to the board later, or the user chose the board's version.
+  useEffect(
+    () =>
+      onDraftSettled(({ path, saved }) => {
+        getCodeSubjects().forEach((subject$, id) => {
+          if (resolveAbsPath(id, appPathRef.current) !== path) return;
+          const isShown = subject$.getValue().value === saved;
+          // Newer typing is saved on its own.
+          if (saved !== undefined && !isShown && isUnsavedFile(id)) return;
+          getUnsavedFilesSubjectNext(id, false);
+          if (!isShown) {
+            fetchFile(id, 'external-change').catch((err) =>
+              console.error('Failed to reload the file', err),
+            );
+          }
+        });
+      }),
     [fetchFile],
   );
 

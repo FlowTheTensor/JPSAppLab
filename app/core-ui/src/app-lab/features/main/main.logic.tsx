@@ -6,7 +6,6 @@ import {
   onAgentRenamedApp,
   onAgentRenamedAppFile,
   openLinkExternal,
-  reloadApp,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import {
   AppLabWelcomeDialogLogic,
@@ -52,10 +51,13 @@ import {
   renameOpenFilesInApp,
 } from '../../services/openFilesStore';
 import { onStorageUnavailable } from '../../services/persistentStore';
+import { useBoardConnectionStore } from '../../store/boardConnection';
 import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import { useCreateAppDialogStore } from '../../store/createAppDialog';
 import { useImportAppDialogStore } from '../../store/importAppDialog';
 import { useSystemPropsStore } from '../../store/systemProps';
+import { useUpdateCheckStore } from '../../store/updateCheck';
+import { reloadAppKeepingLocalFolder } from '../../utils/reload';
 import { openFilesQueryKey } from '../app/app-detail/hooks/useEditorFiles';
 import { useCreateAppDialogLogic } from '../app/app-list/useCreateAppDialogLogic';
 import { useImportAppDialogLogic } from '../app/app-list/useImportAppDialogLogic';
@@ -251,6 +253,7 @@ export const useMainLogic: UseMainLogic =
         const { networkStepSkipped, setupCompleted } = useContext(SetupContext);
         useEffect(() => {
           if (
+            useUpdateCheckStore.getState().isAutomatic &&
             canStartUpdate &&
             status === UpdaterStatus.None &&
             !networkStepSkipped &&
@@ -294,7 +297,7 @@ export const useMainLogic: UseMainLogic =
           newAppVersion,
           releaseNotes,
           startUpdate,
-          reloadApp,
+          reloadApp: reloadAppKeepingLocalFolder,
           openFlasherTool,
           openArduinoSupport,
           skipUpdate,
@@ -335,6 +338,15 @@ export const useMainLogic: UseMainLogic =
           if (cancelled) return;
           setIsR0Build(isR0);
           if (!isR0) return;
+          // Flashing takes most of a lesson, so nobody is led into it unasked.
+          if (!useUpdateCheckStore.getState().isAutomatic) {
+            snackbar({
+              message: formatMessage(messages.factoryImage),
+              variant: 'warning',
+              opts: { duration: 20000 },
+            });
+            return;
+          }
 
           const needsUpdate = await boardNeedsOSUpdate();
           if (cancelled) return;
@@ -479,7 +491,11 @@ export const useMainLogic: UseMainLogic =
 
     const { setupCompleted } = useContext(SetupContext);
 
-    const showRoutes = setupCompleted && boardIsReachable;
+    // A lost board's apps stay on the screen: the editor works without it.
+    const boardIsLost = useBoardConnectionStore(
+      (state) => state.status !== 'connected',
+    );
+    const showRoutes = setupCompleted && (boardIsReachable || boardIsLost);
 
     // Use reload app hook for persistence
     useReloadApp({

@@ -7,6 +7,8 @@ import {carrier} from '../models';
 import {flasher} from '../models';
 import {assetserver} from '../models';
 import {board} from '../models';
+import {boardcopy} from '../models';
+import {localfolder} from '../models';
 import {options} from '../models';
 import {learn} from '../models';
 import {network} from '../models';
@@ -115,15 +117,23 @@ export function CheckBoardUpdate(arg1:boolean,arg2:string):Promise<string>;
 
 export function ChooseReleaseSavePath(arg1:string):Promise<string>;
 
+export function ConnectToHost(arg1:string,arg2:string):Promise<board.Board>;
+
 export function ConnectToWiFi(arg1:string,arg2:string):Promise<void>;
 
 export function CreateFolder(arg1:string,arg2:boolean):Promise<void>;
+
+export function CreateLocalApp(arg1:string,arg2:string):Promise<string>;
+
+export function CreateLocalPath(arg1:string,arg2:string,arg3:boolean):Promise<void>;
 
 export function DeleteRefreshToken(arg1:string):Promise<void>;
 
 export function DisableNetworkMode(arg1:string):Promise<void>;
 
 export function DisconnectWiFi():Promise<void>;
+
+export function DownloadBoardApp(arg1:string,arg2:string):Promise<string>;
 
 export function EnableNetworkMode(arg1:string):Promise<void>;
 
@@ -181,7 +191,11 @@ export function GetNetworkStatus():Promise<network.NetworkStatus>;
 
 export function GetOSImageVersion():Promise<string>;
 
+export function GetOriginalVersion():Promise<string>;
+
 export function GetOrchestratorURL():Promise<string>;
+
+export function GetRecentLocalFolders():Promise<Array<string>>;
 
 export function GetRefreshToken(arg1:string):Promise<string>;
 
@@ -227,9 +241,13 @@ export function IsUserPasswordSet():Promise<boolean>;
 
 export function ListAvailableOSImages():Promise<Array<flasher.OSImageRelease>>;
 
+export function ListBoardAppFolders():Promise<Array<string>>;
+
 export function ListDirectory(arg1:string):Promise<Array<fs.FSNode>>;
 
 export function ListKeyboardLayouts():Promise<Array<board.KeyboardLayout>>;
+
+export function ListLocalFolder(arg1:string,arg2:string):Promise<Array<fs.FSNode>>;
 
 export function ListLspFiles(arg1:string,arg2:string):Promise<Array<string>>;
 
@@ -249,7 +267,17 @@ export function OpenBoardTerminal():Promise<void>;
 
 export function OpenFile(arg1:string):Promise<void>;
 
+export function OpenLocalFolder(arg1:string):Promise<Array<fs.FSNode>>;
+
 export function OpenUIWhenReady(arg1:number,arg2:number):Promise<void>;
+
+export function OverwriteLocalFile(arg1:string,arg2:string,arg3:string):Promise<void>;
+
+export function PickAppArchive(arg1:string):Promise<string>;
+
+export function PickLocalFolder(arg1:string):Promise<string>;
+
+export function ReadLocalFile(arg1:string,arg2:string):Promise<string>;
 
 export function ReadReleaseArchive(arg1:string):Promise<string>;
 
@@ -259,11 +287,17 @@ export function RebindWorkspaceApp(arg1:string,arg2:string,arg3:string):Promise<
 
 export function RebootBoard(arg1:string):Promise<void>;
 
+export function ReconnectBoard():Promise<board.Board>;
+
 export function RemoveFile(arg1:string,arg2:boolean):Promise<void>;
+
+export function RemoveLocalPath(arg1:string,arg2:string):Promise<void>;
 
 export function RenameFile(arg1:string,arg2:string,arg3:boolean):Promise<void>;
 
 export function RenameFolder(arg1:string,arg2:string,arg3:boolean):Promise<void>;
+
+export function RenameLocalPath(arg1:string,arg2:string,arg3:string):Promise<void>;
 
 export function ReplaceInApp(arg1:Array<fs.FileReplace>):Promise<Array<fs.FileReplaceResult>>;
 
@@ -276,6 +310,8 @@ export function RuntimeInstall(arg1:string):Promise<void>;
 export function RuntimeStatus(arg1:string):Promise<airuntime.Status>;
 
 export function RuntimeUninstall(arg1:string):Promise<void>;
+
+export function ScanNetworkBoards():Promise<void>;
 
 export function SearchInApp(arg1:string,arg2:string,arg3:fs.SearchOptions):Promise<fs.SearchResult>;
 
@@ -305,16 +341,24 @@ export function StatPath(arg1:string):Promise<fs.FSNode>;
 
 export function StopAllLSP():Promise<void>;
 
+export function StopNetworkScan():Promise<void>;
+
 export function UnwatchAll():Promise<void>;
 
 export function UnwatchApp(arg1:string):Promise<void>;
 
 export function UnwatchAppsDir(arg1:string):Promise<void>;
 
+export function UnpackLocalApp(arg1:string,arg2:string):Promise<localfolder.Unpacked>;
+
+export function UploadLocalFolder(arg1:string,arg2:boolean):Promise<boardcopy.Result>;
+
 export function WatchApp(arg1:string):Promise<void>;
 
 export function WatchAppsDir(arg1:string):Promise<void>;
 
 export function WriteFileContent(arg1:string,arg2:string,arg3:boolean):Promise<void>;
+
+export function WriteLocalFile(arg1:string,arg2:string,arg3:string,arg4:string):Promise<void>;
 
 export function WriteReleaseFile(arg1:string,arg2:string):Promise<void>;

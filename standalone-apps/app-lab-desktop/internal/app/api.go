@@ -98,6 +98,11 @@ func (a *App) GetCurrentVersion() string {
 	return a.version
 }
 
+// GetOriginalVersion returns the version of Arduino App Lab that this one is based on.
+func (a *App) GetOriginalVersion() string {
+	return originalVersion
+}
+
 func (a *App) NewVersion() (string, error) {
 	if a.updater == nil {
 		return "", fmt.Errorf("updater is not initialized")
@@ -131,6 +136,27 @@ func (a *App) GetBoardList() ([]*board.Board, error) {
 
 func (a *App) SelectBoard(serial string, password string) error {
 	return a.selectBoard(serial, password)
+}
+
+// ConnectToHost connects to a board by its name (such as "auq-01.local") or IP address and selects it.
+func (a *App) ConnectToHost(host string, password string) (*board.Board, error) {
+	return a.connectToHost(host, password)
+}
+
+// ReconnectBoard connects to the selected board again after board:lost.
+func (a *App) ReconnectBoard() (*board.Board, error) {
+	return a.reconnectBoard()
+}
+
+// ScanNetworkBoards searches the network for boards and returns when StopNetworkScan ends the search, or after a minute.
+// GetBoardList lists each board as soon as it is found.
+func (a *App) ScanNetworkBoards() error {
+	return a.scanNetworkBoards()
+}
+
+// StopNetworkScan ends a running search. The boards found so far stay listed.
+func (a *App) StopNetworkScan() {
+	board.StopNetworkScan()
 }
 
 // Board name management

@@ -7,6 +7,8 @@ import {
 export interface UpdaterService {
   newVersion(): Promise<string>;
   getCurrentVersion(): Promise<string>;
+  /** The version of Arduino App Lab that this one is based on. */
+  getOriginalVersion(): Promise<string>;
   checkAndApplyUpdate(): Promise<void>;
   checkBoardUpdateWailsFallback(boardUrl: string): Promise<UpdateCheckResult>;
   applyBoardUpdateWailsFallback(boardUrl: string): Promise<boolean | null>;

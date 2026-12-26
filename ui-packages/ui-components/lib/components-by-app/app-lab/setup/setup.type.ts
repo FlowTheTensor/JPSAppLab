@@ -76,6 +76,31 @@ export type BoardSerialTrackerLogic = () => {
   updateLastConnection: (serial: string) => Promise<void>;
 };
 
+export type HostConnectionError =
+  | 'invalid-name'
+  | 'not-found'
+  | 'unreachable'
+  | 'wrong-password'
+  | 'timeout'
+  | 'not-a-board'
+  | 'failed';
+
+// Where the user picks a board: by USB or name, or from a search on the network.
+export type BoardChooserView = 'direct' | 'network';
+
+// Connecting to a board by its name, and the search on the network that runs only on request.
+export type HostConnection = {
+  /** Undefined until they are read; the last used one comes first. */
+  recentHosts?: string[];
+  connectToHost: (host: string, password: string) => Promise<void>;
+  isConnecting: boolean;
+  connectError?: HostConnectionError;
+  clearConnectError: () => void;
+  scanNetwork: () => Promise<void>;
+  stopNetworkScan: () => Promise<void>;
+  scanStatus: 'idle' | 'scanning' | 'done' | 'error';
+};
+
 export type UseSetupLogic = () => {
   isBoard?: boolean;
   boards: Board[];
@@ -94,6 +119,7 @@ export type UseSetupLogic = () => {
   showBoardConnPswPrompt: boolean;
   onConnPswCancel: () => void;
   onConnPswSubmit: (password: string) => Promise<void>;
+  hostConnection?: HostConnection;
   isBoardConnectingOrChecking: boolean;
   connToBoardError?: string;
   showConfirmButton?: boolean;

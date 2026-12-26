@@ -11,6 +11,7 @@ require (
 	github.com/arduino/go-paths-helper v1.14.0
 	github.com/arduino/go-updater v0.3.0
 	github.com/arduino/go-windows-runas v1.0.3-0.20260119165320-5690d2bdfe05
+	github.com/arduino/pluggable-discovery-protocol-handler/v2 v2.2.4
 	github.com/codeclysm/extract/v4 v4.0.0
 	github.com/coder/acp-go-sdk v0.13.5
 	github.com/fsnotify/fsnotify v1.10.1
@@ -42,7 +43,6 @@ require (
 	github.com/arduino/go-serial-utils v0.1.4 // indirect
 	github.com/arduino/go-timeutils v1.0.0 // indirect
 	github.com/arduino/go-win32-utils v1.0.1 // indirect
-	github.com/arduino/pluggable-discovery-protocol-handler/v2 v2.2.4 // indirect
 	github.com/aymerick/douceur v0.2.0 // indirect
 	github.com/bep/debounce v1.2.1 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
@@ -61,7 +61,7 @@ require (
 	github.com/go-ole/go-ole v1.3.0 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
 	github.com/goccy/go-json v0.11.1 // indirect
-	github.com/goccy/go-yaml v1.19.2 // indirect
+	github.com/goccy/go-yaml v1.19.2
 	github.com/gofrs/uuid/v5 v5.5.1 // indirect
 	github.com/golang/groupcache v0.0.0-20241129210726-2c02b8208cf8 // indirect
 	github.com/google/jsonschema-go v0.4.2 // indirect

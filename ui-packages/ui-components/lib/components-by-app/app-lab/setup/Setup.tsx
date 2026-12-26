@@ -8,16 +8,25 @@ import { BoardSection } from '../board-section';
 import { setupMessages, welcomeMessages } from './messages';
 import SectionContainer from './sections/SectionContainer';
 import styles from './setup.module.scss';
-import { SetupContentLogicMap, SetupItemId, UseSetupLogic } from './setup.type';
+import {
+  BoardChooserView,
+  SetupContentLogicMap,
+  SetupItemId,
+  UseSetupLogic,
+} from './setup.type';
 import { sections, setupItems } from './setupSpec';
 import Welcome from './sub-components/Welcome';
 
 interface SetupProps {
+  // Undefined while the user looks at the connected board or a local folder.
+  chooserView?: BoardChooserView;
+  // The setup steps keep what was typed while they are hidden.
+  isBoardView: boolean;
   setupLogic: UseSetupLogic;
 }
 
 const Setup: React.FC<SetupProps> = (props: SetupProps) => {
-  const { setupLogic } = props;
+  const { setupLogic, chooserView, isBoardView } = props;
   const {
     contentLogicMap,
     currentStep,
@@ -30,11 +39,11 @@ const Setup: React.FC<SetupProps> = (props: SetupProps) => {
     isAutoSelectingBoard,
     isBoard,
     showLoader,
-    showBoardSelectionPage,
     showPostSelectionSetup,
     showBoardConnPswPrompt,
     onConnPswCancel,
     onConnPswSubmit,
+    hostConnection,
     isBoardConnectingOrChecking,
     connToBoardError,
     showConfirmButton = true,
@@ -51,10 +60,9 @@ const Setup: React.FC<SetupProps> = (props: SetupProps) => {
 
   const enabledSetupItems = setupItems.filter((item) => item.enabled);
 
-  return showLoader ? (
-    <ArduinoLoader />
-  ) : showBoardSelectionPage ? (
+  const chooser = chooserView && (
     <Welcome
+      view={chooserView}
       isLoading={isBoard === undefined}
       boards={boards}
       boardSerialTracker={boardSerialTracker}
@@ -62,6 +70,7 @@ const Setup: React.FC<SetupProps> = (props: SetupProps) => {
       showBoardConnPswPrompt={showBoardConnPswPrompt}
       onConnPswCancel={onConnPswCancel}
       onConnPswSubmit={onConnPswSubmit}
+      hostConnection={hostConnection}
       isBoardConnectingOrChecking={isBoardConnectingOrChecking}
       connToBoardError={connToBoardError}
       selectedBoard={selectedBoard}
@@ -70,8 +79,10 @@ const Setup: React.FC<SetupProps> = (props: SetupProps) => {
       setupCompleted={setupCompleted}
       isAutoSelectingBoard={isAutoSelectingBoard}
     />
-  ) : showPostSelectionSetup ? (
-    <div className={styles['setup-container']}>
+  );
+
+  const steps = showPostSelectionSetup ? (
+    <div className={styles['setup-container']} hidden={!isBoardView}>
       <div className={styles['setup-side-panel']}>
         <div className={styles['side-panel-content']}>
           {jpsSchoolLogo}
@@ -125,6 +136,19 @@ const Setup: React.FC<SetupProps> = (props: SetupProps) => {
       </div>
     </div>
   ) : null;
+
+  const isCheckingBoard = isBoardView && !setupCompleted && !steps;
+
+  return (
+    <>
+      {(showLoader && chooserView) || isCheckingBoard ? (
+        <ArduinoLoader />
+      ) : (
+        chooser
+      )}
+      {steps}
+    </>
+  );
 };
 
 export default Setup;

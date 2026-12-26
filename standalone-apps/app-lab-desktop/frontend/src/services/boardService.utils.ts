@@ -4,6 +4,26 @@ import { Board } from '@cloud-editor-mono/ui-components/lib/components-by-app/ap
 
 const IGNORE_NETWORK_BOARD_AFTER_USB_DISCOVER_MS = 70_000;
 
+// Boards set up from one image can all report the same serial over mDNS. Their
+// names differ, so such boards go by their address; otherwise only one of them
+// would be listed.
+export const separateSameSerials = (boards: Board[]): Board[] => {
+  const namesBySerial = new Map<string, Set<string>>();
+  for (const { connectionType, serial, name } of boards) {
+    if (connectionType !== 'Network') continue;
+    namesBySerial.set(
+      serial,
+      (namesBySerial.get(serial) ?? new Set()).add(name),
+    );
+  }
+  return boards.map((board) =>
+    board.connectionType === 'Network' &&
+    (namesBySerial.get(board.serial)?.size ?? 0) > 1
+      ? { ...board, serial: board.address }
+      : board,
+  );
+};
+
 export const filterBoards = async (boards: Board[]): Promise<Board[]> => {
   // deduplicate boards by serial number
   const deduplicated = Object.values(

@@ -198,12 +198,24 @@ export function ChooseReleaseSavePath(arg1) {
   return window['go']['app']['App']['ChooseReleaseSavePath'](arg1);
 }
 
+export function ConnectToHost(arg1, arg2) {
+  return window['go']['app']['App']['ConnectToHost'](arg1, arg2);
+}
+
 export function ConnectToWiFi(arg1, arg2) {
   return window['go']['app']['App']['ConnectToWiFi'](arg1, arg2);
 }
 
 export function CreateFolder(arg1, arg2) {
   return window['go']['app']['App']['CreateFolder'](arg1, arg2);
+}
+
+export function CreateLocalApp(arg1,arg2) {
+  return window['go']['app']['App']['CreateLocalApp'](arg1,arg2);
+}
+
+export function CreateLocalPath(arg1, arg2, arg3) {
+  return window['go']['app']['App']['CreateLocalPath'](arg1, arg2, arg3);
 }
 
 export function DeleteRefreshToken(arg1) {
@@ -216,6 +228,10 @@ export function DisableNetworkMode(arg1) {
 
 export function DisconnectWiFi() {
   return window['go']['app']['App']['DisconnectWiFi']();
+}
+
+export function DownloadBoardApp(arg1,arg2) {
+  return window['go']['app']['App']['DownloadBoardApp'](arg1,arg2);
 }
 
 export function EnableNetworkMode(arg1) {
@@ -330,8 +346,16 @@ export function GetOSImageVersion() {
   return window['go']['app']['App']['GetOSImageVersion']();
 }
 
+export function GetOriginalVersion() {
+  return window['go']['app']['App']['GetOriginalVersion']();
+}
+
 export function GetOrchestratorURL() {
   return window['go']['app']['App']['GetOrchestratorURL']();
+}
+
+export function GetRecentLocalFolders() {
+  return window['go']['app']['App']['GetRecentLocalFolders']();
 }
 
 export function GetRefreshToken(arg1) {
@@ -422,12 +446,20 @@ export function ListAvailableOSImages() {
   return window['go']['app']['App']['ListAvailableOSImages']();
 }
 
+export function ListBoardAppFolders() {
+  return window['go']['app']['App']['ListBoardAppFolders']();
+}
+
 export function ListDirectory(arg1) {
   return window['go']['app']['App']['ListDirectory'](arg1);
 }
 
 export function ListKeyboardLayouts() {
   return window['go']['app']['App']['ListKeyboardLayouts']();
+}
+
+export function ListLocalFolder(arg1, arg2) {
+  return window['go']['app']['App']['ListLocalFolder'](arg1, arg2);
 }
 
 export function ListLspFiles(arg1, arg2) {
@@ -466,8 +498,28 @@ export function OpenFile(arg1) {
   return window['go']['app']['App']['OpenFile'](arg1);
 }
 
+export function OpenLocalFolder(arg1) {
+  return window['go']['app']['App']['OpenLocalFolder'](arg1);
+}
+
 export function OpenUIWhenReady(arg1, arg2) {
   return window['go']['app']['App']['OpenUIWhenReady'](arg1, arg2);
+}
+
+export function OverwriteLocalFile(arg1, arg2, arg3) {
+  return window['go']['app']['App']['OverwriteLocalFile'](arg1, arg2, arg3);
+}
+
+export function PickAppArchive(arg1) {
+  return window['go']['app']['App']['PickAppArchive'](arg1);
+}
+
+export function PickLocalFolder(arg1) {
+  return window['go']['app']['App']['PickLocalFolder'](arg1);
+}
+
+export function ReadLocalFile(arg1, arg2) {
+  return window['go']['app']['App']['ReadLocalFile'](arg1, arg2);
 }
 
 export function ReadReleaseArchive(arg1) {
@@ -486,8 +538,16 @@ export function RebootBoard(arg1) {
   return window['go']['app']['App']['RebootBoard'](arg1);
 }
 
+export function ReconnectBoard() {
+  return window['go']['app']['App']['ReconnectBoard']();
+}
+
 export function RemoveFile(arg1, arg2) {
   return window['go']['app']['App']['RemoveFile'](arg1, arg2);
+}
+
+export function RemoveLocalPath(arg1, arg2) {
+  return window['go']['app']['App']['RemoveLocalPath'](arg1, arg2);
 }
 
 export function RenameFile(arg1, arg2, arg3) {
@@ -496,6 +556,10 @@ export function RenameFile(arg1, arg2, arg3) {
 
 export function RenameFolder(arg1, arg2, arg3) {
   return window['go']['app']['App']['RenameFolder'](arg1, arg2, arg3);
+}
+
+export function RenameLocalPath(arg1, arg2, arg3) {
+  return window['go']['app']['App']['RenameLocalPath'](arg1, arg2, arg3);
 }
 
 export function ReplaceInApp(arg1) {
@@ -520,6 +584,10 @@ export function RuntimeStatus(arg1) {
 
 export function RuntimeUninstall(arg1) {
   return window['go']['app']['App']['RuntimeUninstall'](arg1);
+}
+
+export function ScanNetworkBoards() {
+  return window['go']['app']['App']['ScanNetworkBoards']();
 }
 
 export function SearchInApp(arg1, arg2, arg3) {
@@ -578,6 +646,10 @@ export function StopAllLSP() {
   return window['go']['app']['App']['StopAllLSP']();
 }
 
+export function StopNetworkScan() {
+  return window['go']['app']['App']['StopNetworkScan']();
+}
+
 export function UnwatchAll() {
   return window['go']['app']['App']['UnwatchAll']();
 }
@@ -590,6 +662,14 @@ export function UnwatchAppsDir(arg1) {
   return window['go']['app']['App']['UnwatchAppsDir'](arg1);
 }
 
+export function UnpackLocalApp(arg1,arg2) {
+  return window['go']['app']['App']['UnpackLocalApp'](arg1,arg2);
+}
+
+export function UploadLocalFolder(arg1,arg2) {
+  return window['go']['app']['App']['UploadLocalFolder'](arg1,arg2);
+}
+
 export function WatchApp(arg1) {
   return window['go']['app']['App']['WatchApp'](arg1);
 }
@@ -600,6 +680,10 @@ export function WatchAppsDir(arg1) {
 
 export function WriteFileContent(arg1, arg2, arg3) {
   return window['go']['app']['App']['WriteFileContent'](arg1, arg2, arg3);
+}
+
+export function WriteLocalFile(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['WriteLocalFile'](arg1, arg2, arg3, arg4);
 }
 
 export function WriteReleaseFile(arg1, arg2) {

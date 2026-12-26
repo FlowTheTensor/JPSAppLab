@@ -6,3 +6,4 @@ export const PREVIOUS_BOARD_SERIALS = 'arduino:previous-board-serials';
 export const HIDE_NETWORK_BOARD_SINCE = 'arduino:hide-network-board-since';
 export const AGENT_MODE_SEEN = 'arduino:agent-mode-seen';
 export const RELEASE_INTRO_ACKNOWLEDGED = 'arduino:release-intro-acknowledged';
+export const RECENT_HOSTS = 'jps:recent-hosts';

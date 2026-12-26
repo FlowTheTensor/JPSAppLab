@@ -13,6 +13,7 @@ import {
   CheckBoardUpdate,
   GetBoardUpdateLogs,
   GetCurrentVersion,
+  GetOriginalVersion,
   NewVersion,
 } from '../../wailsjs/go/app/App';
 
@@ -24,6 +25,10 @@ import {
  */
 export const getCurrentVersion = async (): Promise<string> =>
   GetCurrentVersion();
+
+/** The version of Arduino App Lab that this one is based on. */
+export const getOriginalVersion = async (): Promise<string> =>
+  GetOriginalVersion();
 
 /**
  * This function checks for updates to the application and returns the version number if a new version is available.

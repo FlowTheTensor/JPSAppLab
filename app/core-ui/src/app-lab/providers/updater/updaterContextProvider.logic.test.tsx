@@ -6,6 +6,7 @@ import { PropsWithChildren, ReactElement } from 'react';
 import { IntlProvider } from 'react-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useUpdateCheckStore } from '../../store/updateCheck';
 import { updaterMessages } from './messages';
 import { useUpdater } from './updaterContextProvider.logic';
 
@@ -825,5 +826,53 @@ describe('useUpdater - a board update request that fails after `done`', () => {
     await act(async () => failRequest(new Error('connection reset')));
 
     expect(result.current.status).toBe(UpdaterStatus.UpdateFailed);
+  });
+});
+
+describe('useUpdater - automatic search', () => {
+  afterEach(() => useUpdateCheckStore.setState({ isAutomatic: false }));
+
+  const checkMandatoryUpdate = async (
+    isAutomatic: boolean,
+  ): Promise<ReturnType<typeof useUpdater>> => {
+    useUpdateCheckStore.setState({ isAutomatic });
+    domainServices.getMandatoryUpdatesList.mockResolvedValue([
+      { pkgName: 'arduino-app-lab', version: '1.1.0' },
+    ]);
+    const { result } = renderHook(() => useUpdater(), {
+      wrapper: createWrapper(),
+    });
+    await act(async () => {
+      expect(await result.current.checkForUpdates(true)).toBe('available');
+    });
+    return result.current;
+  };
+
+  it('never insists on an update while it is off', async () => {
+    expect((await checkMandatoryUpdate(false)).bypassSkipUpdate).toBe(false);
+    expect(domainServices.getMandatoryUpdatesList).not.toHaveBeenCalled();
+  });
+
+  it('insists on a mandatory update while it is on', async () => {
+    expect((await checkMandatoryUpdate(true)).bypassSkipUpdate).toBe(true);
+  });
+
+  it('says when there is nothing new and when the search failed', async () => {
+    domainServices.checkBoardUpdate.mockResolvedValue({ updates: null });
+    const { result } = renderHook(() => useUpdater(), {
+      wrapper: createWrapper(),
+    });
+    await act(async () => {
+      expect(await result.current.checkForUpdates(true)).toBe('none');
+    });
+    domainServices.newVersion.mockRejectedValue(new Error('offline'));
+    domainServices.isBoard.mockResolvedValue(false);
+    const second = renderHook(() => useUpdater(), { wrapper: createWrapper() });
+    await waitFor(() =>
+      expect(domainServices.isBoard).toHaveBeenCalledTimes(2),
+    );
+    await act(async () => {
+      expect(await second.result.current.checkForUpdates(true)).toBe('failed');
+    });
   });
 });

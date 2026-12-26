@@ -6,10 +6,14 @@ import {
 import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useCallback } from 'react';
 
+import { useIsBoard } from '../../hooks/useIsBoard';
+import { useWorkspaceViewStore } from '../../store/workspaceView';
+import JpsNotes from './JpsNotes';
 import LanguageSettings from './LanguageSettings';
 import { createUseSettingsLogic } from './settings.logic';
 import styles from './settings.module.scss';
 import ThemeSettings from './ThemeSettings';
+import UpdateSettings from './UpdateSettings';
 
 const AgentSettings = lazy(() =>
   import('@cloud-editor-mono/ai-assistant/panel').then((module) => ({
@@ -17,29 +21,44 @@ const AgentSettings = lazy(() =>
   })),
 );
 
-const Settings: React.FC = () => {
+interface SettingsContentProps {
+  /** Without a board only the settings of the app itself are shown. */
+  hasBoard?: boolean;
+}
+
+export const SettingsContent: React.FC<SettingsContentProps> = ({
+  hasBoard = true,
+}: SettingsContentProps) => {
   const settingsLogic = useCallback(() => createUseSettingsLogic()(), []);
   const navigate = useNavigate();
-  const openAgentMode = useCallback(
-    (): void => void navigate({ to: '/ai-assistant' }),
-    [navigate],
-  );
+  const { data: isBoard } = useIsBoard();
+  const openAgentMode = useCallback((): void => {
+    if (!isBoard) useWorkspaceViewStore.getState().setView('board');
+    void navigate({ to: '/ai-assistant' });
+  }, [isBoard, navigate]);
 
   return (
-    <PageLayout header={<TopBar pathItems={['settings']} />}>
-      <div className={styles['content']}>
-        <LanguageSettings />
-        <ThemeSettings />
-        <AppLabSettings
-          settingsLogic={settingsLogic}
-          agentSection={
-            <Suspense fallback={null}>
-              <AgentSettings onStartBuilding={openAgentMode} />
-            </Suspense>
-          }
-        />
-      </div>
-    </PageLayout>
+    <div className={styles['content']}>
+      <LanguageSettings />
+      <ThemeSettings />
+      <UpdateSettings />
+      <AppLabSettings
+        settingsLogic={settingsLogic}
+        hasBoard={hasBoard}
+        agentSection={
+          <Suspense fallback={null}>
+            <AgentSettings onStartBuilding={openAgentMode} />
+          </Suspense>
+        }
+      />
+      <JpsNotes />
+    </div>
   );
 };
+
+const Settings: React.FC = () => (
+  <PageLayout header={<TopBar pathItems={['settings']} />}>
+    <SettingsContent />
+  </PageLayout>
+);
 export default Settings;
