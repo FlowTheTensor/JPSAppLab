@@ -83,6 +83,8 @@ export const defaultCodeMirrorAnnotationMap: CodeMirrorViewInstanceAnnotationMap
       codeMirrorAnnotationMap[CodeMirrorEventAnnotation.OutputPanelUpdate],
     [ViewInstances.Editor2]:
       codeMirrorAnnotationMap[CodeMirrorEventAnnotation.FileTabLoaded],
+    [ViewInstances.LocalEditor]:
+      codeMirrorAnnotationMap[CodeMirrorEventAnnotation.FileTabLoaded],
   };
 
 const codeMirrorEventAnnotationSideEffects: CodeMirrorEventAnnotationSideEffects =

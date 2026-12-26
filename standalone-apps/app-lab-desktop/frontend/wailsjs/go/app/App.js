@@ -210,6 +210,10 @@ export function CreateFolder(arg1, arg2) {
   return window['go']['app']['App']['CreateFolder'](arg1, arg2);
 }
 
+export function CreateLocalPath(arg1, arg2, arg3) {
+  return window['go']['app']['App']['CreateLocalPath'](arg1, arg2, arg3);
+}
+
 export function DeleteRefreshToken(arg1) {
   return window['go']['app']['App']['DeleteRefreshToken'](arg1);
 }
@@ -338,6 +342,10 @@ export function GetOrchestratorURL() {
   return window['go']['app']['App']['GetOrchestratorURL']();
 }
 
+export function GetRecentLocalFolders() {
+  return window['go']['app']['App']['GetRecentLocalFolders']();
+}
+
 export function GetRefreshToken(arg1) {
   return window['go']['app']['App']['GetRefreshToken'](arg1);
 }
@@ -434,6 +442,10 @@ export function ListKeyboardLayouts() {
   return window['go']['app']['App']['ListKeyboardLayouts']();
 }
 
+export function ListLocalFolder(arg1, arg2) {
+  return window['go']['app']['App']['ListLocalFolder'](arg1, arg2);
+}
+
 export function ListLspFiles(arg1, arg2) {
   return window['go']['app']['App']['ListLspFiles'](arg1, arg2);
 }
@@ -470,8 +482,24 @@ export function OpenFile(arg1) {
   return window['go']['app']['App']['OpenFile'](arg1);
 }
 
+export function OpenLocalFolder(arg1) {
+  return window['go']['app']['App']['OpenLocalFolder'](arg1);
+}
+
 export function OpenUIWhenReady(arg1, arg2) {
   return window['go']['app']['App']['OpenUIWhenReady'](arg1, arg2);
+}
+
+export function OverwriteLocalFile(arg1, arg2, arg3) {
+  return window['go']['app']['App']['OverwriteLocalFile'](arg1, arg2, arg3);
+}
+
+export function PickLocalFolder(arg1) {
+  return window['go']['app']['App']['PickLocalFolder'](arg1);
+}
+
+export function ReadLocalFile(arg1, arg2) {
+  return window['go']['app']['App']['ReadLocalFile'](arg1, arg2);
 }
 
 export function ReadReleaseArchive(arg1) {
@@ -494,12 +522,20 @@ export function RemoveFile(arg1, arg2) {
   return window['go']['app']['App']['RemoveFile'](arg1, arg2);
 }
 
+export function RemoveLocalPath(arg1, arg2) {
+  return window['go']['app']['App']['RemoveLocalPath'](arg1, arg2);
+}
+
 export function RenameFile(arg1, arg2, arg3) {
   return window['go']['app']['App']['RenameFile'](arg1, arg2, arg3);
 }
 
 export function RenameFolder(arg1, arg2, arg3) {
   return window['go']['app']['App']['RenameFolder'](arg1, arg2, arg3);
+}
+
+export function RenameLocalPath(arg1, arg2, arg3) {
+  return window['go']['app']['App']['RenameLocalPath'](arg1, arg2, arg3);
 }
 
 export function ReplaceInApp(arg1) {
@@ -612,6 +648,10 @@ export function WatchAppsDir(arg1) {
 
 export function WriteFileContent(arg1, arg2, arg3) {
   return window['go']['app']['App']['WriteFileContent'](arg1, arg2, arg3);
+}
+
+export function WriteLocalFile(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['WriteLocalFile'](arg1, arg2, arg3, arg4);
 }
 
 export function WriteReleaseFile(arg1, arg2) {

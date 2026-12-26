@@ -12,7 +12,6 @@ import {
   listCloudConnectorOrganizations,
   openLinkExternal,
   rebootBoard,
-  reloadApp,
   setHwStatus,
   setNetworkMode,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
@@ -56,6 +55,7 @@ import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import { bytesToGiB, useBoardResourcesStore } from '../../store/boardResources';
 import { useNetworkSettingsDialogStore } from '../../store/networkSettingsDialog';
 import { SystemPropKey } from '../../store/systemProps';
+import { reloadAppKeepingLocalFolder } from '../../utils/reload';
 import { systemMessages } from './messages';
 
 const toPasswordDialogError = (
@@ -312,7 +312,7 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
 
         const reboot = async (password: string): Promise<void> => {
           await rebootBoard(password);
-          reloadApp();
+          void reloadAppKeepingLocalFolder();
         };
 
         const {

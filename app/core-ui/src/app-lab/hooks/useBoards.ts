@@ -1,9 +1,7 @@
-import { requestBoardSwitch } from '@cloud-editor-mono/ai-assistant';
 import {
   boardNeedsImageUpdate,
   eventsOn,
   getBoards,
-  reloadApp,
   selectBoard as apiSelectBoard,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import {
@@ -24,7 +22,10 @@ import {
 } from '../constants';
 import { del, get, set } from '../services/persistentStore';
 import { useBoardLifecycleStore } from '../store/boardLifecycle';
+import { leaveBoard } from '../store/leaveBoard';
+import { useWorkspaceViewStore } from '../store/workspaceView';
 import { getBoardCacheId } from '../utils/board';
+import { reloadAppKeepingLocalFolder } from '../utils/reload';
 import { useBoardSerialTracker } from './useBoardSerialTracker';
 import { useHostConnection } from './useHostConnection';
 import { useIsBoard } from './useIsBoard';
@@ -267,7 +268,7 @@ export const useBoards: UseBoards = () => {
     ) {
       timeout = setTimeout(() => {
         del(AUTO_SELECT_BOARD_SERIAL);
-        reloadApp();
+        void reloadAppKeepingLocalFolder();
       }, 5000);
     }
 
@@ -289,7 +290,7 @@ export const useBoards: UseBoards = () => {
           );
         }
         del(AUTO_SELECT_BOARD_SERIAL);
-        reloadApp();
+        void reloadAppKeepingLocalFolder();
       }),
     [],
   );
@@ -409,21 +410,20 @@ export const useBoards: UseBoards = () => {
     [connectToBoard, updateLastConnection],
   );
 
-  // Switching board stops the agent, so requestBoardSwitch holds the switch back behind its confirmation
-  // while a turn is in flight and re-issues it on confirm. Auto-selection calls handleSelectBoard directly
-  // on purpose — it only runs at startup, before there is an agent to interrupt.
+  // leaveBoard asks first when the switch would interrupt the agent or lose edits. Auto-selection calls
+  // handleSelectBoard directly on purpose — it only runs at startup, before there is anything to lose.
   const requestSelectBoard = useCallback(
     async (board: Board): Promise<void> => {
-      const maySwitch = requestBoardSwitch({
-        currentBoardName:
-          useBoardLifecycleStore.getState().selectedConnectedBoard?.name,
-        confirm: (): void => {
-          void handleSelectBoard(board);
-        },
-      });
-      if (maySwitch) {
-        await handleSelectBoard(board);
+      const connected =
+        useBoardLifecycleStore.getState().selectedConnectedBoard;
+      if (
+        connected?.serial === board.serial &&
+        connected.connectionType === board.connectionType
+      ) {
+        useWorkspaceViewStore.getState().setView('board');
+        return;
       }
+      await leaveBoard(() => handleSelectBoard(board));
     },
     [handleSelectBoard],
   );
@@ -472,7 +472,17 @@ export const useBoards: UseBoards = () => {
     },
     [setBoardIsReachable, setSelectedConnectedBoard, updateLastConnection],
   );
-  const hostConnection = useHostConnection(onConnectedToHost);
+  const directConnection = useHostConnection(onConnectedToHost);
+  const { connectToHost } = directConnection;
+  const requestConnectToHost = useCallback(
+    (host: string, password: string): Promise<void> =>
+      leaveBoard(() => connectToHost(host, password)),
+    [connectToHost],
+  );
+  const hostConnection = {
+    ...directConnection,
+    connectToHost: requestConnectToHost,
+  };
 
   const onConnPswCancel = useCallback(() => {
     dispatch({ type: 'UNSELECT_BOARD' });
@@ -488,7 +498,7 @@ export const useBoards: UseBoards = () => {
       const board = boards.find((b) => b.serial === boardSerial);
       if (!board) {
         await set(AUTO_SELECT_BOARD_SERIAL, boardSerial);
-        reloadApp();
+        void reloadAppKeepingLocalFolder();
         return;
       }
       if (board.connectionType === 'Network') {
@@ -499,7 +509,7 @@ export const useBoards: UseBoards = () => {
         await handleSelectBoard(board);
       } else {
         await set(AUTO_SELECT_BOARD_SERIAL, boardSerial);
-        reloadApp();
+        void reloadAppKeepingLocalFolder();
       }
     },
     [boards, handleSelectBoard],

@@ -6,7 +6,6 @@ import {
   onAgentRenamedApp,
   onAgentRenamedAppFile,
   openLinkExternal,
-  reloadApp,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import {
   AppLabWelcomeDialogLogic,
@@ -56,6 +55,7 @@ import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import { useCreateAppDialogStore } from '../../store/createAppDialog';
 import { useImportAppDialogStore } from '../../store/importAppDialog';
 import { useSystemPropsStore } from '../../store/systemProps';
+import { reloadAppKeepingLocalFolder } from '../../utils/reload';
 import { openFilesQueryKey } from '../app/app-detail/hooks/useEditorFiles';
 import { useCreateAppDialogLogic } from '../app/app-list/useCreateAppDialogLogic';
 import { useImportAppDialogLogic } from '../app/app-list/useImportAppDialogLogic';
@@ -294,7 +294,7 @@ export const useMainLogic: UseMainLogic =
           newAppVersion,
           releaseNotes,
           startUpdate,
-          reloadApp,
+          reloadApp: reloadAppKeepingLocalFolder,
           openFlasherTool,
           openArduinoSupport,
           skipUpdate,
