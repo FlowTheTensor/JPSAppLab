@@ -128,7 +128,8 @@ export type UseNetworkSettingsLogic = () => {
 
 export type UseSystemSettingsLogic = () => {
   currentAppVersion?: string;
-  hasBoardUpdate: boolean;
+  /** `undefined` until somebody has looked for updates. */
+  hasBoardUpdate?: boolean;
   needsImageUpdate?: boolean;
   newAppVersion?: string;
   osImageVersion?: string;

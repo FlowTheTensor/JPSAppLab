@@ -12,6 +12,7 @@ import LanguageSettings from './LanguageSettings';
 import { createUseSettingsLogic } from './settings.logic';
 import styles from './settings.module.scss';
 import ThemeSettings from './ThemeSettings';
+import UpdateSettings from './UpdateSettings';
 
 const AgentSettings = lazy(() =>
   import('@cloud-editor-mono/ai-assistant/panel').then((module) => ({
@@ -39,6 +40,7 @@ export const SettingsContent: React.FC<SettingsContentProps> = ({
     <div className={styles['content']}>
       <LanguageSettings />
       <ThemeSettings />
+      <UpdateSettings />
       <AppLabSettings
         settingsLogic={settingsLogic}
         hasBoard={hasBoard}

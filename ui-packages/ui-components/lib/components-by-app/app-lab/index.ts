@@ -37,6 +37,7 @@ export * from './essential/menu';
 export * from './essential/popover';
 export * from './essential/select';
 export * from './essential/table';
+export * from './essential/toggle';
 export * from './essential/tooltip';
 export * from './examples';
 export * from './examples-section';

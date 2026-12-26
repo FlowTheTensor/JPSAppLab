@@ -55,6 +55,16 @@ export let createLocalApp: LocalFolderService['createLocalApp'] =
     throw new Error('createLocalApp service not implemented');
   };
 
+export let pickAppArchive: LocalFolderService['pickAppArchive'] =
+  async function () {
+    throw new Error('pickAppArchive service not implemented');
+  };
+
+export let unpackLocalApp: LocalFolderService['unpackLocalApp'] =
+  async function () {
+    throw new Error('unpackLocalApp service not implemented');
+  };
+
 export let uploadLocalFolder: LocalFolderService['uploadLocalFolder'] =
   async function () {
     throw new Error('uploadLocalFolder service not implemented');
@@ -82,6 +92,8 @@ export const setLocalFolderService = (service: LocalFolderService): void => {
   renameLocalPath = service.renameLocalPath;
   removeLocalPath = service.removeLocalPath;
   createLocalApp = service.createLocalApp;
+  pickAppArchive = service.pickAppArchive;
+  unpackLocalApp = service.unpackLocalApp;
   uploadLocalFolder = service.uploadLocalFolder;
   listBoardAppFolders = service.listBoardAppFolders;
   downloadBoardApp = service.downloadBoardApp;

@@ -310,3 +310,15 @@
     margin-left: 8px;
   }
 }
+
+.confirm {
+  max-width: 480px;
+  padding: 16px;
+  color: var(--text-default, #fff);
+  font-size: 14px;
+  line-height: 1.5;
+
+  p {
+    margin: 0 0 12px;
+  }
+}

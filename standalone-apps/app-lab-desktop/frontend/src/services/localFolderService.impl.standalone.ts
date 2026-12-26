@@ -14,10 +14,12 @@ import {
   ListLocalFolder,
   OpenLocalFolder,
   OverwriteLocalFile,
+  PickAppArchive,
   PickLocalFolder,
   ReadLocalFile,
   RemoveLocalPath,
   RenameLocalPath,
+  UnpackLocalApp,
   UploadLocalFolder,
   WriteLocalFile,
 } from '../../wailsjs/go/app/App';
@@ -104,6 +106,18 @@ export const createLocalApp: LocalFolderService['createLocalApp'] = async (
   title,
   name,
 ) => (await coded(CreateLocalApp(title, name))) || undefined;
+
+export const pickAppArchive: LocalFolderService['pickAppArchive'] = async (
+  title,
+) => (await coded(PickAppArchive(title))) || undefined;
+
+export const unpackLocalApp: LocalFolderService['unpackLocalApp'] = async (
+  title,
+  archive,
+) => {
+  const unpacked = await coded(UnpackLocalApp(title, archive));
+  return unpacked.folder ? unpacked : undefined;
+};
 
 export const uploadLocalFolder: LocalFolderService['uploadLocalFolder'] = (
   root,

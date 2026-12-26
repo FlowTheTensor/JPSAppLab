@@ -61,6 +61,10 @@ export async function registerUIZoomShortcuts(): Promise<void> {
       if (!modifier || e.altKey) {
         return;
       }
+      // In a code editor the keys change its font size (store/editorFontSize.ts in core-ui).
+      if ((e.target as Element | null)?.closest?.('[data-code-editor]')) {
+        return;
+      }
       // + and - match the character the layout produces. 0 matches its digit-row position,
       // because on AZERTY that key types "à" without Shift.
       if (['+', '='].includes(e.key) || e.code === 'NumpadAdd') {

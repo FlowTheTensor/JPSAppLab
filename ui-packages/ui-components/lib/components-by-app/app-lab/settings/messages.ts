@@ -212,6 +212,11 @@ export const systemMessages = defineMessages({
       'The system version includes App Lab, Arduino CLI, and other core software running on the board.',
     description: 'Message showing the current system version',
   },
+  systemVersionNotChecked: {
+    id: 'jps.settings.updates.notChecked',
+    defaultMessage: 'Not checked for updates yet',
+    description: 'State of the system version before looking for updates',
+  },
   systemVersionUpToDate: {
     id: 'appLabSettings.system.systemVersionUpToDate',
     defaultMessage: 'System is up to date',

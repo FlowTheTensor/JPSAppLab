@@ -98,6 +98,36 @@ func (a *App) CreateLocalApp(title string, name string) (string, error) {
 	return a.localFolders.CreateApp(parent, name)
 }
 
+// PickAppArchive asks the user for an App release (.ard) or an exported app (.zip). An empty result means the user
+// cancelled.
+func (a *App) PickAppArchive(title string) (string, error) {
+	archive, err := runtime.OpenFileDialog(a.ctx(), runtime.OpenDialogOptions{
+		Title:   title,
+		Filters: []runtime.FileFilter{{DisplayName: "App (*.ard, *.zip)", Pattern: "*.ard;*.zip"}},
+	})
+	if err != nil || archive == "" {
+		return "", err
+	}
+	if err := localfolder.CheckArchive(archive); err != nil {
+		return "", err
+	}
+	a.hostReads.Allow(archive)
+	return archive, nil
+}
+
+// UnpackLocalApp asks the user where to put the app of a picked archive, and unpacks it into a new folder there. An
+// empty folder in the result means the user cancelled.
+func (a *App) UnpackLocalApp(title string, archive string) (localfolder.Unpacked, error) {
+	if !a.hostReads.Allows(archive) {
+		return localfolder.Unpacked{}, errors.New("access denied: the file was not selected in this session")
+	}
+	parent, err := a.pickDirectory(title)
+	if err != nil || parent == "" {
+		return localfolder.Unpacked{}, err
+	}
+	return a.localFolders.UnpackApp(archive, parent)
+}
+
 // boardApps returns the connected board and the folder of its apps.
 func (a *App) boardApps() (remote.RemoteConn, string, error) {
 	conn := a.boardConn()

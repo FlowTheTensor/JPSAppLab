@@ -8,6 +8,7 @@ import {flasher} from '../models';
 import {assetserver} from '../models';
 import {board} from '../models';
 import {boardcopy} from '../models';
+import {localfolder} from '../models';
 import {options} from '../models';
 import {learn} from '../models';
 import {network} from '../models';
@@ -270,6 +271,8 @@ export function OpenUIWhenReady(arg1:number,arg2:number):Promise<void>;
 
 export function OverwriteLocalFile(arg1:string,arg2:string,arg3:string):Promise<void>;
 
+export function PickAppArchive(arg1:string):Promise<string>;
+
 export function PickLocalFolder(arg1:string):Promise<string>;
 
 export function ReadLocalFile(arg1:string,arg2:string):Promise<string>;
@@ -343,6 +346,8 @@ export function UnwatchAll():Promise<void>;
 export function UnwatchApp(arg1:string):Promise<void>;
 
 export function UnwatchAppsDir(arg1:string):Promise<void>;
+
+export function UnpackLocalApp(arg1:string,arg2:string):Promise<localfolder.Unpacked>;
 
 export function UploadLocalFolder(arg1:string,arg2:boolean):Promise<boardcopy.Result>;
 

@@ -27,6 +27,7 @@ import {
   PasswordDialogError,
   PasswordDialogLogic,
   snackbar,
+  UpdaterStatus,
   UseBoardExtensionsSettingsLogic,
   UseBoardSettingsLogic,
   UseCloudConnectorSettingsLogic,
@@ -55,6 +56,7 @@ import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import { bytesToGiB, useBoardResourcesStore } from '../../store/boardResources';
 import { useNetworkSettingsDialogStore } from '../../store/networkSettingsDialog';
 import { SystemPropKey } from '../../store/systemProps';
+import { useUpdateCheckStore } from '../../store/updateCheck';
 import { useWorkspaceViewStore } from '../../store/workspaceView';
 import { reloadAppKeepingLocalFolder } from '../../utils/reload';
 import { systemMessages } from './messages';
@@ -551,11 +553,12 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
         checkForUpdates,
         boardUpdates,
         newAppVersion,
+        setStatus: setUpdaterStatus,
         startUpdate,
       } = useContext(UpdaterContext);
 
       useEffect(() => {
-        if (canStartUpdate) {
+        if (canStartUpdate && useUpdateCheckStore.getState().isAutomatic) {
           checkForUpdates(true);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -595,7 +598,8 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
 
       return {
         currentAppVersion,
-        hasBoardUpdate: !!boardUpdates,
+        // `undefined`: nobody has looked for updates yet.
+        hasBoardUpdate: boardUpdates === undefined ? undefined : !!boardUpdates,
         needsImageUpdate,
         newAppVersion,
         osImageVersion,
@@ -603,7 +607,14 @@ export const createUseSettingsLogic = function (): UseSettingsLogic {
         kernelVersion,
         linuxDistribution,
         openFlasher: () => setBoardIsFlashing(true),
-        startUpdate,
+        startUpdate: (): void => {
+          // The dialog lists the updates and asks before it installs them.
+          if (boardUpdates || newAppVersion) {
+            setUpdaterStatus(UpdaterStatus.UpdateAvailable);
+          } else {
+            startUpdate();
+          }
+        },
       };
     };
 

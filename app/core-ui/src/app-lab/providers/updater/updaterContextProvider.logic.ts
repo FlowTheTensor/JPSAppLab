@@ -33,9 +33,13 @@ import {
 import { BoardScopedQuery } from '../../boardScopedQuery';
 import { useIsBoard } from '../../hooks/useIsBoard';
 import { useBoardLifecycleStore } from '../../store/boardLifecycle';
+import { useUpdateCheckStore } from '../../store/updateCheck';
 import { reloadAppKeepingLocalFolder } from '../../utils/reload';
 import { NetworkContext } from '../network/networkContext';
 import { updaterMessages as messages } from './messages';
+
+/** `busy`: an update or another search is already running. */
+export type UpdateCheckResult = 'available' | 'none' | 'failed' | 'busy';
 
 export type UseUpdater = () => {
   canStartUpdate: boolean;
@@ -48,7 +52,7 @@ export type UseUpdater = () => {
   releaseNotes: { content: string; image: string } | undefined;
   boardLogs: string[];
   boardUpdateProgress: number | undefined; //Completion percentage of the running board update, undefined until the first progress event
-  checkForUpdates: (silent?: boolean) => Promise<void>;
+  checkForUpdates: (silent?: boolean) => Promise<UpdateCheckResult>;
   startUpdate: () => void;
   skipUpdate: () => void;
   bypassSkipUpdate: boolean;
@@ -79,6 +83,9 @@ export const useUpdater: UseUpdater = (): ReturnType<UseUpdater> => {
     content: string;
     image: string;
   }>();
+
+  // Only the automatic search may insist on an update.
+  const isAutomatic = useUpdateCheckStore((state) => state.isAutomatic);
 
   const { data: isBoard } = useIsBoard();
 
@@ -482,11 +489,11 @@ export const useUpdater: UseUpdater = (): ReturnType<UseUpdater> => {
   );
 
   const checkForUpdates = useCallback(
-    async (silent = false): Promise<void> => {
-      if (isCheckingForBoardUpdates || isCheckingForAppUpdates) return;
+    async (silent = false): Promise<UpdateCheckResult> => {
+      if (isCheckingForBoardUpdates || isCheckingForAppUpdates) return 'busy';
 
       if (!silent && status === UpdaterStatus.Skipped) {
-        return;
+        return 'busy';
       }
 
       if (!silent) {
@@ -507,12 +514,12 @@ export const useUpdater: UseUpdater = (): ReturnType<UseUpdater> => {
             // The frontend cannot tell this answer from a stale one about the flow that
             // just completed. Joining it would reset the refs, and a stream that then
             // closes without `done` would report the completed update as failed.
-            if (boardUpdateDoneHandled.current) return;
+            if (boardUpdateDoneHandled.current) return 'busy';
             // The reconnect loop gave up without `done`, so the board may still be
             // updating. Listen for its `done` with the refs and the result as they are:
             // a stream that closes without `done` then leaves the result in place.
             listenBoardUpdateLogs();
-            return;
+            return 'busy';
           }
           // During a flow this is a second stream of the same update: keep its refs.
           if (!UPDATE_FLOW_STATUSES.includes(statusRef.current)) {
@@ -520,10 +527,10 @@ export const useUpdater: UseUpdater = (): ReturnType<UseUpdater> => {
           }
           _setStatus(UpdaterStatus.UpdatingBoard);
           listenBoardUpdateLogs();
-          return;
+          return 'busy';
         }
 
-        if (silent) return;
+        if (silent) return 'failed';
 
         _setStatus(UpdaterStatus.CheckingFailed);
 
@@ -542,26 +549,29 @@ export const useUpdater: UseUpdater = (): ReturnType<UseUpdater> => {
           pushBoardLog(appErrorDetail);
         }
 
-        return;
+        return 'failed';
       }
 
       const boardHasUpdate = !!boardResult && !!boardResult.data;
       const appHasUpdate = !!appResult && !!appResult.data;
 
       if (boardHasUpdate || appHasUpdate) {
-        await checkMandatoryUpdates(
-          boardResult.data || null,
-          appResult?.data || null,
-        );
+        if (isAutomatic) {
+          await checkMandatoryUpdates(
+            boardResult.data || null,
+            appResult?.data || null,
+          );
+        }
         if (!silent) {
           _setStatus(UpdaterStatus.UpdateAvailable);
         }
-        return;
+        return 'available';
       }
 
       if (!silent) {
         _setStatus(UpdaterStatus.AlreadyUpToDate);
       }
+      return 'none';
     },
     [
       _setStatus,
@@ -569,6 +579,7 @@ export const useUpdater: UseUpdater = (): ReturnType<UseUpdater> => {
       checkAppUpdateQuery,
       checkBoardUpdateQuery,
       checkMandatoryUpdates,
+      isAutomatic,
       isBoard,
       isCheckingForAppUpdates,
       isCheckingForBoardUpdates,
@@ -649,7 +660,7 @@ export const useUpdater: UseUpdater = (): ReturnType<UseUpdater> => {
       startUpdate,
       canStartUpdate,
       skipUpdate,
-      bypassSkipUpdate,
+      bypassSkipUpdate: bypassSkipUpdate && isAutomatic,
       setStatus,
       setBoardLogs,
     }),
@@ -663,6 +674,7 @@ export const useUpdater: UseUpdater = (): ReturnType<UseUpdater> => {
       canStartUpdate,
       checkForUpdates,
       currentAppVersion,
+      isAutomatic,
       newAppVersion,
       releaseNotes,
       setBoardLogs,

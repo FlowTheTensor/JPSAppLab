@@ -1363,3 +1363,22 @@ export namespace options {
 
 }
 
+export namespace localfolder {
+	
+	export class Unpacked {
+	    folder: string;
+	    hasModels: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new Unpacked(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.folder = source["folder"];
+	        this.hasModels = source["hasModels"];
+	    }
+	}
+
+}
+
