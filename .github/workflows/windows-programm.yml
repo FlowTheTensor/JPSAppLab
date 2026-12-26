@@ -1,5 +1,6 @@
 # Baut das Installationsprogramm für Windows. So müssen die Build-Dateien nicht auf den eigenen PC.
-# Ergebnis: Actions > Lauf anklicken > unten bei "Artifacts" herunterladen.
+# Ergebnis: eine EXE unter Releases, immer unter derselben Adresse. "testprogramm" kommt aus den
+# Zweigen test/**, "aktuell" aus main. Bei Pull Requests liegt sie als ZIP am Lauf unter "Artifacts".
 name: Windows-Programm bauen
 
 on:
@@ -10,7 +11,7 @@ on:
     paths: [.github/workflows/windows-programm.yml]
 
 permissions:
-  contents: read
+  contents: write # für das Release
 
 concurrency:
   group: windows-programm-${{ github.ref }}
@@ -58,8 +59,22 @@ jobs:
           ls -la build/bin
 
       - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request'
         with:
           name: windows-programm
           path: standalone-apps/app-lab-desktop/build/bin/*installer*.exe
           if-no-files-found: error
           retention-days: 14
+
+      - name: Als Release anbieten
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name == 'main' && 'aktuell' || 'testprogramm' }}
+        run: |
+          mv build/bin/*installer*.exe build/bin/JPS-App-Lab-Installer.exe
+          # Neu anlegen statt ersetzen, damit der angehängte Quellcode zum Programm passt.
+          gh release delete "$TAG" --cleanup-tag --yes || true
+          gh release create "$TAG" build/bin/JPS-App-Lab-Installer.exe \
+            --target "$GITHUB_SHA" --prerelease --title "JPS App Lab ($TAG)" \
+            --notes "Gebaut aus $GITHUB_REF_NAME, Stand ${GITHUB_SHA:0:8}. Herunterladen und starten: JPS-App-Lab-Installer.exe"
