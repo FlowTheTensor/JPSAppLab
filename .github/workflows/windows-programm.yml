@@ -51,11 +51,36 @@ jobs:
       - name: Zusatzdateien herunterladen
         run: ./frontend/scripts/download.sh "$TARGET_ARCH"
 
+      - name: Versionsnummer vergeben
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 2026-12-26_v1: Tag nach deutscher Zeit, die Zahl beginnt jeden Tag wieder bei 1. Ein Git-Tag mit der
+          # Nummer hält sie frei, auch wenn zwei Läufe gleichzeitig bauen, und zeigt später den Stand dazu.
+          day=$(TZ=Europe/Berlin date +%F)
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            n=0 # nur zum Prüfen, wird nicht angeboten
+          else
+            last=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/${day}_v" \
+              --jq '[.[].ref | sub(".*_v"; "") | tonumber] | max // 0')
+            n=$((last + 1))
+            until gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/${day}_v$n" -f "sha=$GITHUB_SHA" --silent; do
+              n=$((n + 1))
+              [ "$n" -le $((last + 5)) ]
+            done
+            echo "tag=${day}_v$n" >> "$GITHUB_OUTPUT"
+          fi
+          echo "JPS_VERSION=${day}_v$n" >> "$GITHUB_ENV"
+          # Windows erlaubt nur Zahlen: 2026.1226.1, damit eine neuere Version immer größer ist.
+          number="${day:0:4}.$((10#${day:5:2}${day:8:2})).$n"
+          jq --arg v "$number" '.info.productVersion = $v' wails.json > wails.tmp && mv wails.tmp wails.json
+
       - name: Bauen
         run: |
           # -skipbindings: Wails würde dafür zuerst ein Linux-Programm bauen, dessen Zusatzdateien hier fehlen.
           # Die Dateien in frontend/wailsjs liegen im Repo.
-          wails build -skipbindings -platform windows/amd64 -nsis -ldflags "-X main.version=0.0.0-$(git rev-parse --short HEAD)"
+          wails build -skipbindings -platform windows/amd64 -nsis -ldflags "-X main.version=$JPS_VERSION"
           ls -la build/bin
 
       - uses: actions/upload-artifact@v7
@@ -76,5 +101,11 @@ jobs:
           # Neu anlegen statt ersetzen, damit der angehängte Quellcode zum Programm passt.
           gh release delete "$TAG" --cleanup-tag --yes || true
           gh release create "$TAG" build/bin/JPS-App-Lab-Installer.exe \
-            --target "$GITHUB_SHA" --prerelease --title "JPS App Lab ($TAG)" \
-            --notes "Gebaut aus $GITHUB_REF_NAME, Stand ${GITHUB_SHA:0:8}. Herunterladen und starten: JPS-App-Lab-Installer.exe"
+            --target "$GITHUB_SHA" --prerelease --title "JPS App Lab $JPS_VERSION ($TAG)" \
+            --notes "Version $JPS_VERSION, gebaut aus $GITHUB_REF_NAME, Stand ${GITHUB_SHA:0:8}. Herunterladen und starten: JPS-App-Lab-Installer.exe"
+
+      - name: Nummer wieder freigeben, wenn kein Programm entstanden ist
+        if: (failure() || cancelled()) && steps.version.outputs.tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/${{ steps.version.outputs.tag }}"
