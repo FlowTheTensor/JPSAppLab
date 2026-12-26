@@ -19,9 +19,11 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useAgentWorkspaces } from '../../hooks/useAgentWorkspaces';
 import { useAppsOnAgentExit } from '../../hooks/useAppsOnAgentExit';
 import { useIsBoard } from '../../hooks/useIsBoard';
+import { useBoardConnectionStore } from '../../store/boardConnection';
 import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import { useWorkspaceViewStore } from '../../store/workspaceView';
 import AgentModeBanner from '../agent-mode-banner/AgentModeBanner.feat';
+import BoardConnection from '../board-connection/BoardConnection';
 import { FlasherFeat } from '../flasher/Flasher.feat';
 import FooterBar from '../footer-bar/FooterBar.feat';
 import LocalFolder from '../local-folder/LocalFolder.feat';
@@ -87,6 +89,9 @@ const AppLabMain: React.FC = () => {
       setView('direct');
     }
   }, [connectedBoard, setView]);
+  const isBoardLost = useBoardConnectionStore(
+    (state) => state.status !== 'connected',
+  );
   const showTabs = isBoard === false && !boardIsFlashing;
   // The connected board's apps stay mounted behind the other tabs, so their editors keep everything.
   const isBoardView = isBoard === true || view === 'board';
@@ -117,7 +122,13 @@ const AppLabMain: React.FC = () => {
   const agentWorkspaces = useAgentWorkspaces(agentMounted);
 
   return (
-    <div className={clsx(styles['window'], showTabs && styles['with-tabs'])}>
+    <div
+      className={clsx(
+        styles['window'],
+        showTabs && styles['with-tabs'],
+        isBoardLost && view === 'board' && styles['with-banner'],
+      )}
+    >
       {/* Outside the flasher branch, because these two run their logic hook in
           their own render: unmounting them for a flash would stop the effects
           that drive them and drop the network the agent asked to connect to,
@@ -130,6 +141,7 @@ const AppLabMain: React.FC = () => {
         <>
           {showTabs && <WorkspaceTabs />}
           <LeaveBoardDialog />
+          {showTabs && <BoardConnection />}
           {showTabs && view === 'local' && (
             <div className={styles['view']}>
               <LocalFolder />

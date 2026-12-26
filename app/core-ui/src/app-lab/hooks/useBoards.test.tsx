@@ -5,6 +5,7 @@ import { ReactElement, ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { HIDE_NETWORK_BOARD_SINCE, RECENT_HOSTS } from '../constants';
+import { useBoardConnectionStore } from '../store/boardConnection';
 import { useBoardLifecycleStore } from '../store/boardLifecycle';
 import { useBoards } from './useBoards';
 
@@ -84,29 +85,21 @@ const loseBoard = async (lost: Board): Promise<void> => {
 describe('useBoards on board:lost', () => {
   beforeEach(() => {
     handlers.clear();
+    useBoardConnectionStore.setState({ status: 'connected' });
     stored.clear();
     reloadApp.mockClear();
   });
 
-  // mDNS lists the lost network board until its record times out, so filterBoards must hide it after the reload.
-  it('records a lost network board by address before it reloads', async () => {
-    await loseBoard(board({}));
+  it('keeps the app and the board, and tries to reconnect', async () => {
+    const lost = board({});
+    await loseBoard(lost);
 
-    expect(stored.get(`${HIDE_NETWORK_BOARD_SINCE}-192.168.1.10`)).toEqual(
-      expect.any(Number),
-    );
-    expect(reloadApp).toHaveBeenCalledOnce();
-  });
-
-  it('records nothing for a lost USB board', async () => {
-    await loseBoard(
-      board({ connectionType: 'USB', protocol: 'serial', serial: 'abc' }),
-    );
-
-    expect(
-      [...stored.keys()].some((k) => k.startsWith(HIDE_NETWORK_BOARD_SINCE)),
-    ).toBe(false);
-    expect(reloadApp).toHaveBeenCalledOnce();
+    expect(reloadApp).not.toHaveBeenCalled();
+    expect(useBoardConnectionStore.getState().status).toBe('waiting');
+    const { selectedConnectedBoard, boardIsReachable } =
+      useBoardLifecycleStore.getState();
+    expect(selectedConnectedBoard).toBe(lost);
+    expect(boardIsReachable).toBe(false);
   });
 });
 

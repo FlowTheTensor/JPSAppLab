@@ -1,7 +1,11 @@
 import { requestBoardSwitch } from '@cloud-editor-mono/ai-assistant';
-import { waitForSavedFiles } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
+import {
+  codeSubjectDebounceInterval,
+  waitForSavedFiles,
+} from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import { create } from 'zustand';
 
+import { isBoardLost } from './boardConnection';
 import { useBoardLifecycleStore } from './boardLifecycle';
 
 // An edit is saved one second after the last key, and the way to the board takes a moment.
@@ -21,6 +25,14 @@ export const useLeaveBoardStore = create<LeaveBoardStore>((set) => ({
 const switchWhenSaved = async (
   switchBoard: () => Promise<void>,
 ): Promise<void> => {
+  if (isBoardLost()) {
+    // Unsaved files are kept on this computer for the lost board; the last keystrokes get there after this time.
+    await new Promise((resolve) =>
+      setTimeout(resolve, codeSubjectDebounceInterval + 100),
+    );
+    await switchBoard();
+    return;
+  }
   // Without a connected board no file can be saved, so there is nothing to wait for.
   if (
     !useBoardLifecycleStore.getState().selectedConnectedBoard ||

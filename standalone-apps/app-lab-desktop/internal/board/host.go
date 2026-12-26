@@ -33,6 +33,7 @@ const (
 	ErrCodeHostTimeout       = "ERR_HOST_TIMEOUT"
 	ErrCodeHostNotABoard     = "ERR_HOST_NOT_A_BOARD"
 	ErrCodeHostConnectFailed = "ERR_HOST_CONNECT_FAILED"
+	ErrCodeHostOtherBoard    = "ERR_HOST_OTHER_BOARD"
 )
 
 // HostError says why connecting to a board by name failed.
@@ -117,21 +118,30 @@ func ConnectToHost(ctx context.Context, input, password string) (*Board, error) 
 		return nil, err
 	}
 
-	// The SSH handshake takes no context. If it ends after the timeout, its connection is closed again.
+	b, err := connectInTime(ctx, host, func() (*Board, error) {
+		return connectToAddress(ctx, address, password)
+	})
+	if err != nil {
+		return nil, err
+	}
+	b.host = host
+	knownNetworkBoards.add(*b.Info.ToApiBoard())
+	return b, nil
+}
+
+// connectInTime runs connect, which takes no context. A connection that comes after the timeout is closed again.
+func connectInTime(ctx context.Context, name string, connect func() (*Board, error)) (*Board, error) {
 	type result struct {
 		board *Board
 		err   error
 	}
 	done := make(chan result, 1)
 	go func() {
-		b, err := connectToAddress(ctx, address, password)
+		b, err := connect()
 		done <- result{b, err}
 	}()
 	select {
 	case r := <-done:
-		if r.err == nil {
-			knownNetworkBoards.add(*r.board.Info.ToApiBoard())
-		}
 		return r.board, r.err
 	case <-time.After(hostConnectTimeout):
 		go func() {
@@ -140,8 +150,52 @@ func ConnectToHost(ctx context.Context, input, password string) (*Board, error) 
 				r.board.Close(ctx)
 			}
 		}()
-		return nil, hostError(ErrCodeHostTimeout, "%s did not answer in time", host)
+		return nil, hostError(ErrCodeHostTimeout, "%s did not answer in time", name)
 	}
+}
+
+// Reconnect connects to b again after its connection was lost, and returns the board with the new connection.
+func (b *Board) Reconnect(ctx context.Context) (*Board, error) {
+	if !b.IsNetwork() {
+		return connectInTime(ctx, b.Info.Serial, func() (*Board, error) {
+			again := &Board{Id: b.Id, Info: b.Info, Conn: NoopConn()}
+			if err := again.EstablishConnection(ctx, b.password); err != nil {
+				return nil, hostError(ErrCodeHostConnectFailed, "%v", err)
+			}
+			return again, nil
+		})
+	}
+
+	target := b.host
+	if target == "" {
+		target = b.Info.Address
+	}
+	again, err := ConnectToHost(ctx, target, b.password)
+	// The name may not be known on the network again yet, while the address already answers.
+	var hostErr *HostError
+	if errors.As(err, &hostErr) && hostErr.Code == ErrCodeHostNotFound && target != b.Info.Address {
+		again, err = ConnectToHost(ctx, b.Info.Address, b.password)
+	}
+	if err != nil {
+		return nil, err
+	}
+	// The router may have given the address to another board in the meantime.
+	if !sameBoard(b.Info, again.Info) {
+		again.Close(ctx)
+		return nil, hostError(ErrCodeHostOtherBoard, "%s is now another board", target)
+	}
+	// It stays the board the app knows; what a search and the board itself report can differ.
+	address := again.Info.Address
+	again.Id, again.Info, again.host = b.Id, b.Info, b.host
+	again.Info.Address = address
+	return again, nil
+}
+
+// sameBoard compares name and serial number, as far as both are known. The serial number alone is not enough: boards
+// set up from one image can all report the same.
+func sameBoard(a, b BoardInfo) bool {
+	same := func(x, y string) bool { return x == "" || y == "" || strings.EqualFold(x, y) }
+	return same(a.Serial, b.Serial) && same(a.CustomName, b.CustomName)
 }
 
 func connectToAddress(ctx context.Context, address, password string) (*Board, error) {

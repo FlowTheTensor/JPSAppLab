@@ -208,6 +208,12 @@ export const localFolderMessages = defineMessages({
     defaultMessage: 'Board: {board}',
     description: 'Names the board that the upload goes to',
   },
+  uploadBoardLost: {
+    id: 'jps.localFolder.uploadBoardLost',
+    defaultMessage:
+      'The connection to the board is interrupted. The app is trying to reconnect.',
+    description: 'Shown instead of an upload while the board is lost',
+  },
   uploadNoBoard: {
     id: 'jps.localFolder.uploadNoBoard',
     defaultMessage: 'To upload the app, connect a board.',

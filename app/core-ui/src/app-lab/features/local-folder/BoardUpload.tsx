@@ -7,6 +7,7 @@ import {
   useI18n,
 } from '@cloud-editor-mono/ui-components/lib/components-by-app/app-lab';
 
+import { useBoardConnectionStore } from '../../store/boardConnection';
 import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import { useWorkspaceViewStore } from '../../store/workspaceView';
 import styles from './local-folder.module.scss';
@@ -21,6 +22,9 @@ const BoardUpload: React.FC = () => {
   const { formatMessage } = useI18n();
   const formatError = useLocalError();
   const board = useBoardLifecycleStore((state) => state.selectedConnectedBoard);
+  const isLost = useBoardConnectionStore(
+    (state) => state.status !== 'connected',
+  );
   const setView = useWorkspaceViewStore((state) => state.setView);
   const { isUploading, error, asking, changed, upload, reset } =
     useBoardUpload();
@@ -40,12 +44,13 @@ const BoardUpload: React.FC = () => {
     );
   }
 
-  const errorText =
-    error === 'unsaved'
-      ? formatMessage(messages.errorUploadUnsaved)
-      : error === 'ERR_LOCAL_FAILED'
-      ? formatMessage(messages.errorUpload)
-      : error && formatError(error);
+  const errorText = isLost
+    ? formatMessage(messages.uploadBoardLost)
+    : error === 'unsaved'
+    ? formatMessage(messages.errorUploadUnsaved)
+    : error === 'ERR_LOCAL_FAILED'
+    ? formatMessage(messages.errorUpload)
+    : error && formatError(error);
   const conflicts = asking?.result.conflicts ?? [];
 
   return (
@@ -54,7 +59,7 @@ const BoardUpload: React.FC = () => {
       <div className={styles['actions']}>
         <Button
           size={ButtonSize.XSmall}
-          disabled={isUploading}
+          disabled={isUploading || isLost}
           onClick={(): void => void upload(true)}
         >
           {formatMessage(messages.uploadAndRun)}
@@ -62,7 +67,7 @@ const BoardUpload: React.FC = () => {
         <Button
           size={ButtonSize.XSmall}
           variant={ButtonVariant.Secondary}
-          disabled={isUploading}
+          disabled={isUploading || isLost}
           onClick={(): void => void upload(false)}
         >
           {formatMessage(messages.upload)}

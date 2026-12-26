@@ -34,6 +34,7 @@ import {
   NeedsImageUpdate,
   OpenBoardTerminal,
   RebootBoard,
+  ReconnectBoard,
   ScanNetworkBoards,
   SelectBoard,
   SetBoardName,
@@ -85,6 +86,11 @@ export const connectToHost: BoardService['connectToHost'] = async function (
 ) {
   return mapBoard(await ConnectToHost(host, password));
 };
+
+export const reconnectBoard: BoardService['reconnectBoard'] =
+  async function () {
+    return mapBoard(await ReconnectBoard());
+  };
 
 export const scanNetworkBoards: BoardService['scanNetworkBoards'] =
   async function () {

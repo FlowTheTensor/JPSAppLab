@@ -12,6 +12,10 @@ export let connectToHost: BoardService['connectToHost'] = async function () {
   throw new Error('connectToHost service not implemented');
 };
 
+export let reconnectBoard: BoardService['reconnectBoard'] = async function () {
+  throw new Error('reconnectBoard service not implemented');
+};
+
 export let scanNetworkBoards: BoardService['scanNetworkBoards'] =
   async function () {
     throw new Error('scanNetworkBoards service not implemented');
@@ -118,6 +122,7 @@ export const setBoardService = (service: BoardService): void => {
   getBoards = service.getBoards;
   selectBoard = service.selectBoard;
   connectToHost = service.connectToHost;
+  reconnectBoard = service.reconnectBoard;
   scanNetworkBoards = service.scanNetworkBoards;
   stopNetworkScan = service.stopNetworkScan;
   getBoardName = service.getBoardName;

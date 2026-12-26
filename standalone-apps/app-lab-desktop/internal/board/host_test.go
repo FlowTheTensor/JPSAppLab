@@ -97,3 +97,29 @@ func TestDescribeBoard(t *testing.T) {
 		assertHostError(t, err, ErrCodeHostNotABoard)
 	}
 }
+
+func TestSameBoard(t *testing.T) {
+	known := BoardInfo{Serial: "s1", CustomName: "auq-01"}
+	for _, tc := range []struct {
+		name  string
+		found BoardInfo
+		want  bool
+	}{
+		{"same", BoardInfo{Serial: "s1", CustomName: "AUQ-01"}, true},
+		{"nothing known", BoardInfo{}, true},
+		{"other serial", BoardInfo{Serial: "s2", CustomName: "auq-01"}, false},
+		{"same image, other name", BoardInfo{Serial: "s1", CustomName: "auq-02"}, false},
+	} {
+		if got := sameBoard(known, tc.found); got != tc.want {
+			t.Errorf("%s: sameBoard = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestConnectInTimePassesTheResultOn(t *testing.T) {
+	want := &Board{Id: "b"}
+	got, err := connectInTime(context.Background(), "auq-01", func() (*Board, error) { return want, nil })
+	if err != nil || got != want {
+		t.Fatalf("connectInTime = %v, %v", got, err)
+	}
+}

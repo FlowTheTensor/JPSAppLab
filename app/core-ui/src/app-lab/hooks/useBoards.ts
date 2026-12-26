@@ -21,10 +21,15 @@ import {
   PREVIOUS_BOARD_SERIALS,
 } from '../constants';
 import { del, get, set } from '../services/persistentStore';
+import {
+  boardIsConnected,
+  boardIsLost,
+  isBoardLost,
+  reconnectNow,
+} from '../store/boardConnection';
 import { useBoardLifecycleStore } from '../store/boardLifecycle';
 import { leaveBoard } from '../store/leaveBoard';
 import { useWorkspaceViewStore } from '../store/workspaceView';
-import { getBoardCacheId } from '../utils/board';
 import { reloadAppKeepingLocalFolder } from '../utils/reload';
 import { useBoardSerialTracker } from './useBoardSerialTracker';
 import { useHostConnection } from './useHostConnection';
@@ -209,7 +214,6 @@ export const useBoards: UseBoards = () => {
   const { updateLastConnection } = useBoardSerialTracker();
   const {
     boardIsFlashing,
-    setBoardIsReachable,
     setSelectedConnectedBoard,
     selectedConnectedBoard,
     needsImageUpdate,
@@ -217,7 +221,6 @@ export const useBoards: UseBoards = () => {
   } = useBoardLifecycleStore(
     useShallow((state) => ({
       boardIsFlashing: state.boardIsFlashing,
-      setBoardIsReachable: state.setBoardIsReachable,
       setSelectedConnectedBoard: state.setSelectedConnectedBoard,
       selectedConnectedBoard: state.selectedConnectedBoard,
       needsImageUpdate: state.needsImageUpdate,
@@ -257,7 +260,7 @@ export const useBoards: UseBoards = () => {
     }
   }, [boardsData, dispatch]);
 
-  // If the selected board is unplugged, and no longer detected for 5 seconds, reload the app
+  // If the selected board is unplugged, and no longer detected for 5 seconds, its connection is lost
   useEffect(() => {
     let timeout: NodeJS.Timeout | void;
     if (
@@ -266,31 +269,19 @@ export const useBoards: UseBoards = () => {
       selectedBoard.connectionType === 'USB' && //! manage disconnect only for USB boards, as we don't have serial in network mode tes
       !boards.map((b) => b.serial).includes(selectedBoard.serial)
     ) {
-      timeout = setTimeout(() => {
-        del(AUTO_SELECT_BOARD_SERIAL);
-        void reloadAppKeepingLocalFolder();
-      }, 5000);
+      timeout = setTimeout(boardIsLost, 5000);
     }
 
     return () => timeout && clearTimeout(timeout);
   }, [boardIsFlashing, boards, selectedBoard]);
 
-  // The backend has already dropped the lost board's connection. mDNS still lists a lost network board until its
-  // record times out, so filterBoards hides it for the same time as after a USB unplug.
+  // The backend has already dropped the lost board's connection. The open app stays, and boardConnection reconnects.
   useEffect(
     () =>
-      eventsOn('board:lost', async () => {
+      eventsOn('board:lost', () => {
         const { boardIsFlashing, selectedConnectedBoard: lost } =
           useBoardLifecycleStore.getState();
-        if (boardIsFlashing) return;
-        if (lost?.connectionType === 'Network') {
-          await set(
-            `${HIDE_NETWORK_BOARD_SINCE}-${getBoardCacheId(lost)}`,
-            Date.now(),
-          );
-        }
-        del(AUTO_SELECT_BOARD_SERIAL);
-        void reloadAppKeepingLocalFolder();
+        if (!boardIsFlashing && lost) boardIsLost();
       }),
     [],
   );
@@ -316,8 +307,8 @@ export const useBoards: UseBoards = () => {
         );
 
         dispatch({ type: 'COMPLETE_BOARD_CONN_AND_SELECTION' });
-        setBoardIsReachable(true);
         setSelectedConnectedBoard(board);
+        void boardIsConnected(board);
         setIsAutoSelectingBoard(false);
         if (board.connectionType !== 'Network') {
           set(AUTO_SELECT_BOARD_SERIAL, board.serial);
@@ -342,7 +333,7 @@ export const useBoards: UseBoards = () => {
         throw err;
       }
     },
-    [setBoardIsReachable, setSelectedConnectedBoard],
+    [setSelectedConnectedBoard],
   );
 
   useEffect(() => {
@@ -421,6 +412,7 @@ export const useBoards: UseBoards = () => {
         connected.connectionType === board.connectionType
       ) {
         useWorkspaceViewStore.getState().setView('board');
+        if (isBoardLost()) void reconnectNow();
         return;
       }
       await leaveBoard(() => handleSelectBoard(board));
@@ -466,11 +458,11 @@ export const useBoards: UseBoards = () => {
       // Both at once: between the two the password dialog for network boards would open.
       dispatch({ type: 'START_BOARD_SELECTION', payload: { board } });
       dispatch({ type: 'COMPLETE_BOARD_CONN_AND_SELECTION' });
-      setBoardIsReachable(true);
       setSelectedConnectedBoard(board);
+      void boardIsConnected(board);
       updateLastConnection(board.serial);
     },
-    [setBoardIsReachable, setSelectedConnectedBoard, updateLastConnection],
+    [setSelectedConnectedBoard, updateLastConnection],
   );
   const directConnection = useHostConnection(onConnectedToHost);
   const { connectToHost } = directConnection;

@@ -11,6 +11,8 @@ export interface BoardService {
   selectBoard(boardId: string, password?: string): Promise<void>;
   /** Connects by name or IP address, without a search on the network. */
   connectToHost(host: string, password: string): Promise<Board>;
+  /** Connects to the selected board again after its connection was lost. */
+  reconnectBoard(): Promise<Board>;
   /** Searches the network until stopNetworkScan or for a minute; getBoards lists the result. */
   scanNetworkBoards(): Promise<void>;
   stopNetworkScan(): Promise<void>;

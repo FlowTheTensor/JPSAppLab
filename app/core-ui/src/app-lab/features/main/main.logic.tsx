@@ -51,6 +51,7 @@ import {
   renameOpenFilesInApp,
 } from '../../services/openFilesStore';
 import { onStorageUnavailable } from '../../services/persistentStore';
+import { useBoardConnectionStore } from '../../store/boardConnection';
 import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import { useCreateAppDialogStore } from '../../store/createAppDialog';
 import { useImportAppDialogStore } from '../../store/importAppDialog';
@@ -479,7 +480,11 @@ export const useMainLogic: UseMainLogic =
 
     const { setupCompleted } = useContext(SetupContext);
 
-    const showRoutes = setupCompleted && boardIsReachable;
+    // A lost board's apps stay on the screen: the editor works without it.
+    const boardIsLost = useBoardConnectionStore(
+      (state) => state.status !== 'connected',
+    );
+    const showRoutes = setupCompleted && (boardIsReachable || boardIsLost);
 
     // Use reload app hook for persistence
     useReloadApp({
