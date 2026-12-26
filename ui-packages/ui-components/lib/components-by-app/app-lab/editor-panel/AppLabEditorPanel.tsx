@@ -1,6 +1,6 @@
 import {
-  ArduinoLoop,
   InfoIconOutline,
+  JpsMark,
 } from '@cloud-editor-mono/images/assets/icons';
 import {
   EditorBannerKind,
@@ -55,7 +55,7 @@ const AppLabEditorPanel: React.FC<AppLabEditorPanelProps> = (
   if (openFiles.length === 0) {
     return (
       <div className={styles['editor-empty-state']}>
-        <ArduinoLoop />
+        <JpsMark />
       </div>
     );
   }

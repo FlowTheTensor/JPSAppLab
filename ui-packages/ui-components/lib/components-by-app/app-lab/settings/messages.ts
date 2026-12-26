@@ -3,7 +3,7 @@ import { defineMessages } from 'react-intl';
 export const appMessages = defineMessages({
   title: {
     id: 'appLabSettings.app.title',
-    defaultMessage: 'Arduino App Lab',
+    defaultMessage: 'JPS App Lab',
     description: 'Title for the App Lab settings page',
   },
   appLabVersion: {
@@ -441,7 +441,7 @@ export const settingsMessages = defineMessages({
   copyright: {
     id: 'appLabSettings.copyright',
     defaultMessage:
-      'Copyright (C) Arduino s.r.l. and/or its affiliated companies.',
+      'JPS App Lab is a modified version of Arduino App Lab, licensed under GPL-3.0 and not affiliated with Arduino. Copyright (C) Arduino s.r.l. and/or its affiliated companies.',
     description: 'Copyright message in the settings page footer',
   },
 });

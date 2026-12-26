@@ -113,8 +113,8 @@ export const messages = defineMessages({
   },
   arduinoAppLab: {
     id: 'app-lab.board-update-dialog.arduino-app-lab',
-    defaultMessage: 'Arduino App Lab (on PC)',
-    description: 'Label for Arduino App Lab update section',
+    defaultMessage: 'JPS App Lab (on PC)',
+    description: 'Label for JPS App Lab update section',
   },
   version: {
     id: 'app-lab.board-update-dialog.version',

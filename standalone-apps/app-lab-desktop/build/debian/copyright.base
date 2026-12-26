@@ -1,3 +1,6 @@
+JPS App Lab is a modified version of Arduino App Lab. Jakob-Preh-Schule has
+modified it since 2026-12-26; see JPS-VERSION.md in the source code.
+
 Copyright 2025 ARDUINO SA (http://www.arduino.cc/)
 
 This software is released under the GNU General Public License version 3,

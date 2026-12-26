@@ -1,4 +1,5 @@
-import { Arduino, Usb, Wifi } from '@cloud-editor-mono/images/assets/icons';
+import { Usb, Wifi } from '@cloud-editor-mono/images/assets/icons';
+import { jpsSchoolLogo } from '@cloud-editor-mono/images/assets/images';
 import { noBoard } from '@cloud-editor-mono/images/assets/lotties';
 import { DotLottieReact, setWasmUrl } from '@lottiefiles/dotlottie-react';
 import wasmUrl from '@lottiefiles/dotlottie-web/dotlottie-player.wasm?url';
@@ -286,7 +287,7 @@ const Welcome: React.FC<WelcomeProps> = (props: WelcomeProps) => {
       {!isAutoSelectingBoard && (
         <div className={styles['welcome-container']}>
           <div className={styles['welcome-header']}>
-            <Arduino />
+            {jpsSchoolLogo}
             <Large bold className={styles['welcome-title']}>
               {formatMessage(welcomeMessages.title)}
             </Large>
