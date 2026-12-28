@@ -503,6 +503,23 @@ func TestInstallArduinoCliCoreSucceeds(t *testing.T) {
 
 // A failed upgrade keeps the installed core, so the language server still
 // starts on it.
+func TestIsCoreInstalled(t *testing.T) {
+	data := t.TempDir()
+	core := filepath.Join(data, "packages", "arduino", "hardware", "zephyr", "1.0.0")
+	if err := os.MkdirAll(core, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if isCoreInstalled(data, "arduino:zephyr") {
+		t.Error("an interrupted installation counts as installed")
+	}
+	if err := os.WriteFile(filepath.Join(core, "installed.json"), []byte("{}"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if !isCoreInstalled(data, "arduino:zephyr") || isCoreInstalled(data, "arduino:avr") {
+		t.Error("the installed core is not told from others")
+	}
+}
+
 func TestInstallOrKeepArduinoCliCoreKeepsTheInstalledVersion(t *testing.T) {
 	cliPath, _ := writeFakeArduinoCli(t, 1)
 

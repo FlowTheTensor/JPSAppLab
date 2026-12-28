@@ -67,7 +67,7 @@ const useAppsStatus: UseAppsStatus = function (): ReturnType<UseAppsStatus> {
         queryClient.invalidateQueries({
           queryKey: [BoardScopedQuery.LIST_MY_APPS],
         });
-      }, 300),
+      }, 100),
     [queryClient],
   );
 

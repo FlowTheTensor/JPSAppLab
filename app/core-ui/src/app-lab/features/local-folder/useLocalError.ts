@@ -13,6 +13,7 @@ const ERRORS = {
   ERR_LOCAL_NAME: messages.errorName,
   ERR_LOCAL_NO_ARCHIVE: messages.errorNoArchive,
   ERR_COPY_NOT_APP: messages.errorNotApp,
+  ERR_COPY_APP_YAML: messages.errorAppYaml,
   ERR_COPY_TOO_LARGE: messages.errorCopyTooLarge,
   ERR_COPY_BOARD_FULL: messages.errorBoardFull,
   ERR_LOCAL_FAILED: messages.errorFailed,

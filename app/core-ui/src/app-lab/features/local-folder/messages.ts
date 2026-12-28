@@ -257,7 +257,7 @@ export const localFolderMessages = defineMessages({
   uploaded: {
     id: 'jps.localFolder.uploaded',
     defaultMessage:
-      '{count, plural, =0 {The board already has everything.} one {1 file was transferred.} other {# files were transferred.}}',
+      '{count, plural, =0 {The board already has everything} one {1 file was transferred} other {# files were transferred}} ({seconds, number, ::.0} s).',
     description: 'Shown after an upload',
   },
   conflictTitle: {
@@ -288,6 +288,13 @@ export const localFolderMessages = defineMessages({
       'This folder is not an app: app.yaml or python/main.py is missing.',
     description:
       'Shown when a folder cannot be uploaded because it is not an app',
+  },
+  errorAppYaml: {
+    id: 'jps.localFolder.errorAppYaml',
+    defaultMessage:
+      'Nothing was uploaded: app.yaml has a mistake. Check the ports, the Bricks and the indentation.',
+    description:
+      'Shown when a folder is not uploaded because the board would not accept its app.yaml',
   },
   errorCopyTooLarge: {
     id: 'jps.localFolder.errorCopyTooLarge',

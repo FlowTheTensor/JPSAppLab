@@ -250,7 +250,8 @@ export const useBoards: UseBoards = () => {
   const { data: boardsData, isPending: isLoadingBoards } = useQuery({
     queryKey: ['boards'],
     queryFn: getBoards,
-    refetchInterval: isBoard ? undefined : 3000,
+    // Without a board the user has just plugged one in, or is about to.
+    refetchInterval: isBoard ? undefined : selectedConnectedBoard ? 3000 : 1000,
     enabled: !boardIsFlashing,
   });
 

@@ -75,3 +75,6 @@ storybook-static/
 # Per-version release notes, filled in by hand. Anchored to the root: the template in a
 # subfolder also matches al_*_body.md and stays tracked.
 /al_*_body.md
+
+# Package for the help with sketches, made by the Windows build
+standalone-apps/app-lab-desktop/sketch-support/

@@ -9,7 +9,6 @@ import (
 	"mime"
 	"os"
 	"reflect"
-	"time"
 
 	"net/http"
 	"path"
@@ -27,7 +26,6 @@ type fileContentAssetMiddleware struct {
 var _ http.Handler = (*fileContentAssetMiddleware)(nil)
 
 const pathPrefix = "/file-content-assets/"
-const sshTimeout = 100 * time.Millisecond
 
 func (m *fileContentAssetMiddleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
@@ -116,7 +114,7 @@ func isAllowedAssetPath(dir string, file string, roots []string) bool {
 	return board.IsWithinAnyDir(dir, roots)
 }
 
-func (m *fileContentAssetMiddleware) getAsset(dir string, file string) (fs.File, error) {
+func (m *fileContentAssetMiddleware) getAsset(dir string, file string) (io.ReadCloser, error) {
 	// The roots are read from the board, over a request the app's context bounds.
 	roots := m.selectedBoard.AppFileRoots(m.ctxHolder.Get())
 	if !isAllowedAssetPath(dir, file, roots) {
@@ -134,9 +132,17 @@ func (m *fileContentAssetMiddleware) getAsset(dir string, file string) (fs.File,
 		}
 		return os.DirFS(dir).Open(file)
 	} else {
-		remoteFS := getFS(dir, selectedConn)
-		selectedConn.Stats("/")    // warm up the connection
-		time.Sleep(sshTimeout)     // add a small delay
-		return remoteFS.Open(file) // and finally open the file
+		// A page asks for all its images at once. The shared limit and the retry keep them within the sessions that the
+		// board allows, so no fixed wait is needed.
+		var content string
+		err := retryBoardRead(path.Join(dir, file), func() error {
+			var err error
+			content, err = ReadBoardFile(selectedConn, path.Join(dir, file))
+			return err
+		})
+		if err != nil {
+			return nil, err
+		}
+		return io.NopCloser(strings.NewReader(content)), nil
 	}
 }

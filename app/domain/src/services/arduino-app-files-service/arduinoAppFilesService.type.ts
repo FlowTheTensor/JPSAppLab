@@ -31,6 +31,11 @@ export interface ArduinoAppFilesService {
   createAppFolder: (path: string, suppressWatch?: boolean) => Promise<void>;
 
   listAppDirectory(appPath: string, relDirPath?: string): Promise<TreeNode[]>;
+  // The folders and the small text files of an app, read at once. What it leaves
+  // out (large files, empty folders) is read when it is needed.
+  loadApp(appPath: string): Promise<AppSnapshot>;
+  // Null for a text that the board accepts as app.yaml.
+  checkAppYaml(text: string): Promise<AppYamlProblem | null>;
   statAppPath(path: string): Promise<{ isDir: boolean } | null>;
   getAppFileContent(path: string): Promise<string>;
   selectResourcePathToImport: (
@@ -72,6 +77,18 @@ export interface ArduinoAppFilesService {
   // content changed gets `error` and is not written.
   replaceInApp(edits: AppFileReplace[]): Promise<AppFileReplaceResult[]>;
 }
+
+// `line` is 0 if it is not known.
+export type AppYamlProblem = {
+  kind: 'syntax' | 'name' | 'port';
+  line: number;
+};
+
+// By path below the app; '' is the app folder itself.
+export type AppSnapshot = {
+  dirs: Map<string, TreeNode[]>;
+  files: Map<string, string>;
+};
 
 export const SEARCH_CANCELLED_ERROR = 'search-cancelled';
 

@@ -498,16 +498,16 @@ describe('useRuntimeLogic', () => {
       return { result, rerender, lines };
     };
 
-    it('reports a reload as done once the App has stayed running for 3 s', async () => {
+    it('reports a reload as done once the App has stayed running for 1.5 s', async () => {
       const { result, lines } = await reloadUntilStatus(
         appsStatusOf('running'),
       );
 
-      await advance(2000);
+      await advance(1300);
       expect(result.current.runtimeActions.currentActionStatus).toBe('pending');
       expect(sendAppLabNotification).not.toHaveBeenCalled();
 
-      await advance(1600);
+      await advance(500);
       expect(h.restartCalls).toHaveLength(1);
       expect(h.restartCalls[0].id).toBe(app.id);
       expect(lines[0]).toContain('Reloading "My App"');
@@ -630,8 +630,8 @@ describe('useRuntimeLogic', () => {
     it('does not report a reload once Stop is pressed', async () => {
       const { result } = await reloadUntilStatus(appsStatusOf('running'));
 
-      // The 3 s wait is over, and the report waits for its 500 ms debounce.
-      await advance(3100);
+      // The 1.5 s wait is over, and the report waits for its 200 ms debounce.
+      await advance(1600);
       await act(async () => {
         await result.current.runtimeActions.stopAction({
           ...app,

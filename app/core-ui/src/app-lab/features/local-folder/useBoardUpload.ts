@@ -26,6 +26,8 @@ interface UploadState {
   asking?: { result: UploadResult; run: boolean };
   // How many files the last upload changed.
   changed?: number;
+  // How long it took, saving included.
+  seconds?: number;
 }
 
 interface BoardUpload extends UploadState {
@@ -58,6 +60,7 @@ export const useBoardUpload = (): BoardUpload => {
     const { root } = useLocalFolderStore.getState();
     if (!root || state.isUploading) return;
     setState({ isUploading: true });
+    const startedAt = performance.now();
     try {
       if (!(await flushLocalFiles())) {
         setState({ error: 'unsaved' });
@@ -70,7 +73,10 @@ export const useBoardUpload = (): BoardUpload => {
         setState({ asking: { result, run } });
         return;
       }
-      setState({ changed: result.written + result.deleted });
+      setState({
+        changed: result.written + result.deleted,
+        seconds: (performance.now() - startedAt) / 1000,
+      });
       void queryClient.invalidateQueries({
         queryKey: [BoardScopedQuery.LIST_MY_APPS],
       });

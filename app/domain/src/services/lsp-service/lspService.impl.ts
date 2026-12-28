@@ -17,6 +17,16 @@ export let stopAllLSP: LspService['stopAllLSP'] = async function () {
   throw new Error('stopAllLSP method not implemented');
 };
 
+export let setAutomaticSketchSupportUpdates: LspService['setAutomaticSketchSupportUpdates'] =
+  async function () {
+    throw new Error('setAutomaticSketchSupportUpdates method not implemented');
+  };
+
+export let updateSketchSupport: LspService['updateSketchSupport'] =
+  async function () {
+    throw new Error('updateSketchSupport method not implemented');
+  };
+
 export let sendLspMessage: LspService['sendLspMessage'] = async function () {
   throw new Error('sendLspMessage method not implemented');
 };
@@ -45,6 +55,8 @@ export const setLspService = (service: LspService): void => {
   initLspWorkspace = service.initLspWorkspace;
   startLSP = service.startLSP;
   stopAllLSP = service.stopAllLSP;
+  setAutomaticSketchSupportUpdates = service.setAutomaticSketchSupportUpdates;
+  updateSketchSupport = service.updateSketchSupport;
   sendLspMessage = service.sendLspMessage;
   getLspTempWorkspaceAppDir = service.getLspTempWorkspaceAppDir;
   getLspWorkspaceFile = service.getLspWorkspaceFile;

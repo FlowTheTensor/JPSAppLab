@@ -212,6 +212,37 @@ describe('useNetwork - selectedNetwork e manualNetworkSetup', () => {
   });
 });
 
+describe('useNetwork - status poll', () => {
+  it('checks a board that is online only every 30 s, and often during the setup', async () => {
+    vi.useFakeTimers();
+    domainServices.getNetworkStatus.mockResolvedValue({
+      wifi: 'connected',
+      ethernet: 'disconnected',
+      internet: true,
+    });
+    const { result } = renderHook(() => useNetwork(), {
+      wrapper: createWrapper(),
+    });
+    const wait = (ms: number): Promise<void> =>
+      act(async () => {
+        await vi.advanceTimersByTimeAsync(ms);
+      });
+
+    await wait(100);
+    await wait(29_000);
+    expect(domainServices.getNetworkStatus).toHaveBeenCalledTimes(1);
+    await wait(2_000);
+    expect(domainServices.getNetworkStatus).toHaveBeenCalledTimes(2);
+
+    await act(async () => result.current.setScanningIsEnabled(true));
+    await wait(9_500);
+    expect(
+      domainServices.getNetworkStatus.mock.calls.length,
+    ).toBeGreaterThanOrEqual(5);
+    vi.useRealTimers();
+  });
+});
+
 describe('useNetwork - scan poll limit', () => {
   const SCAN_POLL_MS = 1500;
 

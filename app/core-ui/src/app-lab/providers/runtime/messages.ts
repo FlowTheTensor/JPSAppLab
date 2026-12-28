@@ -11,6 +11,11 @@ export const messages = defineMessages({
     defaultMessage: 'Reloaded in {seconds}s',
     description: 'Console line when a reload has finished',
   },
+  runFinished: {
+    id: 'jps.runtime.runFinished',
+    defaultMessage: 'Started in {seconds}s',
+    description: 'Console line when an App has started',
+  },
   appReloaded: {
     id: 'appLabRuntime.appReloaded',
     defaultMessage: '{appName} reloaded',

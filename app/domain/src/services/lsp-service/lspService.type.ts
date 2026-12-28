@@ -8,6 +8,9 @@ export interface LspService {
   initLspWorkspace: (appPath: string) => Promise<void>;
   startLSP: (lspId: LspId, workspaceDir: string) => Promise<void>;
   stopAllLSP: () => Promise<void>;
+  /** Whether the package behind the help for sketches is updated without being asked. */
+  setAutomaticSketchSupportUpdates: (isAutomatic: boolean) => Promise<void>;
+  updateSketchSupport: () => Promise<void>;
   sendLspMessage: (lspId: LspId, message: LspMessage) => Promise<void>;
   getLspTempWorkspaceAppDir: () => Promise<string>;
   getLspWorkspaceFile: (fileUri: string) => Promise<string>;

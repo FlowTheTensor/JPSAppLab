@@ -51,7 +51,10 @@ const RESTART_MISSING_STATUSES = [404, 405];
 // A reload can leave the App running, so no status change shows that its Python code
 // started. The App must stay running this long before the reload counts as done: a
 // startup crash turns the status to failed within it. The length is a judgement.
-const RELOAD_SETTLE_MS = 3000;
+const RELOAD_SETTLE_MS = 1500;
+
+// The status can change more than once while an App starts.
+const STATUS_SETTLE_MS = 200;
 
 export const useRuntimeLogic: UseRuntimeLogic =
   function (): RuntimeContextValue {
@@ -170,7 +173,7 @@ export const useRuntimeLogic: UseRuntimeLogic =
       [selectedBoard?.connectionType],
     );
 
-    const reloadStartedAtRef = useRef(0);
+    const actionStartedAtRef = useRef(0);
     // Set when the start or restart stream ends. The daemon has finished the action by then,
     // so an App list fetched later shows where the action left the App.
     const actionStreamEndedAtRef = useRef<number | undefined>(undefined);
@@ -204,19 +207,18 @@ export const useRuntimeLogic: UseRuntimeLogic =
             );
 
             if (success) {
-              if (isReload) {
-                // Measured here: the daemon does not report how long the reload took.
-                const seconds =
-                  ((actionStreamEndedAtRef.current ?? Date.now()) -
-                    reloadStartedAtRef.current) /
-                  1000;
-                writeReloadLine(
-                  activeApp.id,
-                  formatMessage(messages.reloadFinished, {
-                    seconds: seconds.toFixed(1),
-                  }),
-                );
-              }
+              // Measured here: the daemon does not report how long it took.
+              const seconds =
+                ((actionStreamEndedAtRef.current ?? Date.now()) -
+                  actionStartedAtRef.current) /
+                1000;
+              writeReloadLine(
+                activeApp.id,
+                formatMessage(
+                  isReload ? messages.reloadFinished : messages.runFinished,
+                  { seconds: seconds.toFixed(1) },
+                ),
+              );
               openUIIfAvailable(activeApp);
             }
           }
@@ -235,7 +237,7 @@ export const useRuntimeLogic: UseRuntimeLogic =
               : `${appName} ${success ? 'is now running' : 'failed to start'}`,
             variant: success ? 'success' : 'error',
           });
-        }, 500),
+        }, STATUS_SETTLE_MS),
       [
         activeApp,
         currentAction,
@@ -447,6 +449,7 @@ export const useRuntimeLogic: UseRuntimeLogic =
             currentAction: Action.Run,
           },
         });
+        actionStartedAtRef.current = Date.now();
         startAppStream(activeApp.id);
       } else {
         onStartupSuccess({ isStopped: true });
@@ -615,6 +618,7 @@ export const useRuntimeLogic: UseRuntimeLogic =
         activeAppRef.current = app;
 
         addConsoleSource(app.id, CONSOLE_SOURCE_KEYS.STARTUP);
+        actionStartedAtRef.current = Date.now();
         startAppStream(app.id);
 
         sendCurrentAction({
@@ -738,7 +742,7 @@ export const useRuntimeLogic: UseRuntimeLogic =
 
         // The console keeps what it shows: the reload output follows it.
         addConsoleSource(app.id, CONSOLE_SOURCE_KEYS.STARTUP);
-        reloadStartedAtRef.current = Date.now();
+        actionStartedAtRef.current = Date.now();
         writeReloadLine(
           app.id,
           formatMessage(messages.reloadStarted, { appName: app.name ?? '' }),

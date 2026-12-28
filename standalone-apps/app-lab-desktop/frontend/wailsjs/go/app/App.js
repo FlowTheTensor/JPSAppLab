@@ -454,6 +454,14 @@ export function ListDirectory(arg1) {
   return window['go']['app']['App']['ListDirectory'](arg1);
 }
 
+export function CheckAppYaml(arg1) {
+  return window['go']['app']['App']['CheckAppYaml'](arg1);
+}
+
+export function LoadApp(arg1) {
+  return window['go']['app']['App']['LoadApp'](arg1);
+}
+
 export function ListKeyboardLayouts() {
   return window['go']['app']['App']['ListKeyboardLayouts']();
 }
@@ -614,6 +622,10 @@ export function SendLSPMessage(arg1, arg2) {
   return window['go']['app']['App']['SendLSPMessage'](arg1, arg2);
 }
 
+export function SetAutomaticSketchSupportUpdates(arg1) {
+  return window['go']['app']['App']['SetAutomaticSketchSupportUpdates'](arg1);
+}
+
 export function SetBoardName(arg1) {
   return window['go']['app']['App']['SetBoardName'](arg1);
 }
@@ -664,6 +676,10 @@ export function UnwatchAppsDir(arg1) {
 
 export function UnpackLocalApp(arg1,arg2) {
   return window['go']['app']['App']['UnpackLocalApp'](arg1,arg2);
+}
+
+export function UpdateSketchSupport() {
+  return window['go']['app']['App']['UpdateSketchSupport']();
 }
 
 export function UploadLocalFolder(arg1,arg2) {

@@ -50,17 +50,10 @@ func WriteBoardFile(conn remote.RemoteConn, path string, content string) error {
 
 // ReadBoardFile reads a board file as it is: GetFileContent also copies it into the LSP workspace, which holds only the app open in the editor.
 func ReadBoardFile(conn remote.RemoteConn, p string) (string, error) {
-	// Stats reports a missing file and a folder: over SSH a cat of either ends cleanly, with nothing read.
-	info, err := conn.Stats(p)
-	if err != nil {
-		return "", err
-	}
-	if info.IsDir {
-		return "", syscall.EISDIR
-	}
+	// One command only: each one costs a process on the laptop and a way to the board. The read itself reports a missing file and a folder.
 	r, err := conn.ReadFile(p)
 	if err != nil {
-		return "", err
+		return "", folderReadError(err)
 	}
 	data, err := io.ReadAll(r)
 	// Over adb only the close reports a failed cat, e.g. on a file without read permission.
@@ -68,9 +61,17 @@ func ReadBoardFile(conn remote.RemoteConn, p string) (string, error) {
 		err = cerr
 	}
 	if err != nil {
-		return "", err
+		return "", folderReadError(err)
 	}
 	return string(data), nil
+}
+
+// folderReadError names a folder as such: cat and base64 on the board only say so in words.
+func folderReadError(err error) error {
+	if strings.Contains(err.Error(), "Is a directory") {
+		return syscall.EISDIR
+	}
+	return err
 }
 
 func GetFileContent(p string, conn remote.RemoteConn, hostReads *hostread.AllowSet) (string, error) {

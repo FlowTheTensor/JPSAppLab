@@ -262,6 +262,8 @@ func (b *Board) SetName(ctx context.Context, name string) error {
 	b.Info.CustomName = name
 	if b.IsNetwork() {
 		knownNetworkBoards.rename(b.Info.Address, name)
+	} else {
+		knownUSBNames.set(b.Info.Serial, name)
 	}
 	return nil
 }

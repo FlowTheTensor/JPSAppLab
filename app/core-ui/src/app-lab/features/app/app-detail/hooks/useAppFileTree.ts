@@ -15,6 +15,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { BoardScopedQuery } from '../../../../boardScopedQuery';
+import { loadBoardApp } from '../../../../store/boardFiles';
 import { isAbsoluteId, parentDir } from './filePaths';
 
 const ROOT_DIR = '';
@@ -241,10 +242,39 @@ export function useAppFileTree({
     [appPath, unlistDir],
   );
 
+  // The first listing brings the whole app along, so folders and files open at
+  // once. If that fails, folders are listed one by one.
+  const loadedPath = useRef<string | undefined>(undefined);
+  const listDir = useCallback(
+    async (relDir: string): Promise<TreeNode[]> => {
+      const path = appPath as string;
+      if (relDir === ROOT_DIR && loadedPath.current !== path) {
+        loadedPath.current = path;
+        try {
+          const dirs = await loadBoardApp(path);
+          queryClient.setQueryDefaults([BoardScopedQuery.APP_DIR], {
+            gcTime: Infinity,
+          });
+          dirs.forEach((nodes, dir) => {
+            if (dir !== ROOT_DIR) {
+              queryClient.setQueryData(appDirKey(appId, dir), nodes);
+            }
+          });
+          const root = dirs.get(ROOT_DIR);
+          if (root) return root;
+        } catch (error) {
+          console.warn('Failed to read the app as a whole', error);
+        }
+      }
+      return listAppDirectory(path, relDir);
+    },
+    [appId, appPath, queryClient],
+  );
+
   const { listings: dirListings, errors: listErrors } = useQueries({
     queries: expandedDirs.map((relDir) => ({
       queryKey: appDirKey(appId, relDir),
-      queryFn: () => listAppDirectory(appPath as string, relDir),
+      queryFn: () => listDir(relDir),
       enabled: !!appPath,
     })),
     combine: combineDirResults,

@@ -12,6 +12,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { appDirKey, useAppFileTree } from './useAppFileTree';
 
 const h = vi.hoisted(() => ({
+  loadApp: vi.fn(),
   listAppDirectory: vi.fn(),
   statAppPath: vi.fn(),
 }));
@@ -19,6 +20,7 @@ const h = vi.hoisted(() => ({
 vi.mock(
   '@cloud-editor-mono/domain/src/services/services-by-app/app-lab',
   () => ({
+    loadApp: h.loadApp,
     listAppDirectory: h.listAppDirectory,
     statAppPath: h.statAppPath,
   }),
@@ -90,6 +92,8 @@ beforeEach(() => {
     async (_appPath: string, relDir = '') => listings[relDir] ?? [],
   );
   h.statAppPath.mockResolvedValue({ isDir: true });
+  // The app cannot be read as a whole, unless a test says so.
+  h.loadApp.mockRejectedValue(new Error('too large'));
 });
 
 describe('useAppFileTree', () => {
@@ -574,6 +578,31 @@ describe('useAppFileTree', () => {
         expect(python.children?.map((c) => c.path)).toEqual(['python/main.py']);
       });
     });
+  });
+
+  it('shows a folder at once when the app was read as a whole, and then checks it', async () => {
+    h.loadApp.mockResolvedValue({
+      dirs: new Map(Object.entries(listings)),
+      files: new Map(),
+    });
+    const { result } = renderTree();
+    await waitFor(() => expect(result.current.fileTree).toBeDefined());
+    expect(h.loadApp).toHaveBeenCalledTimes(1);
+    expect(h.listAppDirectory).not.toHaveBeenCalled();
+
+    listings.python = [file('python/other.py')];
+    act(() => result.current.expandDir('python'));
+    expect(result.current.findFileNode('python/main.py')).toBeDefined();
+
+    await waitFor(() =>
+      expect(result.current.findFileNode('python/other.py')).toBeDefined(),
+    );
+    // A later change lists only the folder, not the whole app again.
+    act(() => result.current.invalidateDirs(['README.md']));
+    await waitFor(() =>
+      expect(h.listAppDirectory).toHaveBeenCalledWith(APP_PATH, ''),
+    );
+    expect(h.loadApp).toHaveBeenCalledTimes(1);
   });
 
   it('exposes a per-directory query key', () => {

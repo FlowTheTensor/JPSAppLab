@@ -245,6 +245,10 @@ export function ListBoardAppFolders():Promise<Array<string>>;
 
 export function ListDirectory(arg1:string):Promise<Array<fs.FSNode>>;
 
+export function CheckAppYaml(arg1:string):Promise<fs.AppYamlProblem>;
+
+export function LoadApp(arg1:string):Promise<fs.AppSnapshot>;
+
 export function ListKeyboardLayouts():Promise<Array<board.KeyboardLayout>>;
 
 export function ListLocalFolder(arg1:string,arg2:string):Promise<Array<fs.FSNode>>;
@@ -325,6 +329,8 @@ export function SelectFolderDialog(arg1:string):Promise<string>;
 
 export function SendLSPMessage(arg1:lsp.LspId,arg2:any):Promise<void>;
 
+export function SetAutomaticSketchSupportUpdates(arg1:boolean):Promise<void>;
+
 export function SetBoardName(arg1:string):Promise<void>;
 
 export function SetKeyboardLayout(arg1:string):Promise<void>;
@@ -350,6 +356,8 @@ export function UnwatchApp(arg1:string):Promise<void>;
 export function UnwatchAppsDir(arg1:string):Promise<void>;
 
 export function UnpackLocalApp(arg1:string,arg2:string):Promise<localfolder.Unpacked>;
+
+export function UpdateSketchSupport():Promise<void>;
 
 export function UploadLocalFolder(arg1:string,arg2:boolean):Promise<boardcopy.Result>;
 

@@ -46,6 +46,7 @@ vi.mock(
       isBoard: vi.fn(),
       isFFEnabled: vi.fn(),
       newVersion: vi.fn(),
+      setAutomaticSketchSupportUpdates: vi.fn(async () => undefined),
     };
   },
 );

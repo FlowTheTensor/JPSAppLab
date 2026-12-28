@@ -219,6 +219,16 @@ func (a *App) ListDirectory(path string) ([]fs.FSNode, error) {
 	return fs.ListDirectory(path, a.boardConn())
 }
 
+// LoadApp reads the folders and the small text files of the app at path at once.
+func (a *App) LoadApp(path string) (fs.AppSnapshot, error) {
+	return fs.LoadApp(a.ctx(), a.boardConn(), path)
+}
+
+// CheckAppYaml resolves to null for a text that the board accepts as app.yaml.
+func (a *App) CheckAppYaml(text string) *fs.AppYamlProblem {
+	return fs.CheckAppYaml(text)
+}
+
 // StatPath resolves to null when nothing exists at path.
 func (a *App) StatPath(path string) (*fs.FSNode, error) {
 	return fs.StatPath(a.boardConn(), path)
@@ -588,6 +598,16 @@ func (a *App) ListLspFiles(workspaceDir string, relDir string) ([]string, error)
 
 func (a *App) StartLSP(lspId lsp.LspId, workspaceDir string) error {
 	return a.lspHandler.Start(lspId, workspaceDir)
+}
+
+// SetAutomaticSketchSupportUpdates says whether the package behind the help for sketches is updated without being asked.
+func (a *App) SetAutomaticSketchSupportUpdates(automatic bool) {
+	a.lspHandler.SetAutomaticCoreUpdates(automatic)
+}
+
+// UpdateSketchSupport updates the package behind the help for sketches on this computer.
+func (a *App) UpdateSketchSupport() error {
+	return a.lspHandler.UpdateArduinoCliCore()
 }
 
 func (a *App) StopAllLSP() {

@@ -1429,9 +1429,9 @@ describe('useCreateEditorPanelLogic — panel A close wrappers', () => {
 // ---------------------------------------------------------------------------
 
 describe('useCreateEditorPanelLogic — notice re-entrancy guard', () => {
-  // 'app.yaml' is in the readonly-files list inside the hook, so selecting it
+  // 'sketch/sketch.yaml' is in the readonly-files list inside the hook, so selecting it
   // fires the snackbar.
-  const readOnlyFile = makeFile('app.yaml', 'yaml');
+  const readOnlyFile = makeFile('sketch/sketch.yaml', 'yaml');
 
   beforeEach(async () => {
     const { snackbar } = await import(
@@ -1466,7 +1466,10 @@ describe('useCreateEditorPanelLogic — notice re-entrancy guard', () => {
       '@cloud-editor-mono/ui-components/lib/components-by-app/app-lab'
     );
     const mockSnackbar = vi.mocked(snackbar);
-    const otherReadOnlyFile = makeFile('sketch/sketch.yaml', 'yaml');
+    const otherReadOnlyFile = {
+      ...makeFile('/tmp/other.py', 'py'),
+      isMetadataReadOnly: true,
+    };
     const both = [readOnlyFile, otherReadOnlyFile];
 
     const { rerender } = renderHook((props) => useTestWrapper(props), {

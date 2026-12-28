@@ -170,6 +170,7 @@ type LSPHandler struct {
 	// time also sets libraryIndexRefreshed. Guarded by initArduinoCliConfigMu.
 	coreIndexRefreshed    bool
 	libraryIndexRefreshed bool
+	automaticCoreUpdates  atomic.Bool
 
 	// sendMus serializes, per LSP, a message's [fold-into-recovery-snapshot +
 	// write] against a restart's [start + state replay]. Without it a message

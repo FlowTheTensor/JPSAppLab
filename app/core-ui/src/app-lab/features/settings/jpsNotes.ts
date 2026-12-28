@@ -10,6 +10,7 @@ export const FEATURES = [
   'Der Quellcode lässt sich sogar zoomen. „Ich kann das von hinten nicht lesen“ hat damit ausgedient.',
   'Öffnet .ard-Dateien sogar ohne Board. Es sind ja auch nur Dateien.',
   'Fragt beim Hochladen sogar nach, bevor Änderungen auf dem Board überschrieben werden. Manieren kann man also programmieren.',
+  'Lässt einen sogar die app.yaml bearbeiten. Ports eintragen ohne SSH, ein lang gehegter Menschheitstraum.',
   'Verbindung weg? Der Code bleibt sogar da. Die Ausrede leider nicht.',
   'Verbindet sich danach sogar von selbst wieder. Das Kabel einstecken muss man allerdings noch selbst.',
   'Zwingt niemandem ein Update auf. 60 Minuten Ladebalken gelten jetzt nicht mehr als Unterrichtsinhalt.',
@@ -29,6 +30,20 @@ interface PatchNotes {
 // Die neueste Version zuerst.
 export const PATCH_NOTES: PatchNotes[] = [
   {
+    notes: [
+      'Die app.yaml lässt sich jetzt auch direkt auf dem Board bearbeiten. Eine Textdatei in einem Texteditor ändern, ganz ohne SSH und nano. Das Original hielt das für zu gewagt.',
+      'Steht in der app.yaml Unsinn, nennt das Programm sogar die Zeile und behält die Datei bei sich, bis sie stimmt. Das Board wirft die App sonst beleidigt aus der Liste.',
+      'Holt eine App vom Board jetzt auf einmal. Danach gehen Ordner und Dateien sofort auf, statt jeden Klick erst mit dem Board auszudiskutieren.',
+      'Hochladen braucht statt acht Befehlen nur noch zwei. Hat sich nichts geändert, wird sogar nichts übertragen. Dass das je anders war, wundert uns auch.',
+      'Beim Hochladen und Starten steht jetzt sogar, wie viele Sekunden es gedauert hat. Endlich lässt sich Ungeduld messen.',
+      'Das Hilfspaket für Sketche steckt jetzt im Installer. Der Ladebalken unten braucht damit nicht einmal mehr Internet, um fertig zu werden. Neue Ausreden bitte selbst mitbringen.',
+      'Neue Hilfspakete lädt das Programm nur noch, wenn es jemand will. Der Installer ist dafür dicker geworden. Wir reden nicht darüber.',
+      'Fragt das Board nur noch alle 30 Sekunden statt alle 3, ob es noch Internet hat. Vertrauen ist eben auch wichtig.',
+      'Erkennt eingesteckte Boards schneller, zeigt Bilder schneller und merkt sogar schneller, dass eine App schon läuft.',
+    ],
+  },
+  {
+    version: '2026-12-26_v3',
     notes: [
       'Der Installer trägt seine Versionsnummer jetzt sogar im Dateinamen, und ältere Versionen bleiben auf GitHub. Früher war eben nicht alles schlechter.',
     ],

@@ -11,6 +11,7 @@ import {
   getVersion,
   isFFEnabled,
   newVersion,
+  setAutomaticSketchSupportUpdates,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import {
   BoardUpdateLog,
@@ -86,6 +87,11 @@ export const useUpdater: UseUpdater = (): ReturnType<UseUpdater> => {
 
   // Only the automatic search may insist on an update.
   const isAutomatic = useUpdateCheckStore((state) => state.isAutomatic);
+  useEffect(() => {
+    setAutomaticSketchSupportUpdates(isAutomatic).catch((err: unknown) =>
+      console.error('Failed to set the updates of the sketch help', err),
+    );
+  }, [isAutomatic]);
 
   const { data: isBoard } = useIsBoard();
 

@@ -21,6 +21,9 @@ import { NetworkContextValue } from './networkContext';
 
 const EMPTY_NETWORK_LIST: NetworkItem[] = [];
 
+const STATUS_POLL_SETUP_MS = 3_000;
+const STATUS_POLL_OFFLINE_MS = 10_000;
+const STATUS_POLL_ONLINE_MS = 30_000;
 const SCAN_POLL_MS = 1500;
 // Polls the scan this many times before it settles for what it found.
 const SCAN_POLL_LIMIT = 8;
@@ -104,6 +107,8 @@ export function useNetwork(): NetworkContextValue {
     },
   });
 
+  const [scanningIsEnabled, setScanningIsEnabled] = useState(false);
+
   // One query, one SSH session: the board answers all three from one call.
   const {
     data: networkStatus,
@@ -113,7 +118,19 @@ export function useNetwork(): NetworkContextValue {
     queryKey: [BoardScopedQuery.NETWORK_STATUS],
     queryFn: async () => getNetworkStatus(),
     retry: 3,
-    refetchInterval: 3000,
+    // Each check starts a process on this computer, and on a connected board also a test of the internet. A change is
+    // only expected soon while the user sets up the network.
+    refetchInterval: ({ state: { data, status } }) => {
+      if (
+        scanningIsEnabled ||
+        status !== 'success' ||
+        data?.wifi === 'connecting' ||
+        data?.ethernet === 'connecting' ||
+        (connectRequestIsSuccess && !data?.internet)
+      )
+        return STATUS_POLL_SETUP_MS;
+      return data?.internet ? STATUS_POLL_ONLINE_MS : STATUS_POLL_OFFLINE_MS;
+    },
 
     enabled:
       !boardIsFlashing &&
@@ -130,7 +147,6 @@ export function useNetwork(): NetworkContextValue {
     wiFiStatus === 'connected' || ethernetStatus === 'connected';
 
   const [scanCount, setScanCount] = useState(0);
-  const [scanningIsEnabled, setScanningIsEnabled] = useState(false);
   const isConnected = networkDeviceConnected && internetIsReachable === true;
   const {
     data: networkList,

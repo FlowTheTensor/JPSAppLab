@@ -19,8 +19,63 @@ concurrency:
   group: windows-programm-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Das Paket für die Schreibhilfe in Sketchen, das der Installer mitbringt (arduino:zephyr).
+  HILFSPAKET: "1.1.0"
+
 jobs:
+  # Sammelt die Windows-Dateien des Hilfspakets und prüft, dass sie sich ohne Internet einrichten lassen.
+  hilfspaket:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      # Solange sich hier nichts ändert, kommen die geprüften Dateien aus dem Zwischenspeicher.
+      - uses: actions/cache@v6
+        id: cache
+        with:
+          path: sketch-support
+          key: hilfspaket-${{ env.HILFSPAKET }}-${{ hashFiles('standalone-apps/app-lab-desktop/internal/sketchsupport/*.go', 'standalone-apps/app-lab-desktop/internal/lsp/scripts/versions.json') }}
+      - uses: actions/setup-go@v7
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          go-version-file: standalone-apps/app-lab-desktop/go.mod
+          cache-dependency-path: standalone-apps/app-lab-desktop/go.sum
+      - name: Sammeln und ohne Internet einrichten
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          version=$(jq -r '."arduino-cli"' standalone-apps/app-lab-desktop/internal/lsp/scripts/versions.json)
+          curl -fsSL --retry 3 -o cli.zip "https://downloads.arduino.cc/arduino-cli/arduino-cli_${version}_Windows_64bit.zip"
+          7z x -y -ocli cli.zip > /dev/null
+          root=$(cygpath -w "$PWD")
+          ./cli/arduino-cli.exe config init --dest-dir "$root\\neu"
+          for d in data:data downloads:staging user:user; do
+            ./cli/arduino-cli.exe config set "directories.${d%%:*}" "$root\\neu\\${d##*:}" --config-file neu/arduino-cli.yaml
+          done
+          for command in "core update-index" "lib update-index" "core install arduino:zephyr@$HILFSPAKET"; do
+            ./cli/arduino-cli.exe $command --config-file neu/arduino-cli.yaml
+          done
+          mkdir -p sketch-support/data
+          cp -r neu/staging sketch-support/
+          cp neu/data/{package,library}_index.json{,.sig} sketch-support/data/
+          echo "$HILFSPAKET" > sketch-support/version.txt
+          du -sm sketch-support
+          export SKETCH_SUPPORT_DIR="$root\\sketch-support" ARDUINO_CLI="$root\\cli\\arduino-cli.exe"
+          cd standalone-apps/app-lab-desktop
+          go test -v -timeout 20m -run TestInstallRealPackage ./internal/sketchsupport
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hilfspaket
+          path: sketch-support
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+
   bauen:
+    needs: hilfspaket
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -53,6 +108,11 @@ jobs:
       - name: Zusatzdateien herunterladen
         run: ./frontend/scripts/download.sh "$TARGET_ARCH"
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: hilfspaket
+          path: standalone-apps/app-lab-desktop/sketch-support
+
       - name: Versionsnummer vergeben
         id: version
         env:
@@ -84,6 +144,8 @@ jobs:
           # Die Dateien in frontend/wailsjs liegen im Repo.
           wails build -skipbindings -platform windows/amd64 -nsis -ldflags "-X main.version=$JPS_VERSION"
           ls -la build/bin
+          # Ohne das Hilfspaket wäre der Installer um rund 160 MB kleiner.
+          7z l build/bin/*installer*.exe | grep 'sketch-support.*version.txt'
 
       - uses: actions/upload-artifact@v7
         if: github.event_name == 'pull_request'

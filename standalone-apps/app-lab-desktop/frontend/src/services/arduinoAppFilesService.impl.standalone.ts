@@ -1,13 +1,19 @@
-import { ArduinoAppFilesService } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
+import {
+  AppYamlProblem,
+  ArduinoAppFilesService,
+} from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
+import { TreeNode } from '@cloud-editor-mono/ui-components/lib/components-by-app/app-lab';
 
 import {
   CancelSearch,
+  CheckAppYaml,
   CreateFolder,
   GetFileContent,
   ImportFileToAppFromPath,
   ImportFolderToAppFromPath,
   IsLocalDirectory,
   ListDirectory,
+  LoadApp,
   RemoveFile,
   RenameFile,
   RenameFolder,
@@ -104,21 +110,44 @@ export const getAppFileContent: ArduinoAppFilesService['getAppFileContent'] =
     return GetFileContent(path);
   };
 
+const toTreeNodes = (entries: fs.FSNode[], relDirPath: string): TreeNode[] =>
+  entries.map((entry) => {
+    const node = mapFSNode(entry);
+    const path = relDirPath ? `${relDirPath}/${entry.name}` : entry.name;
+    // A shallow listing says nothing about a subfolder's contents, whereas
+    // mapFSNode reports the absent children as an empty folder.
+    return node.type === 'folder'
+      ? { ...node, path, children: null }
+      : { ...node, path };
+  });
+
 export const listAppDirectory: ArduinoAppFilesService['listAppDirectory'] =
   async function (appPath: string, relDirPath = '') {
-    const entries = await ListDirectory(
-      relDirPath ? `${appPath}/${relDirPath}` : appPath,
+    return toTreeNodes(
+      await ListDirectory(relDirPath ? `${appPath}/${relDirPath}` : appPath),
+      relDirPath,
     );
+  };
 
-    return entries.map((entry) => {
-      const node = mapFSNode(entry);
-      const path = relDirPath ? `${relDirPath}/${entry.name}` : entry.name;
-      // A shallow listing says nothing about a subfolder's contents, whereas
-      // mapFSNode reports the absent children as an empty folder.
-      return node.type === 'folder'
-        ? { ...node, path, children: null }
-        : { ...node, path };
-    });
+export const loadApp: ArduinoAppFilesService['loadApp'] = async function (
+  appPath: string,
+) {
+  const { dirs, files } = await LoadApp(appPath);
+  return {
+    dirs: new Map(
+      Object.entries(dirs).map(([dir, nodes]) => [
+        dir,
+        toTreeNodes(nodes, dir),
+      ]),
+    ),
+    files: new Map(Object.entries(files)),
+  };
+};
+
+export const checkAppYaml: ArduinoAppFilesService['checkAppYaml'] =
+  async function (text: string) {
+    const problem = await CheckAppYaml(text);
+    return problem ? (problem as AppYamlProblem) : null;
   };
 
 export const statAppPath: ArduinoAppFilesService['statAppPath'] =

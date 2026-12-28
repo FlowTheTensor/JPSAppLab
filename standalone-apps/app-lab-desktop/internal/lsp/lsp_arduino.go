@@ -2,6 +2,7 @@ package lsp
 
 import (
 	"app-lab-desktop/internal/board"
+	"app-lab-desktop/internal/sketchsupport"
 	"context"
 	"encoding/json"
 	"errors"
@@ -55,7 +56,8 @@ func (h *LSPHandler) initArduinoCliConfig() error {
 	// host language otherwise.
 	ensureArduinoCliLocale(arduinoCliPath, arduinoCliConfigPath)
 
-	if created {
+	// The files next to the program bring their own index.
+	if created && sketchsupport.Dir() == "" {
 		if err := updateArduinoCliIndex(context.Background(), "core", arduinoCliPath, arduinoCliConfigPath); err != nil {
 			return fmt.Errorf("failed to update arduino-cli core index: %w", err)
 		}
@@ -331,7 +333,27 @@ func installNativeCtags(dataDir, src string) error {
 	return nil
 }
 
+// SetAutomaticCoreUpdates says whether InstallArduinoCliCore looks for a newer core on its own. It is off at first: in a
+// classroom every laptop would fetch a new release at the same time.
+func (h *LSPHandler) SetAutomaticCoreUpdates(automatic bool) {
+	h.automaticCoreUpdates.Store(automatic)
+}
+
+// InstallArduinoCliCore installs the core that the help for sketches needs. An installed one stays as it is unless
+// automatic updates are on.
 func (h *LSPHandler) InstallArduinoCliCore() error {
+	return h.installArduinoCliCore(h.automaticCoreUpdates.Load())
+}
+
+// UpdateArduinoCliCore installs the newest core, because the user asked for it.
+func (h *LSPHandler) UpdateArduinoCliCore() error {
+	h.initArduinoCliConfigMu.Lock()
+	h.coreIndexRefreshed, h.libraryIndexRefreshed = false, false
+	h.initArduinoCliConfigMu.Unlock()
+	return h.installArduinoCliCore(true)
+}
+
+func (h *LSPHandler) installArduinoCliCore(update bool) error {
 	if err := h.initArduinoCliConfig(); err != nil {
 		return err
 	}
@@ -358,6 +380,18 @@ func (h *LSPHandler) InstallArduinoCliCore() error {
 	// its URL is gone, so no index update has to follow it.
 	if err := removeStaleArduinoCliAdditionalURLs(arduinoCliPath, arduinoCliConfigPath); err != nil {
 		slog.Warn("failed to clean up board manager urls", "error", err)
+	}
+	installed := isCoreInstalled(filepath.Join(getArduino15Path(), "data"), coreID)
+	if bundled := sketchsupport.Dir(); !installed && bundled != "" && coreID == sketchsupport.CoreID {
+		err := sketchsupport.Install(context.Background(), bundled, arduinoCliPath, arduinoCliConfigPath, getArduino15Path())
+		if err != nil {
+			slog.Error("failed to install the core that came with the program, downloading it", "error", err)
+		}
+		installed = err == nil
+	}
+	if !update && installed {
+		slog.Debug("keeping the installed core", "core", coreID)
+		return nil
 	}
 	h.refreshArduinoCliCoreIndex(arduinoCliPath, arduinoCliConfigPath)
 
@@ -424,6 +458,17 @@ func (h *LSPHandler) InstallArduinoCliCore() error {
 	}
 	slog.Debug("core is up to date", "core", coreID, "version", version)
 	return nil
+}
+
+// isCoreInstalled looks for the core where arduino-cli keeps it. arduino-cli writes installed.json last, so a core whose
+// installation was interrupted does not count.
+func isCoreInstalled(dataDir, coreID string) bool {
+	vendor, arch, ok := strings.Cut(coreID, ":")
+	if !ok {
+		return false
+	}
+	found, err := filepath.Glob(filepath.Join(dataDir, "packages", vendor, "hardware", arch, "*", "installed.json"))
+	return err == nil && len(found) > 0
 }
 
 // coreIndexRefreshTimeout bounds the core index refresh. A firewall that
@@ -499,12 +544,27 @@ func refreshArduinoCliIndex(refreshed *bool, kind string, timeout time.Duration,
 	return timedOut
 }
 
+const coreInstallAttempts = 3
+
+// A var so tests can shorten it.
+var coreInstallRetryWait = 2 * time.Second
+
 // installOrKeepArduinoCliCore installs spec. When a version is already
 // installed, a failed install keeps it and returns nil: the language server
 // works with the older core, and an upgrade fails for reasons the user cannot
 // fix from App Lab, such as an offline host or a stale library index.
 func installOrKeepArduinoCliCore(arduinoCliPath, arduinoCliConfigPath, spec, installedVersion string) error {
-	if err := installArduinoCliCore(arduinoCliPath, arduinoCliConfigPath, spec); err != nil {
+	// On a busy network the download often breaks off. arduino-cli keeps what is complete, so another try goes on from there.
+	var err error
+	for attempt := range coreInstallAttempts {
+		if attempt > 0 {
+			time.Sleep(coreInstallRetryWait)
+		}
+		if err = installArduinoCliCore(arduinoCliPath, arduinoCliConfigPath, spec); err == nil {
+			break
+		}
+	}
+	if err != nil {
 		if installedVersion == "" {
 			return err
 		}

@@ -6,6 +6,7 @@ const m = vi.hoisted(() => ({
   stored: new Map<string, unknown>(),
   // What a write that breaks off leaves behind.
   breaksOff: undefined as number | undefined,
+  whileLoading: undefined as (() => Promise<void>) | undefined,
 }));
 
 vi.mock(
@@ -15,6 +16,17 @@ vi.mock(
       m.files.has(path) ? { isDir: false } : null,
     getAppFileContent: async (path: string): Promise<string> =>
       m.files.get(path) ?? '',
+    loadApp: async (): Promise<unknown> => {
+      const files = new Map([['python/main.py', m.files.get(PATH)]]);
+      await m.whileLoading?.();
+      return {
+        dirs: new Map([
+          ['', [{ path: 'python', type: 'folder' }]],
+          ['python', [{ path: 'python/main.py', type: 'file' }]],
+        ]),
+        files,
+      };
+    },
     saveAppFile: async (path: string, text: string): Promise<void> => {
       if (m.breaksOff !== undefined) {
         m.files.set(path, text.slice(0, m.breaksOff));
@@ -52,6 +64,7 @@ describe('boardFiles', () => {
     m.files.clear();
     m.stored.clear();
     m.breaksOff = undefined;
+    m.whileLoading = undefined;
     m.files.set(PATH, 'old');
   });
 
@@ -134,5 +147,36 @@ describe('boardFiles', () => {
     m.breaksOff = undefined;
     expect(await files.setBoardFilesOnline(auq01)).toBe(1);
     expect(m.files.get(PATH)).toBe('other text');
+  });
+
+  it('knows the files of an app that was read as a whole, also without the board', async () => {
+    const files = await start();
+    expect(files.peekBoardFile(PATH)).toBeUndefined();
+    await files.loadBoardApp('/apps/blink');
+    expect(files.peekBoardFile(PATH)).toBe('old');
+    files.setBoardFilesOffline();
+    expect(await files.readBoardFile(PATH)).toBe('old');
+  });
+
+  it('keeps what was saved while the app was read', async () => {
+    const files = await start();
+    m.whileLoading = (): Promise<void> => files.saveBoardFile(PATH, 'newer');
+    await files.loadBoardApp('/apps/blink');
+    expect(files.peekBoardFile(PATH)).toBe('newer');
+  });
+
+  it('answers what exists from the app just read, and asks the board for the rest', async () => {
+    const files = await start();
+    await files.loadBoardApp('/apps/blink');
+    m.files.clear();
+    expect(await files.statBoardPath(PATH)).toEqual({ isDir: false });
+    expect(await files.statBoardPath('/apps/blink/python')).toEqual({
+      isDir: true,
+    });
+    expect(await files.statBoardPath('/apps/blink/sketch/a.ino')).toBeNull();
+    m.files.set('/apps/blink/new.py', '');
+    expect(await files.statBoardPath('/apps/blink/new.py')).toEqual({
+      isDir: false,
+    });
   });
 });

@@ -26,7 +26,7 @@ const BoardUpload: React.FC = () => {
     (state) => state.status !== 'connected',
   );
   const setView = useWorkspaceViewStore((state) => state.setView);
-  const { isUploading, error, asking, changed, upload, reset } =
+  const { isUploading, error, asking, changed, seconds, upload, reset } =
     useBoardUpload();
 
   if (!board) {
@@ -77,7 +77,10 @@ const BoardUpload: React.FC = () => {
         {isUploading
           ? formatMessage(messages.uploading)
           : changed !== undefined &&
-            formatMessage(messages.uploaded, { count: changed })}
+            formatMessage(messages.uploaded, {
+              count: changed,
+              seconds: seconds,
+            })}
       </span>
       {errorText && (
         <span role="alert" className={styles['error']}>

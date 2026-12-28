@@ -1,4 +1,3 @@
-import { statAppPath } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import { SelectableFileData } from '@cloud-editor-mono/ui-components/lib/components-by-app/app-lab';
 import { QueryKey, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -14,6 +13,7 @@ import {
   moveOpenFilesEntry,
   patchOpenFilesEntry,
 } from '../../../../services/openFilesStore';
+import { statBoardPath } from '../../../../store/boardFiles';
 import {
   isAbsoluteId,
   resolveAbsPath,
@@ -47,7 +47,7 @@ const findGoneIds = async (
 ): Promise<Set<string>> => {
   const gone = await Promise.all(
     ids.map((id) =>
-      statAppPath(resolveAbsPath(id, appPath)).then(
+      statBoardPath(resolveAbsPath(id, appPath)).then(
         (node) => (node ? undefined : id),
         () => undefined,
       ),

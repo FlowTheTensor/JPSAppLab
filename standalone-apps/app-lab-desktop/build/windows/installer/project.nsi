@@ -109,6 +109,14 @@ Section
 
     !insertmacro wails.files
 
+    # The package for the help with sketches, so that nobody has to download it. The build puts it here.
+    RMDir /r "$INSTDIR\sketch-support"
+    !if /FileExists "..\..\..\sketch-support\version.txt"
+        SetOutPath "$INSTDIR\sketch-support"
+        File /r "..\..\..\sketch-support\*.*"
+        SetOutPath $INSTDIR
+    !endif
+
     CreateShortcut "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
     CreateShortCut "$DESKTOP\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
 

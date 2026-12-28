@@ -108,6 +108,35 @@ func networkBoard(p *discovery.Port) (board.Board, bool) {
 	}, true
 }
 
+// usbNames keeps the names that were read over adb, so that the regular listing does not start adb each time.
+type usbNames struct {
+	mu    sync.Mutex
+	names map[string]string
+}
+
+var knownUSBNames usbNames
+
+// get reads the name of a board once. A board that did not answer yet is asked again.
+func (n *usbNames) get(serial string, read func(serial string) string) string {
+	n.mu.Lock()
+	name := n.names[serial]
+	n.mu.Unlock()
+	if name == "" {
+		name = read(serial)
+		n.set(serial, name)
+	}
+	return name
+}
+
+func (n *usbNames) set(serial, name string) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.names == nil {
+		n.names = map[string]string{}
+	}
+	n.names[serial] = name
+}
+
 func nameOverADB(serial string) string {
 	conn, err := adb.FromSerial(serial, "")
 	if err != nil {
@@ -340,7 +369,9 @@ func findBoards(ctx context.Context) ([]board.Board, error) {
 		}
 		return nil, err
 	}
-	return append(usbBoards(ports, nameOverADB), network...), nil
+	return append(usbBoards(ports, func(serial string) string {
+		return knownUSBNames.get(serial, nameOverADB)
+	}), network...), nil
 }
 
 var (

@@ -17,6 +17,14 @@ export const MockLspService: LspService = {
     return;
   },
 
+  async setAutomaticSketchSupportUpdates(): Promise<void> {
+    return;
+  },
+
+  async updateSketchSupport(): Promise<void> {
+    return;
+  },
+
   async sendLspMessage(): Promise<void> {
     return;
   },

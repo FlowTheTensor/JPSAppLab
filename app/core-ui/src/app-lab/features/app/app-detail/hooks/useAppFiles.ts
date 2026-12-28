@@ -1,7 +1,4 @@
-import {
-  CodeReloadCause,
-  statAppPath,
-} from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
+import { CodeReloadCause } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import {
   FileNode,
   TreeNode,
@@ -10,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { BoardScopedQuery } from '../../../../boardScopedQuery';
+import { statBoardPath } from '../../../../store/boardFiles';
 import { ListFailure, useAppFileTree } from './useAppFileTree';
 import { useFileContents } from './useFileContents';
 
@@ -88,7 +86,7 @@ export function useAppFiles({
       const exists = await Promise.all(
         DEFAULT_FILE_CANDIDATES.map(async (candidate) =>
           candidate.includes('/')
-            ? statAppPath(`${appPath}/${candidate}`).then(
+            ? statBoardPath(`${appPath}/${candidate}`).then(
                 (node) => !!node,
                 () => false,
               )

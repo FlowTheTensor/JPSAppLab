@@ -10,6 +10,7 @@ export type LocalFolderErrorCode =
   | 'ERR_LOCAL_NAME'
   | 'ERR_LOCAL_NO_ARCHIVE'
   | 'ERR_COPY_NOT_APP'
+  | 'ERR_COPY_APP_YAML'
   | 'ERR_COPY_TOO_LARGE'
   | 'ERR_COPY_BOARD_FULL'
   | 'ERR_LOCAL_FAILED';

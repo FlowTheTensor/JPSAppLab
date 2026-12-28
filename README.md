@@ -25,7 +25,9 @@ Installation ohne Fenster: `JPS-App-Lab-….exe /S`.
 - **Mit Namen verbinden:** zum Beispiel `auq-01.local`. Das Netzwerk wird nur auf Wunsch durchsucht.
 - **Verbindung weg?** Der Code bleibt offen und lässt sich weiter ändern. Die App verbindet sich von selbst
   wieder.
-- **Updates nur auf Wunsch:** Niemand muss im Unterricht auf ein Update warten.
+- **`app.yaml` bearbeiten**, auch direkt auf dem Board. Fehler werden gemeldet, bevor sie dort landen.
+- **Updates nur auf Wunsch:** Niemand muss im Unterricht auf ein Update warten. Das Hilfspaket für Sketche bringt
+  der Installer mit.
 - **Deutsche Oberfläche**, heller Modus für den Beamer und eine Schriftgröße, die sich im Editor ändern lässt.
 - **Digitaler Zwilling:** Link zum [UNO Q im Browser](https://flowthetensor.github.io/ArduinoDigZwilling/#unoq).
 
@@ -34,7 +36,7 @@ Patchnotes.
 
 ## Was noch offen ist
 
-- Vor dem Einsatz in der Klasse steht noch der Test mit einem echten UNO Q an.
+- Mit einem UNO Q am USB-Kabel ist das Programm ausprobiert, über WLAN und in der Klasse noch nicht.
 - Die Windows-Version wird automatisch gebaut. Für macOS, Linux und den UNO Q selbst gibt es noch kein
   fertiges Programm.
 

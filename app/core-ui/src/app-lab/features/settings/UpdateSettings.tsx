@@ -1,3 +1,4 @@
+import { updateSketchSupport } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
 import {
   Button,
   ButtonAppearance,
@@ -24,7 +25,7 @@ const messages = defineMessages({
   automaticInfo: {
     id: 'jps.settings.updates.automaticInfo',
     defaultMessage:
-      'While this is off, App Lab never looks for updates on its own and no update can stop you.',
+      'While this is off, App Lab never looks for updates on its own and no update can stop you. This includes the help for writing sketches.',
     description: 'Explanation of the switch for the automatic search',
   },
   board: {
@@ -71,6 +72,10 @@ const UpdateSettings: React.FC = () => {
   const search = async (): Promise<void> => {
     setIsSearching(true);
     setResult(undefined);
+    // Can take minutes and stops nobody from working, so it runs in the background.
+    updateSketchSupport().catch((err: unknown) =>
+      console.error('Failed to update the help for sketches', err),
+    );
     const found = await checkForUpdates(true);
     setIsSearching(false);
     setResult(found);

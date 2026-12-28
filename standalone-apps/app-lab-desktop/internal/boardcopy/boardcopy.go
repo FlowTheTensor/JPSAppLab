@@ -27,10 +27,13 @@ import (
 	"strings"
 
 	"github.com/arduino/arduino-app-cli/pkg/board/remote"
+
+	boardfs "app-lab-desktop/internal/fs"
 )
 
 const (
 	CodeNotApp   = "ERR_COPY_NOT_APP"
+	CodeAppYaml  = "ERR_COPY_APP_YAML"
 	CodeTooLarge = "ERR_COPY_TOO_LARGE"
 	CodeFull     = "ERR_COPY_BOARD_FULL"
 	CodeExists   = "ERR_LOCAL_EXISTS"
@@ -75,17 +78,25 @@ printf 'last\0'
 [ ! -f "$2" ] || cat "$2"
 printf 'end\0'`
 
-	// Everything is unpacked and complete before the first file of the app changes.
+	// The archive comes in on stdin, in base64 because adb on Windows rewrites line ends. One command does it all: each
+	// one costs a process on the laptop and a way to the board. Everything is unpacked and complete before the first file
+	// of the app changes. Over USB the script runs as root, and the folders must still belong to the board's user.
 	applyScript = `set -e
+own() { if [ "$(id -u)" = 0 ] && id "$user" >/dev/null 2>&1; then chown "$user:$user" "$@"; fi; }
+user=$4
+state=$(dirname "$3")
+uploads=$(dirname "$2")
+trap 'cd /; rm -rf "$3"' EXIT
+mkdir -p "$uploads" "$3"
+own "$state" "$uploads" "$3"
 cd "$3"
+base64 -d > upload.tgz
 gzip -t upload.tgz
 tar -xzf upload.tgz
 mkdir -p "$1"
 (cd "$1" && xargs -0 -r rm -f --) < deleted
 cp -a --remove-destination files/. "$1"/
 mv -f list "$2"
-cd /
-rm -rf "$3"
 sync`
 
 	packScript = `set -e
@@ -209,6 +220,34 @@ func parseScan(out []byte) (boardState, error) {
 
 func run(ctx context.Context, conn remote.RemoteConn, script string, args ...string) ([]byte, error) {
 	out, err := conn.GetCmd("sh", append([]string{"-c", script, "sh"}, args...)...).Output(ctx)
+	return checked(out, err)
+}
+
+// runWithInput runs script like run and sends it input, in base64.
+func runWithInput(conn remote.RemoteConn, input []byte, script string, args ...string) ([]byte, error) {
+	stdin, stdout, stderr, closer, err := conn.GetCmd("sh", append([]string{"-c", script, "sh"}, args...)...).Interactive()
+	if err != nil {
+		return nil, err
+	}
+	go func() {
+		// A failed write ends the input early. The script notices that, so its exit status tells.
+		encoder := base64.NewEncoder(base64.StdEncoding, stdin)
+		_, _ = encoder.Write(input)
+		_ = encoder.Close()
+		_ = stdin.Close()
+	}()
+	var problems []byte
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		problems, _ = io.ReadAll(stderr)
+	}()
+	out, _ := io.ReadAll(stdout)
+	<-done
+	return checked(append(out, problems...), closer())
+}
+
+func checked(out []byte, err error) ([]byte, error) {
 	if err == nil {
 		return out, nil
 	}
@@ -256,6 +295,10 @@ func Upload(ctx context.Context, conn remote.RemoteConn, appsDir, root string, f
 	if err != nil {
 		return result, err
 	}
+	// The board shows an app without a name, too, but drops one that it cannot read.
+	if problem := boardfs.CheckAppYaml(string(local["app.yaml"])); problem != nil && problem.Kind != "name" {
+		return result, &Error{CodeAppYaml, fmt.Sprintf("app.yaml has a problem (%s) in line %d", problem.Kind, problem.Line)}
+	}
 	appDir := path.Join(appsDir, folder)
 	out, err := run(ctx, conn, scanScript, appDir, listPath(appsDir, folder))
 	if err != nil {
@@ -300,25 +343,19 @@ func Upload(ctx context.Context, conn remote.RemoteConn, appsDir, root string, f
 		return result, nil
 	}
 
+	result.Conflicts = []string{}
+	if len(write) == 0 && len(remove) == 0 && maps.Equal(list, board.last) {
+		return result, nil // the board has it all already
+	}
+
 	archive, err := pack(write, remove, list)
 	if err != nil {
 		return result, err
 	}
-	if _, err := makeStateDir(conn, appsDir, "uploads"); err != nil {
+	incoming := path.Join(path.Dir(appsDir), ".jps-app-lab", "incoming-"+rand.Text())
+	if _, err = runWithInput(conn, archive, applyScript, appDir, listPath(appsDir, folder), incoming, boardUser); err != nil {
 		return result, err
 	}
-	incoming, err := makeStateDir(conn, appsDir, "incoming-"+rand.Text())
-	if err != nil {
-		return result, err
-	}
-	if err = conn.WriteFile(bytes.NewReader(archive), path.Join(incoming, "upload.tgz")); err == nil {
-		_, err = run(ctx, conn, applyScript, appDir, listPath(appsDir, folder), incoming)
-	}
-	if err != nil {
-		_ = conn.Remove(incoming)
-		return result, err
-	}
-	result.Conflicts = []string{}
 	result.Written, result.Deleted = len(write), len(remove)
 	return result, nil
 }

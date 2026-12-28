@@ -11,13 +11,17 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import { resetModuleScopedState } from '../../../../../../lib/app-components/app-lab/utils';
 import {
-  hasDraft,
+  isUnsent,
   onDraftSettled,
+  peekBoardFile,
   readBoardFile,
 } from '../../../../store/boardFiles';
 import { isAbsoluteId, resolveAbsPath } from './filePaths';
 
 export const GET_FILE_CONTENT_QUERY_KEY = 'get-file-content';
+
+// Files shown from memory whose text on the board is still being read, by absolute path.
+const checking = new Map<string, Promise<void>>();
 
 type UseFileContentsParams = {
   appPath?: string;
@@ -52,14 +56,42 @@ export function useFileContents({
       if (!isAbsoluteId(id) && !currentAppPath) return;
       const absPath = resolveAbsPath(id, currentAppPath);
       // The buffer holds text the board does not have yet.
-      if (hasDraft(absPath) && getCodeSubjects().has(id)) return;
+      if (isUnsent(absPath) && getCodeSubjects().has(id)) return;
 
-      const content = await queryClient.fetchQuery({
-        queryKey: [GET_FILE_CONTENT_QUERY_KEY, absPath],
-        queryFn: () => readBoardFile(absPath),
-        staleTime: 0,
-        gcTime: 0,
-      });
+      const read = (): Promise<string> =>
+        queryClient.fetchQuery({
+          queryKey: [GET_FILE_CONTENT_QUERY_KEY, absPath],
+          queryFn: () => readBoardFile(absPath),
+          staleTime: 0,
+          gcTime: 0,
+        });
+
+      const running = checking.get(absPath);
+      if (running) {
+        await running;
+        if (cause === 'refetch') return;
+      }
+
+      // Show what is known at once, and replace it only if the board has something else and nobody typed.
+      const shown = getCodeSubjects().has(id)
+        ? undefined
+        : peekBoardFile(absPath);
+      if (shown !== undefined) {
+        setCodeSubjects({ path: id, content: shown });
+        getUnsavedFilesSubjectNext(id, isUnsent(absPath));
+        const check = read()
+          .then((content) => {
+            const subject$ = getCodeSubjects().get(id);
+            if (content !== shown && subject$?.getValue().value === shown) {
+              reloadCodeSubject(id, content, cause);
+            }
+          })
+          .finally(() => checking.delete(absPath));
+        checking.set(absPath, check);
+        return check;
+      }
+
+      const content = await read();
 
       // Already open → override its buffer in place (new instanceId) so the
       // editor reloads the doc without replacing the subject; otherwise create.
@@ -68,7 +100,7 @@ export function useFileContents({
       } else {
         setCodeSubjects({ path: id, content });
       }
-      getUnsavedFilesSubjectNext(id, hasDraft(absPath));
+      getUnsavedFilesSubjectNext(id, isUnsent(absPath));
     },
     [hasAppPath, queryClient],
   );

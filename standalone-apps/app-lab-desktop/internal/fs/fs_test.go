@@ -136,15 +136,18 @@ func TestStatPathRetriesARefusedSession(t *testing.T) {
 // readConn serves one board file; closeErr is what the transport reports when the read ends.
 type readConn struct {
 	remote.RemoteConn
-	info     remote.FileInfo
-	statErr  error
+	readErr  error
 	content  string
 	closeErr error
 }
 
-func (c readConn) Stats(string) (remote.FileInfo, error) { return c.info, c.statErr }
+// catFolder is how both transports report a folder.
+var catFolder = fmt.Errorf("%w: cat: /apps/demo/f: Is a directory", errors.New("exit status 1"))
 
 func (c readConn) ReadFile(string) (io.ReadCloser, error) {
+	if c.readErr != nil {
+		return nil, c.readErr
+	}
 	return remote.WithCloser{Reader: strings.NewReader(c.content), CloseFun: func() error { return c.closeErr }}, nil
 }
 
@@ -160,8 +163,8 @@ func TestReadBoardFile(t *testing.T) {
 		{"a file", readConn{content: "x"}, "x", nil},
 		{"a file over SSH, whose close reports EOF", readConn{content: "x", closeErr: io.EOF}, "x", nil},
 		{"a file cat could not read", readConn{closeErr: exit1}, "", exit1},
-		{"a missing file", readConn{statErr: fs.ErrNotExist}, "", fs.ErrNotExist},
-		{"a folder, or a link to one", readConn{info: remote.FileInfo{IsDir: true}}, "", syscall.EISDIR},
+		{"a missing file", readConn{readErr: fs.ErrNotExist}, "", fs.ErrNotExist},
+		{"a folder, or a link to one", readConn{readErr: catFolder}, "", syscall.EISDIR},
 	} {
 		if got, err := ReadBoardFile(c.conn, "/apps/demo/f"); got != c.want || !errors.Is(err, c.wantErr) {
 			t.Errorf("%s: got %q, %v; want %q, %v", c.name, got, err, c.want, c.wantErr)
@@ -171,7 +174,7 @@ func TestReadBoardFile(t *testing.T) {
 
 // The editor opens what the file tree lists, and the tree lists a link to a folder as a file: opening it panicked.
 func TestGetFileContentRefusesAFolder(t *testing.T) {
-	if _, err := GetFileContent("/apps/demo/lnk", readConn{info: remote.FileInfo{IsDir: true}}, nil); !errors.Is(err, syscall.EISDIR) {
+	if _, err := GetFileContent("/apps/demo/lnk", readConn{readErr: catFolder}, nil); !errors.Is(err, syscall.EISDIR) {
 		t.Errorf("err = %v, want EISDIR", err)
 	}
 	if got, err := GetFileContent("/apps/demo/README.md", readConn{content: "# Demo"}, nil); err != nil || got != "# Demo" {

@@ -5,7 +5,11 @@ import {
   TreeNode,
 } from '@cloud-editor-mono/ui-components/lib/components-by-app/app-lab';
 
-import { ArduinoAppFilesService } from './arduinoAppFilesService.type';
+import {
+  AppSnapshot,
+  AppYamlProblem,
+  ArduinoAppFilesService,
+} from './arduinoAppFilesService.type';
 
 const APP_ROOT = '/myapp';
 
@@ -284,6 +288,14 @@ export const MockArduinoAppFilesService: ArduinoAppFilesService = {
     return childrenOf(folder).map((child) =>
       child.type === 'folder' ? { ...child, children: null } : { ...child },
     );
+  },
+
+  async loadApp(): Promise<AppSnapshot> {
+    return { dirs: new Map(), files: new Map() };
+  },
+
+  async checkAppYaml(): Promise<AppYamlProblem | null> {
+    return null;
   },
 
   async statAppPath(path: string): Promise<{ isDir: boolean } | null> {

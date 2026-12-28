@@ -1349,7 +1349,7 @@
   "jps.localFolder.uploadBoardLost": "Die Verbindung zum Board ist unterbrochen. Die App versucht, sich wieder zu verbinden.",
   "jps.localFolder.uploadNoBoard": "Zum Hochladen brauchst du ein verbundenes Board.",
   "jps.localFolder.uploadTarget": "Board: {board}",
-  "jps.localFolder.uploaded": "{count, plural, =0 {Auf dem Board ist schon alles aktuell.} one {1 Datei wurde übertragen.} other {# Dateien wurden übertragen.}}",
+  "jps.localFolder.uploaded": "{count, plural, =0 {Auf dem Board ist schon alles aktuell} one {1 Datei wurde übertragen} other {# Dateien wurden übertragen}} ({seconds, number, ::.0} s).",
   "jps.localFolder.uploading": "Wird hochgeladen …",
   "jps.localFolder.useOther": "Die vom Computer nehmen",
   "jps.localFolder.where": "Im Ordner: {folder}",
@@ -1361,7 +1361,7 @@
   "jps.settings.patchNotes": "Patchnotes",
   "jps.settings.title": "Einstellungen",
   "jps.settings.updates.automatic": "Beim Verbinden mit einem Board nach Updates suchen",
-  "jps.settings.updates.automaticInfo": "Solange das aus ist, sucht App Lab nie von selbst nach Updates, und kein Update hält dich auf.",
+  "jps.settings.updates.automaticInfo": "Solange das aus ist, sucht App Lab nie von selbst nach Updates, und kein Update hält dich auf. Das gilt auch für die Schreibhilfe für Sketche.",
   "jps.settings.updates.board": "Updates für das Board",
   "jps.settings.updates.failed": "Die Suche hat nicht geklappt. Prüfe die Internetverbindung des Boards.",
   "jps.settings.updates.noBoard": "Dafür muss ein Board mit Internetzugang verbunden sein.",
@@ -1632,5 +1632,11 @@
   "useLatestBrickVersionDialog.bodyDescription": "Du verwendest dann immer die neueste installierte Version dieses Bricks.",
   "useLatestBrickVersionDialog.bodyTitle": "Immer die neueste Version von „{brickName}“ verwenden?",
   "useLatestBrickVersionDialog.confirmButton": "Neueste Version verwenden",
-  "useLatestBrickVersionDialog.title": "Immer die neueste Version verwenden"
+  "useLatestBrickVersionDialog.title": "Immer die neueste Version verwenden",
+  "jps.runtime.runFinished": "In {seconds} s gestartet",
+  "jps.appYaml.line": "Die app.yaml ist noch nicht gespeichert: In Zeile {line} stimmt etwas nicht.",
+  "jps.appYaml.syntax": "Die app.yaml ist noch nicht gespeichert: Sie ist nicht richtig geschrieben.",
+  "jps.appYaml.name": "Die app.yaml ist noch nicht gespeichert: Die App braucht einen Namen (name).",
+  "jps.appYaml.port": "Die app.yaml ist noch nicht gespeichert: Ein Port muss zwischen 1 und 65535 liegen.",
+  "jps.localFolder.errorAppYaml": "Es wurde nichts hochgeladen: In der app.yaml ist ein Fehler. Prüfe die Ports, die Bricks und die Einrückung."
 }

@@ -592,6 +592,15 @@ export let listAppDirectory: ArduinoAppFilesService['listAppDirectory'] =
     throw new Error('listAppDirectory method not implemented');
   };
 
+export let loadApp: ArduinoAppFilesService['loadApp'] = async function () {
+  throw new Error('loadApp method not implemented');
+};
+
+export let checkAppYaml: ArduinoAppFilesService['checkAppYaml'] =
+  async function () {
+    throw new Error('checkAppYaml method not implemented');
+  };
+
 export let statAppPath: ArduinoAppFilesService['statAppPath'] =
   async function () {
     throw new Error('statAppPath method not implemented');
@@ -693,6 +702,8 @@ export const setArduinoAppFilesService = (
   service: ArduinoAppFilesService,
 ): void => {
   listAppDirectory = service.listAppDirectory;
+  loadApp = service.loadApp;
+  checkAppYaml = service.checkAppYaml;
   statAppPath = service.statAppPath;
   getAppFileContent = service.getAppFileContent;
   saveAppFile = service.saveAppFile;

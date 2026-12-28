@@ -1,9 +1,13 @@
 import {
   getAppFileContent,
+  loadApp,
   saveAppFile,
   statAppPath,
 } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
-import { Board } from '@cloud-editor-mono/ui-components/lib/components-by-app/app-lab';
+import {
+  Board,
+  TreeNode,
+} from '@cloud-editor-mono/ui-components/lib/components-by-app/app-lab';
 import { create } from 'zustand';
 
 import {
@@ -58,6 +62,13 @@ let boardKey: string | undefined;
 let online = true;
 // What the board held when a file was last read or saved.
 const known = new Map<string, string>();
+// The folders of the app opened last, good for the questions that come up while it opens.
+const SNAPSHOT_MS = 10_000;
+let snapshot:
+  | { appPath: string; dirs: Map<string, TreeNode[]>; at: number }
+  | undefined;
+// Texts that are not to go to the board as they are, such as an app.yaml with a mistake.
+const held = new Map<string, string>();
 const settling = new Map<string, Promise<void>>();
 
 // Boards set up from one image can share a serial number, so the name counts, too.
@@ -91,6 +102,16 @@ const settled = (event: Settled): void =>
   listeners.forEach((listener) => listener(event));
 
 export const hasDraft = (path: string): boolean => path in getState().drafts;
+
+/** Keeps `text` for this session without sending it; undefined ends that. */
+export const holdBoardFile = (path: string, text: string | undefined): void => {
+  if (text === undefined) held.delete(path);
+  else held.set(path, text);
+};
+
+/** Whether the board does not have the latest text of the file. */
+export const isUnsent = (path: string): boolean =>
+  hasDraft(path) || held.has(path);
 
 const write = async (path: string, text: string): Promise<void> => {
   await saveAppFile(path, text);
@@ -162,6 +183,8 @@ const settle = (path: string): Promise<void> => {
 
 /** Reads a file of the connected board. Text that is not on the board yet comes first. */
 export const readBoardFile = async (path: string): Promise<string> => {
+  const heldText = held.get(path);
+  if (heldText !== undefined) return heldText;
   const draft = getState().drafts[path];
   if (draft) return draft.text;
   const last = known.get(path);
@@ -169,6 +192,51 @@ export const readBoardFile = async (path: string): Promise<string> => {
   const content = await getAppFileContent(path);
   known.set(path, content);
   return content;
+};
+
+/** What is known of a file without asking the board. The board may hold something newer. */
+export const peekBoardFile = (path: string): string | undefined =>
+  held.get(path) ?? getState().drafts[path]?.text ?? known.get(path);
+
+/** Reads an app as a whole, so that its files are there at once later. Resolves to its folders. */
+export const loadBoardApp = async (
+  appPath: string,
+): Promise<Map<string, TreeNode[]>> => {
+  const board = boardKey;
+  const before = new Map(known);
+  const { dirs, files } = await loadApp(appPath);
+  if (board !== boardKey) throw new Error('the board was changed');
+  files.forEach((content, rel) => {
+    const path = `${appPath}/${rel}`;
+    // Read or saved in the meantime, so what is known is newer.
+    if (known.get(path) === before.get(path)) known.set(path, content);
+  });
+  snapshot = { appPath, dirs, at: Date.now() };
+  return dirs;
+};
+
+/** Like statAppPath. While an app opens, it answers from what was just read. */
+export const statBoardPath = async (
+  path: string,
+): Promise<{ isDir: boolean } | null> => {
+  if (
+    snapshot &&
+    Date.now() - snapshot.at < SNAPSHOT_MS &&
+    path.startsWith(`${snapshot.appPath}/`)
+  ) {
+    const names = path.slice(snapshot.appPath.length + 1).split('/');
+    let dir = '';
+    for (let i = 0; i < names.length; i++) {
+      const nodes = snapshot.dirs.get(dir);
+      if (!nodes) break;
+      dir = names.slice(0, i + 1).join('/');
+      const node = nodes.find((n) => n.path === dir);
+      // Gone, or made since: the board knows.
+      if (!node) break;
+      if (i === names.length - 1) return { isDir: node.type === 'folder' };
+    }
+  }
+  return statAppPath(path);
 };
 
 /** Saves a file on the connected board. Rejects while the text is only on this computer. */
@@ -213,6 +281,8 @@ export const setBoardFilesOnline = async (board: Board): Promise<number> => {
     const stored = (await getStored<Draft[]>(key)) ?? [];
     // A save that failed before the board was known here belongs to the board before.
     known.clear();
+    held.clear();
+    snapshot = undefined;
     boardKey = key;
     setState({
       drafts: Object.fromEntries(stored.map((draft) => [draft.path, draft])),

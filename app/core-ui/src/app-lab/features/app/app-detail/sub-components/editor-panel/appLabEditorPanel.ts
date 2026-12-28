@@ -55,11 +55,13 @@ import { saveBoardFile } from '../../../../../store/boardFiles';
 import { useEditorFontSizeStore } from '../../../../../store/editorFontSize';
 import { isAbsoluteId, splitFileName } from '../../hooks/filePaths';
 import { resolveNewTabInsertion } from '../../hooks/tabInsertion';
+import { APP_YAML_PATH } from '../../hooks/useAppFiles';
 import { metaFromPath } from '../../hooks/useEditorFileMeta';
 import { keepMovedBuffer } from '../../hooks/useFileOperations';
 import { usePreviewFileId } from '../../hooks/usePreviewFileId';
 import { EditorPanelLogicParams } from './appLabEditorPanel.type';
 import { messages } from './messages';
+import { useSaveAppYaml } from './useSaveAppYaml';
 
 // Tracks whether the code subject for `fileId` has a value yet. Used to
 // gate the per-panel editor skeleton: the file's content subject is the
@@ -124,7 +126,8 @@ function getDataFromFile(
   return () => selectedFileValue;
 }
 
-const READONLY_FILE_IDS = ['app.yaml', 'sketch/sketch.yaml'];
+// The library manager writes sketch.yaml.
+const READONLY_FILE_IDS = ['sketch/sketch.yaml'];
 
 // Must keep a stable identity: `gutter` is a dependency of the extension-reconcile effect in
 // `createUseCodeMirrorHook`, so an object literal reconciles the editor on every render.
@@ -1376,6 +1379,7 @@ export const useCreateEditorPanelLogic: UseCreateEditorPanelLogic = function (
     moveTabToOtherPanel,
   ]);
 
+  const saveAppYaml = useSaveAppYaml(appId);
   const { mutateAsync: saveSketchFileQuery } = useMutation({
     mutationFn: async (payload?: {
       fileId?: string;
@@ -1388,7 +1392,11 @@ export const useCreateEditorPanelLogic: UseCreateEditorPanelLogic = function (
 
       const { fileId: path, code: content } = payload;
       try {
-        await saveBoardFile(`${appPath}/${path}`, content);
+        if (path === APP_YAML_PATH) {
+          await saveAppYaml(`${appPath}/${path}`, content);
+        } else {
+          await saveBoardFile(`${appPath}/${path}`, content);
+        }
       } catch (error) {
         return Promise.reject(
           new Error(`Failed to save sketch file: ${error}`),

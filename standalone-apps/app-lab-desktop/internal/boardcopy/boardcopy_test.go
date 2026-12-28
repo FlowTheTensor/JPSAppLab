@@ -1,13 +1,16 @@
 package boardcopy
 
 import (
+	"crypto/rand"
 	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
 
+	"github.com/arduino/arduino-app-cli/pkg/board/remote"
 	"github.com/arduino/arduino-app-cli/pkg/board/remote/local"
 )
 
@@ -99,6 +102,50 @@ func TestUploadKeepsWhatTheBoardMade(t *testing.T) {
 	}
 }
 
+// Each command costs time on the way to the board, above all over Wi-Fi.
+type countingConn struct {
+	local.LocalConnection
+	commands int
+}
+
+func (c *countingConn) GetCmd(cmd string, args ...string) remote.Cmder {
+	c.commands++
+	return c.LocalConnection.GetCmd(cmd, args...)
+}
+
+func TestUploadTakesFewCommands(t *testing.T) {
+	b := newBench(t)
+	// More than a pipe holds, so that sending and answering overlap.
+	b.write(b.root, "big.bin", strings.Repeat(rand.Text(), 20000))
+	for _, want := range []int{2, 1} { // look and write, then only look
+		conn := &countingConn{}
+		if _, err := Upload(b.Context(), conn, b.apps, b.root, false); err != nil {
+			t.Fatal(err)
+		}
+		if conn.commands != want {
+			t.Errorf("%d commands, want %d", conn.commands, want)
+		}
+	}
+}
+
+func TestApplyLeavesTheAppAloneWhenTheUploadBreaksOff(t *testing.T) {
+	b := newBench(t)
+	b.upload(false)
+	archive, err := pack(map[string][]byte{"python/main.py": []byte("two")}, nil, hashes{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	incoming := filepath.Join(b.apps, "../.jps-app-lab/incoming-x")
+	_, err = runWithInput(&local.LocalConnection{}, archive[:len(archive)/2], applyScript, b.board(), listPath(b.apps, "Uebung 1"), incoming, boardUser)
+	if err == nil {
+		t.Error("half an archive was accepted")
+	}
+	b.want(b.board(), "python/main.py", "one")
+	if _, err := os.Stat(incoming); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("left on the board: %v", err)
+	}
+}
+
 func TestUploadAsksBeforeItLosesAChangeOnTheBoard(t *testing.T) {
 	b := newBench(t)
 	b.write(b.root, "gone.py", "x")
@@ -177,5 +224,15 @@ func TestFolderName(t *testing.T) {
 		if got := FolderName(filepath.Join("a", in)); got != want {
 			t.Errorf("FolderName(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestUploadRefusesABrokenAppYaml(t *testing.T) {
+	b := newBench(t)
+	b.write(b.root, "app.yaml", "name: x\nports: [80\n")
+	_, err := Upload(t.Context(), &local.LocalConnection{}, b.apps, b.root, false)
+	var coded *Error
+	if !errors.As(err, &coded) || coded.Code != CodeAppYaml {
+		t.Errorf("err = %v, want %s", err, CodeAppYaml)
 	}
 }

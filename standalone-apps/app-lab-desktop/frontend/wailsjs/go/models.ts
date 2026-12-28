@@ -771,6 +771,34 @@ export namespace flasher {
 
 export namespace fs {
 	
+	export class AppYamlProblem {
+	    kind: string;
+	    line: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new AppYamlProblem(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.kind = source["kind"];
+	        this.line = source["line"];
+	    }
+	}
+	export class AppSnapshot {
+	    dirs: Record<string, Array<FSNode>>;
+	    files: Record<string, string>;
+	
+	    static createFrom(source: any = {}) {
+	        return new AppSnapshot(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.dirs = source["dirs"];
+	        this.files = source["files"];
+	    }
+	}
 	export class FSNode {
 	    name: string;
 	    path: string;

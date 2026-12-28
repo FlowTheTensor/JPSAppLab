@@ -12,8 +12,10 @@ import {
   ListLspFiles,
   ListLspSketchFiles,
   SendLSPMessage,
+  SetAutomaticSketchSupportUpdates,
   StartLSP,
   StopAllLSP,
+  UpdateSketchSupport,
 } from '../../wailsjs/go/app/App';
 
 export const isLspEnabled: LspService['isLspEnabled'] = async function () {
@@ -58,6 +60,16 @@ export const listLspFiles: LspService['listLspFiles'] = async function (
 ) {
   return ListLspFiles(workspaceDir, relDir);
 };
+
+export const setAutomaticSketchSupportUpdates: LspService['setAutomaticSketchSupportUpdates'] =
+  async function (isAutomatic: boolean) {
+    return SetAutomaticSketchSupportUpdates(isAutomatic);
+  };
+
+export const updateSketchSupport: LspService['updateSketchSupport'] =
+  async function () {
+    return UpdateSketchSupport();
+  };
 
 export const sendLspMessage: LspService['sendLspMessage'] = async function (
   lspId: LspId,
