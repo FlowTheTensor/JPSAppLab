@@ -1,6 +1,6 @@
 Digitaler Zwilling und Labor aus https://github.com/FlowTheTensor/ArduinoDigZwilling
-Stand: c149bb9e32809130894f48d717ac26fa024d6198
+Stand: 4973e7b5b47b71434edc7d30ea5502030857df1c
 Lizenzen: LICENSE, lib/acorn-LICENSE, lib/codemirror/LICENSE
 
 Für JPS App Lab geändert von dev-utils/zwilling/holen.mjs: nur der UNO Q, keine Schriften aus dem Internet,
-die eingebaute LED leuchtet bei LOW wie auf dem Board, Speichern über das Programm.
+Speichern über das Programm.

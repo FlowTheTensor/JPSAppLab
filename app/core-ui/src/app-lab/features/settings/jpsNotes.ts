@@ -32,6 +32,13 @@ interface PatchNotes {
 export const PATCH_NOTES: PatchNotes[] = [
   {
     notes: [
+      'Die eingebaute LED leuchtet jetzt auch auf dem simulierten UNO Q. Sichtbar. Bei einer LED ist das von Vorteil.',
+      'Sie leuchtet sogar bei LOW, genau wie beim echten Board. Das ist kein Fehler, das hat sich jemand so ausgedacht.',
+    ],
+  },
+  {
+    version: '2026-12-29_v1',
+    notes: [
       'Der digitale Zwilling wohnt jetzt im Programm statt im Browser. Er braucht sogar kein Internet mehr. Damit ist er vielen Menschen voraus.',
       'Neuer Knopf „Simulieren“ im Tab „Lokal“: Neben dem Editor erscheint ein UNO Q mit Steckbrett und führt den eigenen Sketch aus. „Ich hatte kein Board“ ist damit auch erledigt.',
       'Die Schaltung liegt als schaltung.json im Ordner der App. Man kann sie sogar abgeben. Pünktlich, theoretisch.',

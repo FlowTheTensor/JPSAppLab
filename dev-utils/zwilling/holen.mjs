@@ -73,8 +73,6 @@ const pages = {
 const { BOARDS } = await import(pathToFileURL(path.join(from, 'boards.js')));
 const board = BOARDS.find(({ id }) => id === BOARD);
 
-// Die eingebaute LED des UNO Q leuchtet bei LOW, siehe das Beispiel „Blink“ von Arduino:
-// https://github.com/arduino/app-bricks-examples
 const sources = {
   'boards.js': () => `export const BOARDS = ${JSON.stringify([board])};\n`,
   'labor/labor.js': (text) =>
@@ -99,38 +97,6 @@ const sources = {
       ],
       ['\nstart();\n', '\nwindow.einbau.start(start);\n'],
       ['window.__labor = { L,', 'window.__labor = { codeLesen, codeSetzen, L,'],
-      [
-        'L.ledIntern = z.modus === "OUTPUT" && z.wert;',
-        'L.ledIntern = z.modus === "OUTPUT" && !z.wert;',
-      ],
-      ['return L.ledIntern ? 1 : 0;', 'return L.ledIntern ? 0 : 1;'],
-      [
-        '${L.ledIntern ? \'<span class="h">HIGH',
-        '${L.pinZustand.LED_INTERN.wert ? \'<span class="h">HIGH',
-      ],
-    ]),
-  'labor/beispiele.js': (text) =>
-    change('beispiele.js', text, [
-      [
-        'digitalWrite(LED_BUILTIN, HIGH);   // LED an',
-        'digitalWrite(LED_BUILTIN, LOW);    // LED an (beim UNO Q leuchtet sie bei LOW)',
-      ],
-      [
-        'digitalWrite(LED_BUILTIN, LOW);    // LED aus',
-        'digitalWrite(LED_BUILTIN, HIGH);   // LED aus',
-      ],
-      [
-        'digitalWrite(LED_BUILTIN, zustand);',
-        'digitalWrite(LED_BUILTIN, !zustand);   // die LED leuchtet bei LOW',
-      ],
-      [
-        '    digitalWrite(LED_BUILTIN, HIGH);\n',
-        '    digitalWrite(LED_BUILTIN, LOW);    // LED an\n',
-      ],
-      [
-        '    digitalWrite(LED_BUILTIN, LOW);\n',
-        '    digitalWrite(LED_BUILTIN, HIGH);   // LED aus\n',
-      ],
     ]),
 };
 
@@ -203,6 +169,6 @@ Stand: ${commit}
 Lizenzen: LICENSE, lib/acorn-LICENSE, lib/codemirror/LICENSE
 
 Für JPS App Lab geändert von dev-utils/zwilling/holen.mjs: nur der UNO Q, keine Schriften aus dem Internet,
-die eingebaute LED leuchtet bei LOW wie auf dem Board, Speichern über das Programm.
+Speichern über das Programm.
 `,
 );
