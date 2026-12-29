@@ -220,7 +220,11 @@ const LocalFolder: React.FC = () => {
         </div>
         <BoardUpload key={root} />
         <div className={styles['upload']}>
-          {!simulated && <span>{formatMessage(twinMessages.hint)}</span>}
+          <span>
+            {formatMessage(
+              simulated ? twinMessages.noPython : twinMessages.hint,
+            )}
+          </span>
           <Button
             size={ButtonSize.XSmall}
             variant={ButtonVariant.Secondary}

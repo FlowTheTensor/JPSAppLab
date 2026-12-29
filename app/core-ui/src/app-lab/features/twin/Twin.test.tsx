@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -43,13 +43,38 @@ describe('Twin', () => {
   beforeEach(() => {
     localStorage.clear();
     openLinkExternal.mockClear();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(new Response(`<html lang="de">${url}`)),
+      ),
+    );
     useThemeStore.setState({ theme: 'light' });
   });
 
-  it('keeps the frame, which runs sketches, away from the app', () => {
-    const { frame } = show();
-    expect(frame.getAttribute('src')).toBe('/zwilling/pinout.html?hell');
+  it('keeps the frame, which runs sketches, away from the app', async () => {
+    const { frame, say } = show();
+    // The release policy blocks frames with an address, so the page has to be embedded.
+    expect(frame.hasAttribute('src')).toBe(false);
     expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin');
+    await waitFor(() =>
+      expect(frame.srcdoc).toBe(
+        '<html data-optionen="hell" lang="de">/zwilling/pinout.html',
+      ),
+    );
+    say('seite', { name: '../index' });
+    say('seite', { name: 'labor' });
+    await waitFor(() => expect(frame.srcdoc).toContain('/zwilling/labor.html'));
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('says so when the page is missing', async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response('', { status: 404 }));
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    show();
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'could not be loaded',
+    );
   });
 
   it('keeps the circuit of the lab for the next time', () => {
@@ -65,14 +90,18 @@ describe('Twin', () => {
     ]);
   });
 
-  it('runs the sketch of the folder and hands over its circuit', () => {
+  it('runs the sketch of the folder and hands over its circuit', async () => {
     const onCircuit = vi.fn();
     const { frame, sent, say } = show({
       sketch: 'void setup() {}',
       parts: [],
       onCircuit,
     });
-    expect(frame.getAttribute('src')).toBe('/zwilling/labor.html?app&hell');
+    await waitFor(() =>
+      expect(frame.srcdoc).toBe(
+        '<html data-optionen="app hell" lang="de">/zwilling/labor.html',
+      ),
+    );
     say('bereit');
     expect(sent[0]).toMatchObject({
       daten: { speicher: { [NAME]: { teile: [], code: 'void setup() {}' } } },

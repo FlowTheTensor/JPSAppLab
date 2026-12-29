@@ -32,6 +32,13 @@ interface PatchNotes {
 export const PATCH_NOTES: PatchNotes[] = [
   {
     notes: [
+      'Der digitale Zwilling wird jetzt sogar angezeigt. Bisher hat ihn das Programm unter Windows selbst blockiert. Sicherheit geht vor, auch vor Funktion.',
+      'Beim Knopf „Simulieren“ steht jetzt, dass Python dort nicht läuft. Vorher durfte man das selbst herausfinden.',
+    ],
+  },
+  {
+    version: '2026-12-29_v2',
+    notes: [
       'Die eingebaute LED leuchtet jetzt auch auf dem simulierten UNO Q. Sichtbar. Bei einer LED ist das von Vorteil.',
       'Sie leuchtet sogar bei LOW, genau wie beim echten Board. Das ist kein Fehler, das hat sich jemand so ausgedacht.',
     ],

@@ -19,12 +19,19 @@ export const twinMessages = defineMessages({
   },
   hint: {
     id: 'jps.twin.hint',
-    defaultMessage: 'No board at hand? Run the sketch in the simulation.',
+    defaultMessage:
+      'No board at hand? Run the sketch in the simulation. Python does not run there.',
     description: 'Text above the button that starts the simulation',
+  },
+  noPython: {
+    id: 'jps.twin.noPython',
+    defaultMessage: 'The simulation only runs the sketch, not Python.',
+    description: 'Text above the button that closes the simulation',
   },
   noSketch: {
     id: 'jps.twin.noSketch',
-    defaultMessage: 'This folder has no sketch (.ino) that could be simulated.',
+    defaultMessage:
+      'This folder has no sketch (.ino) that could be simulated. The simulation cannot run Python.',
     description: 'Shown when the simulation is started without a sketch',
   },
   brokenCircuit: {
@@ -33,6 +40,12 @@ export const twinMessages = defineMessages({
       '{file} cannot be read. The circuit is not saved until you repair or delete the file.',
     description:
       'Shown above the simulation when the file with the circuit has a mistake',
+  },
+  failed: {
+    id: 'jps.twin.failed',
+    defaultMessage: 'The digital twin could not be loaded.',
+    description:
+      'Shown instead of the simulated board when its page is missing',
   },
   resize: {
     id: 'jps.twin.resize',

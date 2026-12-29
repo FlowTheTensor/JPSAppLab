@@ -1641,8 +1641,10 @@
   "jps.twin.title": "Digitaler Zwilling des UNO Q",
   "jps.twin.simulate": "Simulieren",
   "jps.twin.close": "Simulation schließen",
-  "jps.twin.hint": "Kein Board zur Hand? Teste den Sketch in der Simulation.",
-  "jps.twin.noSketch": "In diesem Ordner gibt es keinen Sketch (.ino), der sich simulieren lässt.",
+  "jps.twin.hint": "Kein Board zur Hand? Teste den Sketch in der Simulation. Python läuft dort nicht.",
+  "jps.twin.noPython": "Die Simulation führt nur den Sketch aus, kein Python.",
+  "jps.twin.noSketch": "In diesem Ordner gibt es keinen Sketch (.ino), der sich simulieren lässt. Python kann die Simulation nicht ausführen.",
   "jps.twin.brokenCircuit": "{file} ist nicht lesbar. Die Schaltung wird erst wieder gespeichert, wenn du die Datei reparierst oder löschst.",
+  "jps.twin.failed": "Der digitale Zwilling ließ sich nicht laden.",
   "jps.twin.resize": "Ziehen ändert die Breite der Simulation"
 }

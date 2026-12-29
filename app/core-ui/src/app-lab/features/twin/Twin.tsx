@@ -11,6 +11,7 @@ export const LAB_ENTRY = 'arduino-labor-unoq';
 const STORAGE_KEY = 'jps:twin';
 const MAX_CHARS = 1_000_000;
 
+type Page = 'labor' | 'pinout';
 export type TwinEntries = Record<string, unknown>;
 
 const loadEntries = (): TwinEntries => {
@@ -50,11 +51,39 @@ const Twin: React.FC<TwinProps> = ({ lab }: TwinProps) => {
   const frame = useRef<HTMLIFrameElement>(null);
   const latest = useRef(lab);
   latest.current = lab;
-  // Fixed for the life of the frame: another address would load it again.
-  const [src] = useState(() => {
-    const query = [lab && 'app', isLight && 'hell'].filter(Boolean).join('&');
-    return `/zwilling/${lab ? 'labor' : 'pinout'}.html${query && `?${query}`}`;
-  });
+  const [page, setPage] = useState<Page>(lab ? 'labor' : 'pinout');
+  const [html, setHtml] = useState<string>();
+  const [failed, setFailed] = useState(false);
+
+  // The page is fetched here and handed to the frame as a whole. The release policy (csp_policy.go) forbids frames
+  // with an address, and WebView2 does not pass requests of a cut-off frame on to Wails.
+  useEffect(() => {
+    let current = true;
+    // As it is when the page opens: a later change must not load the page again.
+    const options = [
+      latest.current && 'app',
+      useThemeStore.getState().theme === 'light' && 'hell',
+    ].filter(Boolean);
+    setFailed(false);
+    fetch(`/zwilling/${page}.html`)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.text();
+      })
+      .then((text) => {
+        if (!current) return;
+        setHtml(
+          text.replace('<html ', `<html data-optionen="${options.join(' ')}" `),
+        );
+      })
+      .catch((error) => {
+        console.error('The digital twin could not be loaded', error);
+        if (current) setFailed(true);
+      });
+    return (): void => {
+      current = false;
+    };
+  }, [page]);
 
   const send = useCallback(
     (kind: string, data: unknown): void =>
@@ -94,6 +123,10 @@ const Twin: React.FC<TwinProps> = ({ lab }: TwinProps) => {
         ) {
           latest.current.onCircuit(wert.teile);
         }
+      } else if (data?.zwilling === 'seite') {
+        if (content?.name === 'labor' || content?.name === 'pinout') {
+          setPage(content.name);
+        }
       } else if (data?.zwilling === 'oeffnen') {
         const url = String(content?.url);
         if (url.startsWith('https://')) openLinkExternal(url);
@@ -110,12 +143,16 @@ const Twin: React.FC<TwinProps> = ({ lab }: TwinProps) => {
     if (sketch !== undefined) send('code', { code: sketch });
   }, [sketch, send]);
 
+  if (failed) {
+    return <p role="alert">{formatMessage(messages.failed)}</p>;
+  }
+
   return (
     <iframe
       ref={frame}
       className={styles['twin']}
       title={formatMessage(messages.title)}
-      src={src}
+      srcDoc={html}
       sandbox="allow-scripts allow-downloads"
     />
   );

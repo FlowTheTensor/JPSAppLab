@@ -3,19 +3,23 @@
 // JavaScript ausgeführt und darf deshalb nicht an das Programm herankommen. Alles läuft über Nachrichten.
 (function () {
   'use strict';
-  var suche = new URLSearchParams(location.search);
   var imProgramm = window.parent !== window;
   var html = document.documentElement;
+  // Trägt das Programm ein (Twin.tsx), eine Adresse mit Angaben hat die eingebettete Seite nicht.
+  var optionen = (html.dataset.optionen || '').split(' ');
   var speicher = {};
   var startFunktion = null;
   var geladen = null;
 
   html.setAttribute(
     'data-farbschema-standard',
-    suche.has('hell') ? 'hell' : 'dunkel',
+    optionen.includes('hell') ? 'hell' : 'dunkel',
   );
   // „app“: Das Labor steht neben dem Editor von JPS App Lab und führt dessen Sketch aus.
-  if (suche.has('app')) html.classList.add('neben-editor');
+  if (optionen.includes('app')) html.classList.add('neben-editor');
+
+  // Die eingebettete Seite hat keine eigene Adresse, der Browser würde das Ändern mit einem Fehler ablehnen.
+  history.replaceState = function () {};
 
   function senden(art, daten) {
     window.parent.postMessage({ zwilling: art, daten: daten }, '*');
@@ -115,9 +119,7 @@
       if (imProgramm) senden('oeffnen', { url: link.href });
     } else if (link.closest('#modusWahl')) {
       e.preventDefault();
-      location.href =
-        link.getAttribute('href').split('#')[0] +
-        (window.farbschema.istDunkel() ? '' : '?hell');
+      senden('seite', { name: link.getAttribute('href').split('.')[0] });
     }
   });
 })();

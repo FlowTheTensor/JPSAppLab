@@ -137,26 +137,50 @@ const [app, labor] = await Promise.all([
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
-for (const [name, text] of Object.entries({
-  ...pages,
-  'app.js': app,
-  'labor.js': labor,
-})) {
-  writeFileSync(path.join(OUT, name), text);
+
+// Alles steckt in einer Datei je Seite. WebView2 reicht Wails keine Anfragen aus einem abgeschotteten Rahmen
+// weiter, nachladen kann die Seite also nichts. Das Programm holt sie selbst und bettet sie ein (Twin.tsx).
+const own = (name) => readFileSync(path.join(HERE, name), 'utf8');
+const files = {
+  'app.js': () => app,
+  'labor.js': () => labor,
+  'einbau.js': () => own('einbau.js'),
+  'einbau.css': () => own('einbau.css'),
+};
+const load = (name) => (files[name] ?? (() => read(name)))();
+const embed = (html) => {
+  const whole = html
+    .replace(/<link rel="icon"[^>]*>\n/, '')
+    .replace(
+      /<link rel="stylesheet" href="([^"]+)">/g,
+      (_, name) => `<style>\n${load(name)}</style>`,
+    )
+    .replace(
+      /<img src="([^"]+\.png)"/g,
+      (_, name) =>
+        `<img src="data:image/png;base64,${readFileSync(
+          path.join(from, name),
+        ).toString('base64')}"`,
+    )
+    .replace(
+      /<script src="([^"]+)"><\/script>/g,
+      (_, name) =>
+        `<script>\n${load(name).replace(
+          /<(?=\/script|!--)/gi,
+          '\\x3C',
+        )}</script>`,
+    );
+  const left = /<(?:script|link|img)[^>]*(?:src|href)="(?!data:)[^>]*>/.exec(
+    whole,
+  );
+  if (left) throw new Error(`Wird nachgeladen: ${left[0]}`);
+  return whole;
+};
+for (const [name, html] of Object.entries(pages)) {
+  writeFileSync(path.join(OUT, name), embed(html));
 }
-for (const name of [
-  'LICENSE',
-  'img/favicon.svg',
-  'img/logoschulecyber-klein.png',
-  'lib/acorn.js',
-  'lib/acorn-LICENSE',
-  'lib/codemirror',
-  'lib/farbschema.js',
-]) {
+for (const name of ['LICENSE', 'lib/acorn-LICENSE', 'lib/codemirror/LICENSE']) {
   cpSync(path.join(from, name), path.join(OUT, name), { recursive: true });
-}
-for (const name of ['einbau.js', 'einbau.css']) {
-  cpSync(path.join(HERE, name), path.join(OUT, name));
 }
 
 const commit = execFileSync('git', ['-C', from, 'rev-parse', 'HEAD'], {
