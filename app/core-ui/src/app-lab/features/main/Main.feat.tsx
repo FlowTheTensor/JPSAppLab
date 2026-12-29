@@ -30,6 +30,7 @@ import FooterBar from '../footer-bar/FooterBar.feat';
 import LocalFolder from '../local-folder/LocalFolder.feat';
 import SettingsView from '../settings/SettingsView';
 import Setup from '../setup/Setup.feat';
+import Twin from '../twin/Twin';
 import LeaveBoardDialog from '../workspace-tabs/LeaveBoardDialog';
 import WorkspaceTabs from '../workspace-tabs/WorkspaceTabs';
 import { useMainLogic } from './main.logic';
@@ -144,6 +145,11 @@ const AppLabMain: React.FC = () => {
           {showTabs && view === 'local' && (
             <div className={styles['view']}>
               <LocalFolder />
+            </div>
+          )}
+          {showTabs && view === 'twin' && (
+            <div className={styles['view']}>
+              <Twin />
             </div>
           )}
           {showTabs && view === 'settings' && (

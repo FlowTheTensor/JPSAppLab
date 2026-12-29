@@ -15,6 +15,7 @@ export const FEATURES = [
   'Verbindet sich danach sogar von selbst wieder. Das Kabel einstecken muss man allerdings noch selbst.',
   'Zwingt niemandem ein Update auf. 60 Minuten Ladebalken gelten jetzt nicht mehr als Unterrichtsinhalt.',
   'Hat sogar einen digitalen Zwilling. Der liegt nie zu Hause auf dem Schreibtisch.',
+  'Simuliert den eigenen Sketch sogar mit Steckbrett, LEDs und Tastern. Was dabei durchbrennt, muss niemand nachbestellen.',
   'Hat sogar einen hellen Modus. Gut für den Beamer, pädagogisch wertvoll, und die letzte Reihe ist auch wieder wach.',
   'Spricht sogar Deutsch. Im Deutschunterricht wäre das Mindestanforderung.',
   'Die Einstellungen gibt es sogar ohne Board. Die Sprache umzustellen ist überraschenderweise kein Hardwareproblem.',
@@ -30,6 +31,17 @@ interface PatchNotes {
 // Die neueste Version zuerst.
 export const PATCH_NOTES: PatchNotes[] = [
   {
+    notes: [
+      'Der digitale Zwilling wohnt jetzt im Programm statt im Browser. Er braucht sogar kein Internet mehr. Damit ist er vielen Menschen voraus.',
+      'Neuer Knopf „Simulieren“ im Tab „Lokal“: Neben dem Editor erscheint ein UNO Q mit Steckbrett und führt den eigenen Sketch aus. „Ich hatte kein Board“ ist damit auch erledigt.',
+      'Die Schaltung liegt als schaltung.json im Ordner der App. Man kann sie sogar abgeben. Pünktlich, theoretisch.',
+      'LEDs ohne Vorwiderstand brennen in der Simulation durch. Das kostet sogar nichts, außer Würde.',
+      'Python, Bridge und LED-Matrix kann die Simulation nicht. Sie sagt es wenigstens, statt so zu tun.',
+      'Das Schullogo hängt jetzt immer oben rechts, sogar im Tab „Lokal“. Falls jemand vergisst, wo er gerade sitzt.',
+    ],
+  },
+  {
+    version: '2026-12-28_v1',
     notes: [
       'Die app.yaml lässt sich jetzt auch direkt auf dem Board bearbeiten. Eine Textdatei in einem Texteditor ändern, ganz ohne SSH und nano. Das Original hielt das für zu gewagt.',
       'Steht in der app.yaml Unsinn, nennt das Programm sogar die Zeile und behält die Datei bei sich, bis sie stimmt. Das Board wirft die App sonst beleidigt aus der Liste.',

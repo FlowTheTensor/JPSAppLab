@@ -1379,7 +1379,6 @@
   "jps.workspaceTabs.network": "Netzwerkerkundung",
   "jps.workspaceTabs.settings": "Einstellungen",
   "jps.workspaceTabs.twin": "Digitaler Zwilling",
-  "jps.workspaceTabs.twinHint": "Öffnet den digitalen Zwilling des UNO Q im Browser",
   "jps.workspaceTabs.unsavedStay": "Hier bleiben",
   "jps.workspaceTabs.unsavedSwitch": "Trotzdem wechseln",
   "jps.workspaceTabs.unsavedText": "Deine letzten Änderungen konnten noch nicht auf dem verbundenen Board gespeichert werden. Wenn du jetzt wechselst, gehen sie verloren.",
@@ -1638,5 +1637,12 @@
   "jps.appYaml.syntax": "Die app.yaml ist noch nicht gespeichert: Sie ist nicht richtig geschrieben.",
   "jps.appYaml.name": "Die app.yaml ist noch nicht gespeichert: Die App braucht einen Namen (name).",
   "jps.appYaml.port": "Die app.yaml ist noch nicht gespeichert: Ein Port muss zwischen 1 und 65535 liegen.",
-  "jps.localFolder.errorAppYaml": "Es wurde nichts hochgeladen: In der app.yaml ist ein Fehler. Prüfe die Ports, die Bricks und die Einrückung."
+  "jps.localFolder.errorAppYaml": "Es wurde nichts hochgeladen: In der app.yaml ist ein Fehler. Prüfe die Ports, die Bricks und die Einrückung.",
+  "jps.twin.title": "Digitaler Zwilling des UNO Q",
+  "jps.twin.simulate": "Simulieren",
+  "jps.twin.close": "Simulation schließen",
+  "jps.twin.hint": "Kein Board zur Hand? Teste den Sketch in der Simulation.",
+  "jps.twin.noSketch": "In diesem Ordner gibt es keinen Sketch (.ino), der sich simulieren lässt.",
+  "jps.twin.brokenCircuit": "{file} ist nicht lesbar. Die Schaltung wird erst wieder gespeichert, wenn du die Datei reparierst oder löschst.",
+  "jps.twin.resize": "Ziehen ändert die Breite der Simulation"
 }

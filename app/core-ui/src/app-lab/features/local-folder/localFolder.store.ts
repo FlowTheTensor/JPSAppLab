@@ -22,6 +22,7 @@ import { create } from 'zustand';
 const SAVE_DELAY_MS = 1000;
 const SESSION_KEY = 'jps:local-folder';
 const FIRST_FILE = 'python/main.py';
+const SKETCH_FILE = 'sketch/sketch.ino';
 
 export interface LocalFile {
   // The text in the editor, with \n line ends.
@@ -196,15 +197,20 @@ const dropPath = (gone: string): void =>
     };
   });
 
-export const selectLocalFile = async (path: string): Promise<void> => {
+const loadFile = async (path: string): Promise<void> => {
   const { root, files } = get();
-  if (!root) return;
+  if (!root || files[path]) return;
+  const content = await readLocalFile(root, path);
+  // Someone else may have loaded it meanwhile, and the user may have typed in it.
+  if (get().root !== root || get().files[path]) return;
+  set((state) => ({ files: { ...state.files, [path]: fromDisk(content) } }));
+};
+
+export const selectLocalFile = async (path: string): Promise<void> => {
+  if (!get().root) return;
   set({ error: undefined, selected: path });
-  if (files[path]) return;
   try {
-    const content = await readLocalFile(root, path);
-    if (get().root !== root) return;
-    set((state) => ({ files: { ...state.files, [path]: fromDisk(content) } }));
+    await loadFile(path);
   } catch (err) {
     if (get().selected === path) {
       set({ selected: undefined, error: errorCode(err) });
@@ -292,6 +298,55 @@ export const unpackAndShowLocalApp = async (
     set({ error: errorCode(err) });
     return undefined;
   }
+};
+
+/** Loads a sketch of the folder and `extra`, if there is such a file. Resolves to the path of the sketch. */
+export const loadSketch = async (
+  extra: string,
+): Promise<string | undefined> => {
+  await listDir('');
+  const top = get().children[''] ?? [];
+  if (top.some((node) => node.isDir && node.name === 'sketch')) {
+    await listDir('sketch');
+  }
+  const sketches = [...(get().children.sketch ?? []), ...top].filter(
+    (node) => !node.isDir && node.name.endsWith('.ino'),
+  );
+  const sketch =
+    sketches.find((node) => node.path === SKETCH_FILE) ?? sketches[0];
+  if (!sketch) return undefined;
+  await loadFile(sketch.path);
+  if (top.some((node) => !node.isDir && node.name === extra)) {
+    await loadFile(extra);
+  }
+  return sketch.path;
+};
+
+// One after the other, so that the file is only created once and the last text wins.
+let generated: Promise<void> = Promise.resolve();
+
+/** Saves a file at the top of the folder that the app writes itself, and shows the new text in an editor that has it open. */
+export const saveGeneratedFile = (
+  path: string,
+  text: string,
+): Promise<void> => {
+  const { root } = get();
+  generated = generated.then(async () => {
+    if (!root || get().root !== root) return;
+    try {
+      if (!get().files[path]) {
+        await createLocalPath(root, path, false);
+        await loadFile(path);
+        await listDir('');
+      }
+      if (get().root !== root) return;
+      updateFile(path, { instanceId: uniqueId('local') });
+      editLocalFile(path, text);
+    } catch (err) {
+      set({ error: errorCode(err) });
+    }
+  });
+  return generated;
 };
 
 /** Reads the folder again, for changes made outside the app. Edits that are not saved stay. */

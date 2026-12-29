@@ -1,0 +1,64 @@
+/* Anpassungen für JPS App Lab. Hell und dunkel schaltet das Programm um, und es gibt nur den UNO Q. */
+#boardWahl,
+.farbschema-platz {
+  display: none !important;
+}
+
+/* Neben dem Editor: oben das Steckbrett, unten Start, Monitor und Pins */
+html.neben-editor .topbar,
+html.neben-editor .pinned-logo,
+html.neben-editor #trennerSeite,
+html.neben-editor #abdocken,
+html.neben-editor #codeSeite section:first-child h2,
+html.neben-editor #editor,
+html.neben-editor #trennerEditor,
+html.neben-editor #beispiel,
+html.neben-editor #exportieren,
+html.neben-editor #importieren {
+  display: none !important;
+}
+
+html.neben-editor body {
+  overflow: hidden;
+}
+
+html.neben-editor #labor {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(180px, 36%);
+  height: 100vh;
+}
+
+html.neben-editor #codeSeite {
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+
+html.neben-editor #codeInhalt {
+  overflow-y: auto;
+  padding: 0 10px 16px;
+}
+
+/* Start und Stopp bleiben beim Blättern sichtbar. */
+html.neben-editor #codeSeite section:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 0.5rem 0.7rem;
+}
+
+html.neben-editor .laufleiste {
+  margin: 0;
+}
+
+html.neben-editor #monitor {
+  height: 90px;
+}
+
+html.neben-editor #warnungen {
+  right: 12px;
+}
+
+/* Ohne die Ränder, die sonst jede Seitenleiste der Seite hat */
+#codeSeite {
+  padding: 0;
+}

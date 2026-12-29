@@ -24,12 +24,7 @@ export const workspaceTabsMessages = defineMessages({
   twin: {
     id: 'jps.workspaceTabs.twin',
     defaultMessage: 'Digital twin',
-    description: 'Link to a simulated UNO Q on a web page',
-  },
-  twinHint: {
-    id: 'jps.workspaceTabs.twinHint',
-    defaultMessage: 'Opens the digital twin of the UNO Q in the browser',
-    description: 'Tooltip of the link to the simulated UNO Q',
+    description: 'Tab with a simulated UNO Q',
   },
   board: {
     id: 'jps.workspaceTabs.board',

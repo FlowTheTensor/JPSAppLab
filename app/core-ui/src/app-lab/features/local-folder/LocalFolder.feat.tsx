@@ -1,4 +1,5 @@
 import { createLocalApp } from '@cloud-editor-mono/domain/src/services/services-by-app/app-lab';
+import { jpsSchoolLogo } from '@cloud-editor-mono/images/assets/images';
 import {
   Button,
   ButtonAppearance,
@@ -11,8 +12,10 @@ import { useEffect, useState } from 'react';
 
 import { useBoardLifecycleStore } from '../../store/boardLifecycle';
 import { sendAppLabNotification } from '../notifications';
+import { twinMessages } from '../twin/messages';
 import BoardAppsDialog from './BoardAppsDialog';
 import BoardUpload from './BoardUpload';
+import { CIRCUIT_FILE } from './circuit';
 import styles from './local-folder.module.scss';
 import LocalEditor from './LocalEditor';
 import LocalFileTree from './LocalFileTree';
@@ -22,17 +25,20 @@ import {
   deleteLocalNode,
   errorCode,
   flushLocalFiles,
+  loadSketch,
   parentOf,
   pickAndShowLocalFolder,
   refreshLocalFolder,
   renameLocalNode,
   restoreLocalFolder,
+  selectLocalFile,
   showLocalFolder,
   unpackAndShowLocalApp,
   useLocalFolderStore,
 } from './localFolder.store';
 import LocalNameDialog from './LocalNameDialog';
 import { localFolderMessages as messages } from './messages';
+import Simulation from './Simulation';
 import { useLocalError } from './useLocalError';
 
 type DialogKind =
@@ -54,6 +60,8 @@ const LocalFolder: React.FC = () => {
     useLocalFolderStore();
   const board = useBoardLifecycleStore((state) => state.selectedConnectedBoard);
   const [dialog, setDialog] = useState<DialogKind>();
+  // The sketch in the simulation, which is open while there is one.
+  const [simulated, setSimulated] = useState<string>();
   const closeDialog = (): void => setDialog(undefined);
 
   useEffect(() => {
@@ -70,6 +78,25 @@ const LocalFolder: React.FC = () => {
       flush();
     };
   }, []);
+
+  useEffect(() => setSimulated(undefined), [root]);
+
+  const simulate = async (): Promise<void> => {
+    try {
+      const sketch = await loadSketch(CIRCUIT_FILE);
+      if (!sketch) {
+        sendAppLabNotification({
+          message: formatMessage(twinMessages.noSketch),
+          variant: 'warning',
+        });
+        return;
+      }
+      setSimulated(sketch);
+      await selectLocalFile(sketch);
+    } catch (err) {
+      useLocalFolderStore.setState({ error: errorCode(err) });
+    }
+  };
 
   const notice = error && (
     <div role="alert" className={styles['notice']}>
@@ -98,6 +125,7 @@ const LocalFolder: React.FC = () => {
   if (!root) {
     return (
       <div className={styles['start']}>
+        {jpsSchoolLogo}
         <h1>{formatMessage(messages.title)}</h1>
         <p>{formatMessage(messages.intro)}</p>
         <div className={styles['start-actions']}>
@@ -191,6 +219,20 @@ const LocalFolder: React.FC = () => {
           </Button>
         </div>
         <BoardUpload key={root} />
+        <div className={styles['upload']}>
+          {!simulated && <span>{formatMessage(twinMessages.hint)}</span>}
+          <Button
+            size={ButtonSize.XSmall}
+            variant={ButtonVariant.Secondary}
+            onClick={(): void =>
+              simulated ? setSimulated(undefined) : void simulate()
+            }
+          >
+            {formatMessage(
+              simulated ? twinMessages.close : twinMessages.simulate,
+            )}
+          </Button>
+        </div>
         <div className={styles['actions']}>
           <Button
             size={ButtonSize.XSmall}
@@ -231,7 +273,14 @@ const LocalFolder: React.FC = () => {
       {selected && file ? (
         <LocalEditor key={file.instanceId} path={selected} file={file} />
       ) : (
-        <p className={styles['hint']}>{formatMessage(messages.pickFile)}</p>
+        <div className={styles['hint']}>
+          {jpsSchoolLogo}
+          <p>{formatMessage(messages.pickFile)}</p>
+        </div>
+      )}
+
+      {simulated && files[simulated] && (
+        <Simulation key={simulated} sketchPath={simulated} />
       )}
 
       {(dialog === 'file' || dialog === 'folder') && (

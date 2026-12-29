@@ -178,7 +178,11 @@
 }
 
 .hint {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
   margin: 0;
   padding: 24px;
   color: var(--text-subtle, #c9d2d2);
@@ -210,6 +214,25 @@
 .code {
   flex: 1;
   min-height: 0;
+}
+
+// Takes the pointer from the frame next to it while the user drags.
+.divider {
+  flex: 0 0 6px;
+  background: var(--border-subtle);
+  cursor: col-resize;
+  touch-action: none;
+
+  &:hover {
+    background: var(--border-accent, #25c2c7);
+  }
+}
+
+.simulation {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 320px;
 }
 
 .notice {

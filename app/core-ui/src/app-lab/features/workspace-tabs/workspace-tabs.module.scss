@@ -53,6 +53,18 @@
   }
 }
 
+.logo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-left: 8px;
+
+  img {
+    width: auto;
+    height: calc(var(--workspace-tabs-height) - 4px);
+  }
+}
+
 .board {
   overflow: hidden;
   text-overflow: ellipsis;

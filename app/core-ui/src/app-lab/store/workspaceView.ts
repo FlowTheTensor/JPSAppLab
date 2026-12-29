@@ -6,6 +6,7 @@ export type WorkspaceView =
   | 'direct'
   | 'network'
   | 'board'
+  | 'twin'
   | 'settings';
 
 // Kept while the app reloads itself, e.g. when a board is lost, but not for the next start.
@@ -41,9 +42,9 @@ export const useWorkspaceViewStore = create<WorkspaceViewStore>((set, get) => ({
     const { view, viewBehindSettings, setView } = get();
     const isInSettings = view === 'settings';
     const current = isInSettings ? viewBehindSettings : view;
-    // A board that has just been connected is what the user wants to see, unless they went on to a local folder.
+    // A board that has just been connected is what the user wants to see, unless they went on to a local folder or the twin.
     const next =
-      isConnected && current !== 'local'
+      isConnected && current !== 'local' && current !== 'twin'
         ? 'board'
         : !isConnected && current === 'board'
         ? 'direct'

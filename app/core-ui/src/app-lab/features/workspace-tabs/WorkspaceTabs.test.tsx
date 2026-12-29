@@ -1,12 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-const openLinkExternal = vi.hoisted(() => vi.fn());
-vi.mock(
-  '@cloud-editor-mono/domain/src/services/services-by-app/app-lab',
-  () => ({ openLinkExternal }),
-);
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { useThemeStore } from '../../providers/theme/theme';
 import { useBoardLifecycleStore } from '../../store/boardLifecycle';
@@ -33,22 +27,20 @@ describe('WorkspaceTabs', () => {
     useBoardLifecycleStore.setState({ selectedConnectedBoard: undefined });
   });
 
-  it('shows three tabs without a board and switches between them', () => {
+  it('shows the tabs without a board and switches between them', () => {
     renderTabs();
-    expect(names()).toHaveLength(3);
+    expect(names()).toHaveLength(4);
+    expect(screen.getByAltText('Jakob-Preh-Schule')).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button')[0]);
     expect(useWorkspaceViewStore.getState().view).toBe('local');
     fireEvent.click(screen.getAllByRole('button')[2]);
     expect(useWorkspaceViewStore.getState().view).toBe('network');
   });
 
-  it('opens the digital twin in the browser and stays where it is', () => {
+  it('opens the digital twin', () => {
     renderTabs();
-    fireEvent.click(screen.getByRole('link'));
-    expect(openLinkExternal).toHaveBeenCalledWith(
-      'https://flowthetensor.github.io/ArduinoDigZwilling/#unoq',
-    );
-    expect(useWorkspaceViewStore.getState().view).toBe('direct');
+    fireEvent.click(screen.getByRole('button', { name: 'Digital twin' }));
+    expect(useWorkspaceViewStore.getState().view).toBe('twin');
   });
 
   it('switches the theme and opens the settings without a board', () => {
@@ -71,8 +63,8 @@ describe('WorkspaceTabs', () => {
       selectedConnectedBoard: { name: 'auq-01' } as never,
     });
     renderTabs();
-    expect(names()[3]).toContain('auq-01');
-    fireEvent.click(screen.getAllByRole('button')[3]);
+    expect(names()[4]).toContain('auq-01');
+    fireEvent.click(screen.getAllByRole('button')[4]);
     expect(useWorkspaceViewStore.getState().view).toBe('board');
   });
 });

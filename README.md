@@ -29,7 +29,10 @@ Installation ohne Fenster: `JPS-App-Lab-….exe /S`.
 - **Updates nur auf Wunsch:** Niemand muss im Unterricht auf ein Update warten. Das Hilfspaket für Sketche bringt
   der Installer mit.
 - **Deutsche Oberfläche**, heller Modus für den Beamer und eine Schriftgröße, die sich im Editor ändern lässt.
-- **Digitaler Zwilling:** Link zum [UNO Q im Browser](https://flowthetensor.github.io/ArduinoDigZwilling/#unoq).
+- **Digitaler Zwilling des UNO Q** direkt im Programm, auch ohne Internet. Es gibt ihn auch als
+  [Webseite](https://flowthetensor.github.io/ArduinoDigZwilling/#unoq).
+- **Sketch simulieren:** Neben dem Editor führt ein Steckbrett mit LEDs, Widerständen und Tastern den eigenen Sketch
+  aus. Python, die Bridge und die LED-Matrix brauchen weiter ein echtes Board.
 
 Die weniger ernste Fassung dieser Liste steht in der App ganz unten in den Einstellungen, zusammen mit den
 Patchnotes.

@@ -88,10 +88,12 @@ import {
   editLocalFile,
   flushLocalFiles,
   keepLocalFolderForReload,
+  loadSketch,
   refreshLocalFolder,
   renameLocalNode,
   resolveLocalConflict,
   restoreLocalFolder,
+  saveGeneratedFile,
   showLocalFolder,
   unpackAndShowLocalApp,
   useLocalFolderStore,
@@ -221,5 +223,36 @@ describe('local folder', () => {
       hasModels: true,
     });
     expect(state()).toMatchObject({ root: '/apps/dice', error: undefined });
+  });
+
+  it('finds the sketch of an app and of a plain sketch folder', async () => {
+    expect(await loadSketch('schaltung.json')).toBeUndefined();
+    disk.set('blink.ino', 'plain');
+    expect(await loadSketch('schaltung.json')).toBe('blink.ino');
+    disk.set('sketch/a.ino', 'other');
+    disk.set('sketch/sketch.ino', 'app');
+    disk.set('schaltung.json', '{}');
+    expect(await loadSketch('schaltung.json')).toBe('sketch/sketch.ino');
+    expect(state().files['sketch/sketch.ino'].text).toBe('app');
+    expect(state().files['schaltung.json'].text).toBe('{}');
+    // The user still sees the file they chose.
+    expect(state().selected).toBe(MAIN);
+  });
+
+  it('creates a generated file once and keeps the last text', async () => {
+    await Promise.all([
+      saveGeneratedFile('schaltung.json', '1'),
+      saveGeneratedFile('schaltung.json', '12'),
+    ]);
+    await flushLocalFiles();
+    expect(disk.get('schaltung.json')).toBe('12');
+    expect(state().children[''].map(({ name }) => name)).toContain(
+      'schaltung.json',
+    );
+
+    const late = saveGeneratedFile('schaltung.json', '3');
+    useLocalFolderStore.setState({ root: '/apps/other', files: {} });
+    await late;
+    expect(disk.get('schaltung.json')).toBe('12');
   });
 });

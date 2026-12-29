@@ -14,6 +14,7 @@ und ist kein Produkt von Arduino. Grundlage ist die Original-Version 0.13.0.
 - 2026-12-28: schnelleres Hochladen und Verbinden, Hilfspaket für Sketche nur auf Wunsch neu
 - 2026-12-28: app.yaml auch direkt auf dem Board bearbeiten, Apps vom Board auf einmal laden
 - 2026-12-28: Hilfspaket für Sketche im Installer
+- 2026-12-29: digitaler Zwilling und Simulation im Programm, Schullogo in jeder Ansicht
 
 Die Änderungen je Version stehen in `app/core-ui/src/app-lab/features/settings/jpsNotes.ts`.
 
@@ -38,9 +39,19 @@ Der Anzeigename steht überall als "JPS App Lab". In Git Bash:
 
 Nach einem Update vom Original zeigt `git grep -n "Arduino App Lab"`, ob neue Stellen dazugekommen sind.
 
+## Digitaler Zwilling
+
+Der Zwilling kommt aus dem Repo [ArduinoDigZwilling](https://github.com/FlowTheTensor/ArduinoDigZwilling). Eine neue
+Fassung kommt so ins Programm (den Ordner `ui-packages/images/public/zwilling` nicht von Hand ändern):
+
+    git clone https://github.com/FlowTheTensor/ArduinoDigZwilling ../zwilling
+    node dev-utils/zwilling/holen.mjs ../zwilling
+
+Das Skript bricht ab, wenn sich eine Stelle geändert hat, die es anpassen muss.
+
 ## Logo
 
-- `ui-packages/images/assets/images/jps-school-logo.png`: Schullogo auf den Startseiten
+- `ui-packages/images/assets/images/jps-school-logo.png`: Schullogo auf den Startseiten, im Tab "Lokal" und oben rechts in der Leiste
 - `ui-packages/images/assets/jps-mark.svg`: graues Zeichen im leeren Editor
 - `standalone-apps/app-lab-desktop/build/appicon.svg`: Vorlage für das App-Symbol. Als PNG (1024 x 1024)
   liegt es dreimal vor: `build/appicon.png`, `internal/app/arduino-app-lab.png` und
